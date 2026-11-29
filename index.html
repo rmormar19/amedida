@@ -5297,13 +5297,13 @@ var ANT_PE=[['brazo_rel','Brazo relajado'],['brazo_flex','Brazo contraído'],['c
 var ANT_MET=[['s6','Pliegues','mm',1,true,false,'Suma de 6 pliegues'],['pmg','Grasa','%',1,true,false,'Grasa corporal'],['muscular','Músculo','kg',1,false,true,'Masa muscular'],['masa','Peso','kg',1,false,false,'Peso'],['cintura','Cintura','cm',1,true,false,'Cintura']];
 function antSeg(vis){return '<div class="seg an-seg" role="tablist" style="margin:2px 0 14px">'+[['ev','Evaluación'],["med","Medidas"]].map(function(t){return '<button type="button" role="tab" data-ant="vista:'+t[0]+'" aria-pressed="'+(vis===t[0])+'">'+t[1]+'</button>';}).join('')+'</div>';}
 function antFilas(L,d,pd,u,baja,sub){return L.map(function(x){var v=d[x[0]];if(!antNum(v))return '';
-  return '<div class="an-fl'+(pd?'':' uno')+'"><span><b>'+x[1]+'</b>'+(sub&&x[2]?'<span class="s">'+x[2]+'</span>':'')+'</span><b class="an-v">'+antF(v)+' <small>'+u+'</small></b>'+(pd?antChip(v,pd[x[0]],1,baja)||'<span></span>':'')+'</div>';}).join('');}
+  return '<div class="an-fl'+(pd?'':' uno')+'" data-anv="'+x[0]+'"><span><b>'+x[1]+'</b>'+(sub&&x[2]?'<span class="s">'+x[2]+'</span>':'')+'</span><b class="an-v">'+antF(v)+' <small>'+u+'</small></b>'+(pd?antChip(v,pd[x[0]],1,baja)||'<span></span>':'')+'</div>';}).join('');}
 function antVista(ant,seg){var E=ant.evs,n=E.length,ul=E[n-1],pr=n>1?E[n-2]:null,d=ul.d,pd=pr?pr.d:null,fem=(typeof MUJER!=='undefined'&&MUJER)||ant.sexo==='F';
  var s='<div class="hd"><span class="ey">Tu cuerpo</span><h1>Antropometría</h1><p>'+(n>1?n+' evaluaciones · la última el '+antFecha(ul.fecha):'Evaluación del '+antFecha(ul.fecha))+'</p></div>'+seg;
  /* 1 · lo principal */
  var t3=[['pmg','Grasa corporal','%',antNum(d.mg)?antF(d.mg)+' kg de grasa':'',true,false],['muscular','Masa muscular','kg',antNum(antPct(d,'muscular'))?antF(antPct(d,'muscular'))+' % de tu peso':'',false,true],['s6','Suma de 6 pliegues','mm','grasa debajo de la piel',true,false]];
  s+='<section class="card an-hero"><span class="lbl">'+(pr?'Evaluación del '+antFecha(ul.fecha)+' · comparada con la del '+antFecha(pr.fecha):'Evaluación del '+antFecha(ul.fecha))+'</span><div class="an-t3">'+
-  t3.map(function(t){var v=antVal(d,t[0]);return '<div class="an-t"><span class="an-tl">'+t[1]+'</span><b class="an-tv">'+antF(v)+'<small>'+t[2]+'</small></b><span class="an-ts">'+t[3]+'</span>'+(pd?antChip(v,antVal(pd,t[0]),1,t[4],t[5]):'')+'</div>';}).join('')+'</div>'+
+  t3.map(function(t){var v=antVal(d,t[0]);return '<div class="an-t" data-anv3="'+t[0]+'"><span class="an-tl">'+t[1]+'</span><b class="an-tv">'+antF(v)+'<small>'+t[2]+'</small></b><span class="an-ts">'+t[3]+'</span>'+(pd?antChip(v,antVal(pd,t[0]),1,t[4],t[5]):'')+'</div>';}).join('')+'</div><div class="an-vx an-vx3" id="anv-t3"><div class="an-vin"></div></div>'+
   '<p class="sub an-pt2">'+(antNum(d.masa)?'Peso '+antF(d.masa)+' kg':'')+(antNum(d.talla)?' · Talla '+antF(d.talla)+' cm':'')+'</p></section>';
  /* 2 · somatotipo */
  if(antNum(d.endo)&&antNum(d.meso)&&antNum(d.ecto)){
@@ -5326,13 +5326,34 @@ function antVista(ant,seg){var E=ant.evs,n=E.length,ul=E[n-1],pr=n>1?E[n-2]:null
   if(met.length){var m=met.filter(function(x){return x[0]===ANTC.met;})[0]||met[0],vals=E.map(function(e){var v=antVal(e.d,m[0]);return antNum(v)?Math.round(v*10)/10:null;}),labs=E.map(function(e){return antFecha(e.fecha,false);});
    s+='<section class="card"><h3>Cómo cambiaste</h3><div class="an-chips">'+met.map(function(x){return '<button type="button" class="chip'+(x===m?' ac':'')+'" data-ant="met:'+x[0]+'" aria-pressed="'+(x===m)+'">'+x[1]+'</button>';}).join('')+'</div>'+
     lineaP(vals,labs,{col:m[4]?'var(--cya)':'var(--a1)',aria:'Evolución de '+m[6],uni:m[2],mejor:m[4]?'baja':m[5]?'sube':'',tit:E.map(function(e){return 'Evaluación del '+antFecha(e.fecha);})})+
-    '<div class="an-lst">'+met.map(function(x){var a=antVal(d,x[0]),b=antVal(pd,x[0]);if(!antNum(a)||!antNum(b))return '';return '<div class="an-fl"><span><b>'+x[6]+'</b><span class="s">antes '+antF(b)+' '+x[2]+'</span></span><b class="an-v">'+antF(a)+' <small>'+x[2]+'</small></b>'+antChip(a,b,1,x[4],x[5])+'</div>';}).join('')+'</div></section>';}}
+    '<div class="an-lst">'+met.map(function(x){var a=antVal(d,x[0]),b=antVal(pd,x[0]);if(!antNum(a)||!antNum(b))return '';return '<div class="an-fl" data-anv="'+x[0]+'"><span><b>'+x[6]+'</b><span class="s">antes '+antF(b)+' '+x[2]+'</span></span><b class="an-v">'+antF(a)+' <small>'+x[2]+'</small></b>'+antChip(a,b,1,x[4],x[5])+'</div>';}).join('')+'</div></section>';}}
  /* 6 · las medidas de la evaluación */
  var pl=antFilas(ANT_PL,d,pd,'mm',true,true),pe=antFilas(ANT_PE,d,pd,'cm',false,false);
- if(pl)s+='<section class="card lista an-ls"><span class="lbl">Pliegues · en milímetros</span>'+pl+(antNum(d.s6)?'<div class="an-fl an-sum'+(pd?'':' uno')+'"><span><b>Suma de 6 pliegues</b></span><b class="an-v">'+antF(d.s6)+' <small>mm</small></b>'+(pd?antChip(d.s6,pd.s6,1,true)||'<span></span>':'')+'</div>':'')+(antNum(d.s8)?'<div class="an-fl an-sum'+(pd?'':' uno')+'"><span><b>Suma de 8 pliegues</b></span><b class="an-v">'+antF(d.s8)+' <small>mm</small></b>'+(pd?antChip(d.s8,pd.s8,1,true)||'<span></span>':'')+'</div>':'')+'</section>';
+ if(pl)s+='<section class="card lista an-ls"><span class="lbl">Pliegues · en milímetros</span>'+pl+(antNum(d.s6)?'<div class="an-fl an-sum'+(pd?'':' uno')+'" data-anv="s6"><span><b>Suma de 6 pliegues</b></span><b class="an-v">'+antF(d.s6)+' <small>mm</small></b>'+(pd?antChip(d.s6,pd.s6,1,true)||'<span></span>':'')+'</div>':'')+(antNum(d.s8)?'<div class="an-fl an-sum'+(pd?'':' uno')+'" data-anv="s8"><span><b>Suma de 8 pliegues</b></span><b class="an-v">'+antF(d.s8)+' <small>mm</small></b>'+(pd?antChip(d.s8,pd.s8,1,true)||'<span></span>':'')+'</div>':'')+'</section>';
  if(pe)s+='<section class="card lista an-ls"><span class="lbl">Perímetros · en centímetros</span>'+pe+'</section>';
  s+='<p class="sub an-pie">Tus medidas de todos los días (peso, cintura…) están en «Medidas».</p>';
+ return antTocables(s,E);}
+/* 29 nov 2026 · tocar una variable despliega debajo su gráfico a lo largo de tus evaluaciones (todo sale de la ficha guardada:
+   ningún pedido nuevo). Filas: botón con aria-expanded; tarjetas de arriba: un solo lugar debajo de las tres. */
+var ANT_FL='<svg class="an-vfl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function antTocables(s,E){var n=0,hay=function(k){return E.some(function(e){return antNum(antVal(e.d,k));});};
+ s=s.replace(/<div class="an-fl([^"]*)" data-anv="([a-z0-9_]+)">([\s\S]*?)<\/div>/g,function(m,cl,k,inner){if(!hay(k))return '<div class="an-fl'+cl+'">'+inner+'</div>';var id='anv-'+k+'-'+(++n);
+  return '<button type="button" class="an-fl an-tap'+cl+'" data-anv="'+k+'" aria-expanded="false" aria-controls="'+id+'">'+inner.replace('</b>',' '+ANT_FL+'</b>')+'</button><div class="an-vx" id="'+id+'" role="region" inert><div class="an-vin"></div></div>';});
+ s=s.replace(/<div class="an-t" data-anv3="([a-z0-9_]+)">([\s\S]*?)<\/div>/g,function(m,k,inner){return hay(k)?'<button type="button" class="an-t an-tap3" data-anv3="'+k+'" aria-expanded="false" aria-controls="anv-t3">'+inner+'</button>':'<div class="an-t">'+inner+'</div>';});
  return s;}
+var ANT_VDEF={pmg:['Grasa corporal','%',true,false],muscular:['Masa muscular','kg',false,true],s6:['Suma de 6 pliegues','mm',true,false],s8:['Suma de 8 pliegues','mm',true,false],masa:['Peso','kg',false,false],cintura:['Cintura','cm',true,false]};
+ANT_PL.forEach(function(x){ANT_VDEF[x[0]]=[x[1],'mm',true,false];});ANT_PE.forEach(function(x){if(!ANT_VDEF[x[0]])ANT_VDEF[x[0]]=[x[1],'cm',false,false];});
+function antVarGraf(k){var g=antGuardada();if(!g)return '';var E=g.ant.evs,D=ANT_VDEF[k]||[k,'',false,false],P=E.filter(function(e){return antNum(antVal(e.d,k));});if(!P.length)return '';
+ var col=D[1]==='mm'?'var(--cya)':'var(--a1)',a=P[P.length-1],b=P.length>1?P[P.length-2]:null,va=antVal(a.d,k),gr;
+ if(P.length>1)gr=lineaP(P.map(function(e){return Math.round(antVal(e.d,k)*10)/10;}),P.map(function(e){return antFecha(e.fecha,false);}),{col:col,aria:'Evolución de '+D[0],uni:D[1],mejor:D[2]?'baja':D[3]?'sube':'',ant:'la evaluación anterior',tit:P.map(function(e){return 'Evaluación del '+antFecha(e.fecha);})});
+ else gr='<svg class="an-uno" viewBox="0 0 330 92" width="100%" role="img" aria-label="'+antEsc(D[0])+': una sola evaluación"><line x1="20" x2="310" y1="52" y2="52" stroke="var(--line)"/><circle cx="165" cy="52" r="6" fill="'+col+'" stroke="var(--surf)" stroke-width="2"/><text x="165" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="'+col+'">'+antF(va)+' '+D[1]+'</text><text x="165" y="80" text-anchor="middle" font-size="11" fill="var(--tx3)">'+antFecha(a.fecha)+'</text></svg><p class="sub an-una">Con tu próxima evaluación vas a ver el cambio.</p>';
+ return '<div class="an-vg">'+gr+'<p class="sub an-vl">Último: <b>'+antF(va)+' '+D[1]+'</b> ('+antFecha(a.fecha)+')'+(b?' · '+antChip(va,antVal(b.d,k),1,D[2],D[3])+' vs. '+antFecha(b.fecha):'')+'</p></div>';}
+function antAbrir(x,k,ab){var c=x.firstChild;if(ab&&(c.getAttribute('data-k')!==k)){c.innerHTML=antVarGraf(k);c.setAttribute('data-k',k);try{animarLineas();}catch(e){}}
+ x.classList.toggle('ab',ab);if(ab)x.removeAttribute('inert');else x.setAttribute('inert','');}
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-anv],[data-anv3]');if(!b||b.tagName!=='BUTTON')return;ev.preventDefault();
+ if(b.hasAttribute('data-anv3')){var x=document.getElementById('anv-t3'),k=b.getAttribute('data-anv3'),ab=!(x.classList.contains('ab')&&x.firstChild.getAttribute('data-k')===k);
+  document.querySelectorAll('.an-tap3').forEach(function(t){t.setAttribute('aria-expanded',String(ab&&t===b));t.classList.toggle('ab',ab&&t===b);});antAbrir(x,k,ab);return;}
+ var y=b.nextElementSibling;if(!y||!y.classList.contains('an-vx'))return;var ab2=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(ab2));b.classList.toggle('ab',ab2);antAbrir(y,b.getAttribute('data-anv'),ab2);});
 (function(v0){vMed=function(){var g=antGuardada();if(!g)return v0();var vis=ANTC.vista||'ev',seg=antSeg(vis);
  if(vis==='med'){var h=v0(),i=h.indexOf('<div class="bajo"');if(i<0)i=h.indexOf('</div>')+6;return h.slice(0,i)+seg+h.slice(i);}
  return antVista(g.ant,seg);};})(vMed);
@@ -5363,6 +5384,13 @@ document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.targe
  '.an-fl.uno{grid-template-columns:minmax(0,1fr) auto}.an-fl>span:first-child b{font-size:14.5px;font-weight:600}.an-fl .s{display:block;font-size:12px;color:var(--tx4)}.an-fl .chip{justify-self:end}'+
  '.an-v{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}.an-v small{font-size:11.5px;color:var(--tx3);font-weight:600}.an-sum>span:first-child b{font-weight:700}'+
  '.an-pie{margin:14px 4px 0}'+
+ 'button.an-fl{width:100%;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer}button.an-fl.ab{border-bottom-color:transparent}'+
+ '.an-vfl{width:14px;height:14px;vertical-align:-2px;margin-left:4px;color:var(--tx4);transition:transform .25s ease}.an-tap.ab .an-vfl{transform:rotate(180deg);color:var(--a1)}'+
+ '.an-vx{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}.an-vx.ab{grid-template-rows:1fr}.an-vin{overflow:hidden;min-height:0}'+
+ '.an-vx.ab .an-vin{padding:2px 0 12px}.an-ls .an-vx.ab{border-bottom:1px solid var(--line)}.an-vx3.ab .an-vin{padding-top:10px}'+
+ 'button.an-t{font:inherit;color:inherit;text-align:left;cursor:pointer}button.an-t.ab{border-color:rgba(var(--a1rgb),.55);background:rgba(var(--a1rgb),.08)}'+
+ '.an-vl{margin-top:6px}.an-vl b{color:var(--tx)}.an-una{margin-top:2px}.an-uno{display:block}'+
+ '@media (prefers-reduced-motion:reduce){.an-vx,.an-vfl{transition:none}}'+
  '@media (max-width:360px){.an-tv{font-size:21px}.an-dist{grid-template-columns:96px minmax(0,1fr)}.an-sil{width:96px}}'+
  '@media (prefers-reduced-motion:reduce){.an-sc .an-pt,.an-bb i{animation:none}}';
  document.head.appendChild(st);})();
