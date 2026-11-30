@@ -3660,12 +3660,12 @@ function animarLineas(){try{var L=document.querySelectorAll('.glin:not([data-an]
 var REAL=null,CLAVE_REAL='amedida-real',CLAVE_ENV='amedida-envios',CLAVE_RC='amedida-real-c';
 (function(){var q=new URLSearchParams(location.search),c=q.get('c'),p=q.get('p'),g=(q.get('g')||'').toLowerCase();
  /* app de prueba de Ricky (7 nov 2026): ?prueba=1 saca el link de cliente guardado en este celular y deja la app con su rutina; abrir un link de cliente la saca del modo prueba */
- try{if(q.get('prueba')==='1'){localStorage.setItem('amedida-prueba','1');[CLAVE_REAL,CLAVE_RC,CLAVE_ENV,'amedida-panel-h','amedida-ses-v1','amedida-notas-v1','amedida-baja','amedida-antropo'].forEach(function(k){localStorage.removeItem(k);});}
+ try{if(q.get('prueba')==='1'){localStorage.setItem('amedida-prueba','1');[CLAVE_REAL,CLAVE_RC,CLAVE_ENV,'amedida-panel-h','amedida-ses-v1','amedida-notas-v1','amedida-baja','amedida-antropo','amedida-mol-loc','amedida-mol-ses'].forEach(function(k){localStorage.removeItem(k);});}
   if(c&&p)localStorage.removeItem('amedida-prueba');
   if(localStorage.getItem('amedida-prueba')==='1')return;}catch(e){}
  try{var prev=JSON.parse(localStorage.getItem(CLAVE_REAL)||'null');
   if(c&&p&&/^[\w-]{20,}$/.test(c)&&/^[\w-]{20,}$/.test(p)){
-   if(!prev||prev.token!==c){['amedida-nueva-v1','amedida-notas-v1','amedida-ses-v1','amedida-cardio-v1','amedida-panel-h',CLAVE_ENV,CLAVE_RC,'amedida-baja','amedida-antropo'].forEach(function(k){localStorage.removeItem(k);});
+   if(!prev||prev.token!==c){['amedida-nueva-v1','amedida-notas-v1','amedida-ses-v1','amedida-cardio-v1','amedida-panel-h',CLAVE_ENV,CLAVE_RC,'amedida-baja','amedida-antropo','amedida-mol-loc','amedida-mol-ses'].forEach(function(k){localStorage.removeItem(k);});
     localStorage.setItem(CLAVE_REAL,JSON.stringify({token:c,p:p,g:g}));location.reload();return;}
    if(g&&prev.g!==g){prev.g=g;localStorage.setItem(CLAVE_REAL,JSON.stringify(prev));}}
   REAL=JSON.parse(localStorage.getItem(CLAVE_REAL)||'null');}catch(e){}})();
@@ -3709,9 +3709,10 @@ var ENV=[];try{ENV=JSON.parse(localStorage.getItem(CLAVE_ENV)||'[]')||[];}catch(
 function guardarEnv(){try{localStorage.setItem(CLAVE_ENV,JSON.stringify(ENV));}catch(e){}}
 var enviando=false;
 function esperaWifi(){return enDatos()&&ENV.length&&ENV.every(function(x){return x.t&&Date.now()-x.t<ESPERA_WIFI;});}
-function enviarPuente(){if(!REAL||enviando||!ENV.length)return;try{if(localStorage.getItem(CLAVE_BAJA)==='1')return;}catch(e){}if(esperaWifi())return;enviando=true;var lote=ENV.slice(0,50);
+function enviarPuente(){if(!REAL||enviando||!ENV.length)return;try{if(localStorage.getItem(CLAVE_BAJA)==='1')return;}catch(e){}if(esperaWifi())return;enviando=true;var lote=[],nMol=0;ENV.forEach(function(x){if(lote.length>=50)return;if(x.d&&x.d.tipo==='molestia'){if(nMol>=10)return;nMol++;}lote.push(x);});   /* 30 nov 2026 · de a 10 molestias por pedido (el puente no acepta más) */
  fetchT(urlPuente(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:REAL.token,items:lote})}).then(function(r){return r.json();}).then(function(r){enviando=false;
-  if(r&&r.ok){var u=r.uids||[];ENV.forEach(function(x){if(u.indexOf(x.uid)>=0)ENVIADO.push({uid:x.uid,t:Date.now(),txt:x.txt||''});});ENV=ENV.filter(function(x){return u.indexOf(x.uid)<0;});guardarEnv();guardarEnviado();if(ENV.length)setTimeout(enviarPuente,500);else{try{render();}catch(e){}}}
+  if(r&&r.ok){var u=r.uids||[];if(r.rech&&r.rech.length&&window.MOL&&MOL.rech){try{MOL.rech(ENV.filter(function(x){return r.rech.indexOf(x.uid)>=0&&x.d&&x.d.tipo==='molestia';}).map(function(x){return x.d.id;}));}catch(e){}}   /* 30 nov 2026 · una molestia que el puente rechazó no queda como abierta en este celular */
+ENV.forEach(function(x){if(u.indexOf(x.uid)>=0)ENVIADO.push({uid:x.uid,t:Date.now(),txt:x.txt||''});});ENV=ENV.filter(function(x){return u.indexOf(x.uid)<0;});guardarEnv();guardarEnviado();if(ENV.length)setTimeout(enviarPuente,500);else{try{render();}catch(e){}}}
   else if(r&&r.error==='link')linkInvalido();}).catch(function(){enviando=false;if(navigator.onLine!==false)setTimeout(enviarPuente,6000);});}
 (function(){var c0=cola;cola=function(t,d){var r=c0.apply(this,arguments);
  if(REAL&&d){ENV.push({uid:Date.now().toString(36)+Math.random().toString(36).slice(2,8),t:Date.now(),d:JSON.parse(JSON.stringify(d)),txt:t||''});guardarEnv();setTimeout(enviarPuente,300);}return r;};})();
@@ -5385,10 +5386,12 @@ function vEsf(C){var hay=C.D&&C.D.ser>0;
   '<textarea aria-label="Nota de la sesión" placeholder="¿Algo para contarle a tu entrenador? (opcional)">'+esc(FS.nota)+'</textarea></section>'+
   (hay?'<button type="button" class="sec full fscomp" data-cmp="abrir">'+ICS+'Compartir tu sesión</button>':'')+
   '<p class="fsmanda">Al terminar se guarda y le llega a tu entrenador.</p>';}
-/* la lista de paneles: para la etapa 2 se agrega {k:'mol',...} antes de 'esf' */
+/* la lista de paneles (30 nov 2026: con el de molestias de molestias.js antes de 'esf') */
 function paneles(C){var hay=C.D&&C.D.ser>0,P=[{k:'res',t:'Resumen',h:function(v){return vRes(C,v);}}];
  if(hay){P.push({k:'mus',t:'Músculos trabajados',h:function(){return vMus(C);},card:1});P.push({k:'vol',t:'Volumen',h:function(){return vVol(C);},card:1});
   if(C.H.length)P.push({k:'cmp',t:'Comparado con tus últimas sesiones',h:function(){return vCmp(C);},card:1});}
+ /* 30 nov 2026 · etapa 2: «¿Sentiste alguna molestia?» (molestias.js), siempre, antes del esfuerzo */
+ try{if(window.MOL&&MOL.panel){var pm=MOL.panel(C);if(pm)P.push(pm);}}catch(er){}
  P.push({k:'esf',t:'¿Cómo sentiste el entrenamiento?',h:function(){return vEsf(C);}});return P;}
 
 /* ---------- la pantalla ---------- */
@@ -5544,6 +5547,227 @@ var st=document.createElement('style');st.textContent=
 '@media (max-height:700px){.fshero .k4{margin-top:8px}.fsp .card{margin-top:8px}.fscu{height:30dvh}.fsmr{min-height:31px;padding:2px 6px}.fsdona{width:min(120px,20dvh)}}'+
 '@media (max-width:340px){.fsvista{display:none}.fsmr{grid-template-columns:74px 1fr 40px;gap:7px}.fsp{padding-left:12px;padding-right:12px}.fsnav{padding-left:12px;padding-right:12px}.fsbar{padding-left:12px;padding-right:12px}}'+
 '@media (prefers-reduced-motion:reduce){.fs *{transition:none!important;animation:none!important}}';
+document.head.appendChild(st);
+})();
+
+/* 30 nov 2026 · MOLESTIAS · fin de sesión, etapa 2 (boceto bocetos/fin_sesion.html, aprobado por Ricky: «Sí, en dos etapas»).
+   1 · Panel 'mol' «¿Sentiste alguna molestia?» antes del de esfuerzo (fin_sesion.js lo pide con MOL.panel). Opcional: si no
+       toca nada, no se manda nada. El cliente toca la zona en el modelo de la app (el mismo del panel de músculos: clientas, sólo
+       el de mujer) o la elige de la lista de zonas; elige el lado si corresponde, el nivel 1 a 5 y, si quiere, en qué ejercicio
+       de la sesión y una nota corta. Puede anotar varias. Las abiertas de antes se ven ahí con «Ya no me duele».
+       Lo anotado queda en espera y se manda al tocar «Terminar y mandar», DESPUÉS del paquete «sesion» (que no cambia).
+   2 · En «Hoy», una tarjeta chica «Tus molestias» con las abiertas (sólo si hay) y «Ya no me duele» (pide confirmar).
+   Paquete 'molestia' (ver puente/Codigo.gs molLimpia_): {accion:'alta', id, zona, lado, nivel, ejercicio?, nota?} o
+   {accion:'cerrar', id}; paq() le suma fecha y ts. El id lo arma la app ('m' + letras y números): reenviar no duplica.
+   Las molestias vienen del puente en PANEL.c.molestias (sólo las de este cliente); lo que la app mandó y el puente todavía no
+   devuelve se guarda en este celular (amedida-mol-loc, atado al link) y se pone encima hasta que llega.
+   Nunca dibujos propios del cuerpo: el modelo de la app con puntos encima. Sin comentarios de doble barra (se pega en la página). */
+(function(){
+if(typeof vResumen2!=='function'||!window.FIN)return;
+var MENOS=function(){try{return window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}};
+var esc=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+var hoyI=function(){return typeof hoyISO==='function'?hoyISO():new Date().toISOString().slice(0,10);};
+var MAS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+var INFO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg>';
+var ALR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.2M12 17v.1"/></svg>';
+/* zonas: la lista cerrada del puente (MOL_ZONAS); 1 = lleva lado */
+var ZONAS=[['cuello','Cuello',0],['hombro','Hombro',1],['codo','Codo',1],['muneca','Muñeca o mano',1],['espalda','Espalda baja',0],['cadera','Cadera o ingle',1],['rodilla','Rodilla',1],['tobillo','Tobillo o pie',1]];
+var ZN=Object.create(null);ZONAS.forEach(function(z){ZN[z[0]]=z;});
+var MAX_AB=20;   /* = MOL_MAX_AB del puente: con 20 abiertas no deja anotar otra */
+var NIV=['','Apenas la noté','Leve: entrené normal','Molesta: tuve que cuidarme','Fuerte: cambié o dejé un ejercicio','Muy fuerte: no pude seguir'];
+/* puntos sobre el modelo (píxeles de la imagen de 960 × 640; se ve de x 120 a 840). Frente: la izquierda de la persona queda a la
+   derecha de la imagen; espalda: al revés. La mujer es más angosta: sus puntos son otros. (Los del boceto.) */
+var PTS={
+ m:{cuello:{c:[300,96]},espalda:{c:[660,240]},
+  hombro:{der:[222,146],izq:[378,146],bder:[735,150],bizq:[585,150]},codo:{der:[200,234],izq:[400,234],bder:[762,236],bizq:[558,236]},
+  muneca:{der:[168,304],izq:[432,304],bder:[792,304],bizq:[528,304]},cadera:{der:[270,330],izq:[330,330],bder:[696,322],bizq:[624,322]},
+  rodilla:{der:[258,425],izq:[342,425],bder:[702,430],bizq:[618,430]},tobillo:{der:[242,545],izq:[358,545],bder:[716,545],bizq:[604,545]}},
+ f:{cuello:{c:[297,98]},espalda:{c:[662,228]},
+  hombro:{der:[228,140],izq:[366,140],bder:[727,142],bizq:[597,142]},codo:{der:[208,222],izq:[388,222],bder:[752,222],bizq:[572,222]},
+  muneca:{der:[176,296],izq:[420,296],bder:[784,296],bizq:[542,296]},cadera:{der:[272,312],izq:[324,312],bder:[694,304],bizq:[630,304]},
+  rodilla:{der:[262,410],izq:[336,410],bder:[700,416],bizq:[624,416]},tobillo:{der:[242,540],izq:[354,540],bder:[716,545],bizq:[606,545]}}};
+var mujer=function(){return typeof MUJER!=='undefined'&&!!MUJER;};
+var base=function(){return mujer()?'cuerpo/mujer/':'cuerpo/';};
+function nomMol(m){var z=ZN[m&&m.zona];if(!z)return 'Molestia';if(!z[2])return z[1];var pal=z[1].split(' o ')[0],g=/^(Muñeca|Cadera|Rodilla|Espalda)/.test(pal)?'a':'o';return pal+(m.lado==='izq'?' izquierd':' derech')+g;}
+function fdm(iso){var p=String(iso||'').split('-');return p.length===3?(+p[2])+'/'+(+p[1]):'';}
+function nuevoId(){return 'm'+Date.now().toString(36)+Math.random().toString(36).slice(2,6).replace(/[^a-z0-9]/g,'0');}
+
+/* ---------- lo que la app mandó y el puente todavía no devuelve (atado al link: otro cliente en el mismo celular no lo ve) ---------- */
+var LSK='amedida-mol-loc',DIAS30=30*864e5;
+function tokK(){try{return (typeof REAL!=='undefined'&&REAL&&REAL.token)?String(REAL.token).slice(-10):'demo';}catch(e){return 'demo';}}
+function loc(){var o=null;try{o=JSON.parse(localStorage.getItem(LSK)||'null');}catch(e){}
+ if(!o||o.k!==tokK()||!Array.isArray(o.altas)||!o.cierres||typeof o.cierres!=='object')o={k:tokK(),altas:[],cierres:{}};return o;}
+function guardaLoc(o){try{localStorage.setItem(LSK,JSON.stringify(o));}catch(e){}}
+function delServidor(){return (window.PANEL&&PANEL.c&&Array.isArray(PANEL.c.molestias))?PANEL.c.molestias:[];}
+/* todas las de este cliente: las del puente, con lo de este celular encima (y se limpia lo que el puente ya devuelve) */
+function todas(){var S=delServidor().filter(function(m){return m&&m.id&&ZN[m.zona];}).map(function(m){return Object.assign({},m);}),o=loc(),ids=Object.create(null),cambio=false,ahora=Date.now(),hay=!!(window.PANEL&&PANEL.c);
+ S.forEach(function(m){ids[m.id]=m;});
+ o.altas=o.altas.filter(function(a){if(!a||!a.id||!ZN[a.zona]){cambio=true;return false;}if(hay&&ids[a.id]){cambio=true;return false;}if(ahora-(+a.t||0)>DIAS30){cambio=true;return false;}return true;});
+ o.altas.forEach(function(a){var m={id:a.id,fecha:a.fecha,zona:a.zona,lado:a.lado||'',nivel:a.nivel,estado:'abierta',local:true};if(a.ejercicio)m.ejercicio=a.ejercicio;if(a.nota)m.nota=a.nota;S.push(m);ids[m.id]=m;});
+ Object.keys(o.cierres).forEach(function(id){var q=o.cierres[id]||{},m=ids[id];
+  if(!m){if(ahora-(+q.t||0)>DIAS30){delete o.cierres[id];cambio=true;}return;}
+  if(m.estado==='cerrada'&&!m.local&&!m.cerradaLocal){delete o.cierres[id];cambio=true;return;}
+  m.estado='cerrada';m.cerro='cliente';m.fechaCierre=q.f||'';m.cerradaLocal=true;});
+ if(cambio&&hay)guardaLoc(o);return S;}
+function abiertas(){return todas().filter(function(m){return m.estado!=='cerrada';});}
+function mandarCierre(m){var o=loc();o.cierres[m.id]={f:hoyI(),t:Date.now()};guardaLoc(o);
+ cola('Molestia cerrada · '+nomMol(m),paq('molestia',{accion:'cerrar',id:m.id}));}
+
+/* ---------- el panel del fin de sesión (lo de la pantalla; no se guarda hasta «Terminar y mandar») ---------- */
+/* se guarda en el celular (amedida-mol-ses, atado al link y a la sesión): si el celular recarga la app antes de terminar, sigue ahí */
+var MSK='amedida-mol-ses',MS={dia:'',ses:'',nuevas:[],cierres:{},foco:null};
+function sesK(){try{return U&&U.ses&&U.ses.t0?String(U.ses.t0):'';}catch(e){return '';}}
+(function(){try{var o=JSON.parse(localStorage.getItem(MSK)||'null');if(o&&o.k===tokK()&&Array.isArray(o.nuevas)){MS.dia=o.dia||'';MS.ses=o.ses||'';MS.nuevas=o.nuevas;MS.cierres=o.cierres||{};}}catch(e){}})();
+function msGuardar(){try{if(MS.nuevas.length||Object.keys(MS.cierres).length)localStorage.setItem(MSK,JSON.stringify({k:tokK(),dia:MS.dia,ses:MS.ses,nuevas:MS.nuevas,cierres:MS.cierres}));else localStorage.removeItem(MSK);}catch(e){}}
+function msHoy(){var k=sesK();if(k?MS.ses!==k:MS.dia!==hoyI()){MS.dia=hoyI();MS.ses=k;MS.nuevas=[];MS.cierres={};msGuardar();}return MS;}
+function enPanel(){msHoy();var L=abiertas().filter(function(m){return !MS.cierres[m.id];});return L.concat(MS.nuevas.map(function(m){return Object.assign({nueva:true,estado:'abierta'},m);}));}
+function ptDe(m){var P=PTS[mujer()?'f':'m'][m.zona];if(!P)return null;if(P.c)return P.c;return P[m.lado]||null;}
+function pos(p){return 'left:'+((p[0]-120)/720*100).toFixed(2)+'%;top:'+(p[1]/620*100).toFixed(2)+'%';}
+function tarjeta(m){var n=+m.nivel||0;
+ return '<div class="molc'+(m.nueva?' nueva':'')+'" data-mid="'+esc(m.id)+'"><span class="moldot n'+n+'" aria-hidden="true"></span><span class="molt"><b>'+esc(nomMol(m))+'</b><small>'+
+  (m.nueva?'Nueva · se manda al terminar':'Desde el '+fdm(m.fecha))+' · '+n+' de 5'+(m.ejercicio?' · '+esc(m.ejercicio):'')+'</small>'+(m.nota?'<em>“'+esc(m.nota)+'”</em>':'')+'</span>'+
+  '<button type="button" class="mollnk" data-molp="'+(m.nueva?'quitar':'cerrar')+'" data-id="'+esc(m.id)+'" aria-label="'+(m.nueva?'Quitar':'Ya no me duele')+': '+esc(nomMol(m))+'">'+(m.nueva?'Quitar':'Ya no me duele')+'</button></div>';}
+function vMol(){var L=enPanel(),fuerte=MS.nuevas.some(function(m){return m.nivel>=4;}),ce=abiertas().filter(function(m){return MS.cierres[m.id];});
+ var pts=L.map(function(m){var p=ptDe(m);return p?'<span class="molpt n'+(+m.nivel||0)+'" style="'+pos(p)+'" aria-hidden="true"></span>':'';}).join('');
+ return '<h3 class="fsh" tabindex="-1">¿Sentiste alguna molestia?</h3><p class="sub">Es opcional. Tocá la zona en el cuerpo o anotala con el botón. Si no te dolió nada, seguí.</p>'+
+  '<div class="molcu" role="button" tabindex="0" aria-label="Cuerpo de frente y de espalda: tocá una zona para anotar una molestia"><img src="'+base()+'modelo_base.webp" alt=""><span class="fsvista f" aria-hidden="true">Frente</span><span class="fsvista e" aria-hidden="true">Espalda</span>'+
+  (L.length?'':'<span class="moltoca" aria-hidden="true">Tocá donde te duele</span>')+pts+'</div>'+
+  (L.length?'<div class="moll">'+L.map(tarjeta).join('')+'</div>':'')+
+  ce.map(function(m){return '<p class="molce">Ya no te duele: '+esc(nomMol(m))+' <button type="button" class="mollnk" data-molp="reabrir" data-id="'+esc(m.id)+'">Deshacer</button></p>';}).join('')+
+  (fuerte?'<div class="molalr" role="note">'+ALR+'<span>Anotaste una molestia fuerte. Contale a tu entrenador antes de la próxima sesión y, si sigue o empeora, consultá a un médico o fisioterapeuta.</span></div>':'')+
+  (L.length>=MAX_AB?'<p class="moltope" role="note">Ya tenés '+MAX_AB+' molestias abiertas, que es el máximo. Para anotar otra, cerrá alguna con «Ya no me duele».</p>':'<button type="button" class="molmas" data-molp="nueva">'+MAS+(L.length?'Anotar otra molestia':'Anotar una molestia')+'</button>')+
+  '<p class="molav">'+INFO+'<span>Le sirve a tu entrenador para ajustar la rutina. No reemplaza una consulta médica.</span></p>';}
+function molRech(ids){var o=loc(),n=0;(ids||[]).forEach(function(id){o.altas=o.altas.filter(function(x){if(x.id===id){n++;return false;}return true;});if(o.cierres[id]){delete o.cierres[id];n++;}});if(n)guardaLoc(o);}
+window.MOL={rech:molRech,panel:function(){return {k:'mol',t:'¿Sentiste alguna molestia?',h:vMol,card:1};},todas:todas,abiertas:abiertas,nom:nomMol,estado:function(){return JSON.parse(JSON.stringify(msHoy()));},ZONAS:ZONAS};
+
+/* al terminar la sesión: lo del panel va DESPUÉS del paquete «sesion» (que sale igual que antes) */
+var c0=cola,mandando=false;
+cola=function(t,d){var r=c0.apply(this,arguments);
+ if(d&&d.tipo==='sesion'&&!mandando){mandando=true;try{msHoy();var o=loc(),nv=MS.nuevas.slice(),cs=Object.keys(MS.cierres),todo=todas();MS.nuevas=[];MS.cierres={};msGuardar();
+  nv.forEach(function(m){var x={accion:'alta',id:m.id,zona:m.zona,lado:m.lado||'',nivel:m.nivel};if(m.ejercicio)x.ejercicio=m.ejercicio;if(m.nota)x.nota=m.nota;
+   o.altas.push(Object.assign({t:Date.now(),fecha:hoyI()},x));guardaLoc(o);cola('Molestia anotada · '+nomMol(m)+' · '+m.nivel+' de 5',paq('molestia',x));});
+  cs.forEach(function(id){var m=todo.filter(function(z){return z.id===id;})[0];if(m&&m.estado!=='cerrada')mandarCierre(m);});}finally{mandando=false;}}
+ return r;};
+
+/* ---------- la hoja para anotar una ---------- */
+var H=null,ANTES=null;
+function ejerciciosSesion(){var o=[],v={};try{(BLQ||[]).forEach(function(b){(b.ej||[]).forEach(function(e){var n=String(e.n||'').trim();if(n&&!v[n.toLowerCase()]){v[n.toLowerCase()]=1;o.push(n);}});});}catch(e){}return o.slice(0,20);}
+function zonaCerca(ix,iy){var P=PTS[mujer()?'f':'m'],mejor=null,dm=1e9;
+ Object.keys(P).forEach(function(z){var o=P[z];
+  if(o.c){var d0=Math.hypot(o.c[0]-ix,o.c[1]-iy);if(d0<dm){dm=d0;mejor={zona:z,lado:null};}return;}
+  [['der','der'],['izq','izq'],['bder','der'],['bizq','izq']].forEach(function(k){var p=o[k[0]];if(!p)return;var d=Math.hypot(p[0]-ix,p[1]-iy);if(d<dm){dm=d;mejor={zona:z,lado:k[1]};}});});
+ return dm<70?mejor:null;}
+function yaEsta(z,l){var lat=ZN[z]&&ZN[z][2];return enPanel().some(function(m){return m.zona===z&&(!lat||m.lado===l);});}
+function pintaHoja(){var h=document.getElementById('molh');if(!h)return;var z=H.zona?ZN[H.zona]:null,lat=z&&z[2],ya=z&&(!lat||H.lado)&&yaEsta(H.zona,H.lado);
+ var listo=z&&(!lat||H.lado)&&H.nivel&&!ya,E=ejerciciosSesion();
+ h.innerHTML='<div class="molasa" aria-hidden="true"></div><h2 id="molhT">Anotar una molestia</h2><p class="sub">'+(H.toco?'Ya viene marcado donde tocaste: cambialo si no es ahí.':'Elegí dónde y cuánto te molestó.')+'</p>'+
+  '<p class="mollb" id="molhZ">¿Dónde?</p><div class="molchips" role="group" aria-labelledby="molhZ">'+ZONAS.map(function(q){return '<button type="button" data-hz="'+q[0]+'" aria-pressed="'+(H.zona===q[0])+'">'+q[1]+'</button>';}).join('')+'</div>'+
+  (lat?'<p class="mollb" id="molhL">¿De qué lado?</p><div class="mollado" role="group" aria-labelledby="molhL"><button type="button" data-hl="izq" aria-pressed="'+(H.lado==='izq')+'">Izquierdo</button><button type="button" data-hl="der" aria-pressed="'+(H.lado==='der')+'">Derecho</button></div>':'')+
+  (ya?'<p class="molya" role="alert">Esa ya está en tu lista.</p>':'')+
+  '<p class="mollb" id="molhN">¿Cuánto te molestó?</p><div class="molesc" role="group" aria-labelledby="molhN">'+[1,2,3,4,5].map(function(n){return '<button type="button" class="v'+n+'" data-hn="'+n+'" aria-pressed="'+(H.nivel===n)+'" aria-label="'+n+' de 5: '+NIV[n]+'">'+n+'</button>';}).join('')+'</div>'+
+  '<div class="molext" aria-hidden="true"><span>1 · apenas la noté</span><span>5 · no pude seguir</span></div><p class="molniv'+(H.nivel?'':' no')+'">'+(H.nivel?NIV[H.nivel]:'Elegí un número del 1 al 5.')+'</p>'+
+  '<label class="mollb" for="molhE">¿En qué ejercicio? <span>(opcional)</span></label><select id="molhE" class="molsel"><option value="">Ninguno en particular</option>'+E.map(function(n){return '<option'+(H.ej===n?' selected':'')+'>'+esc(n)+'</option>';}).join('')+'</select>'+
+  '<label class="mollb" for="molhX">Nota para tu entrenador <span>(opcional)</span></label><input id="molhX" class="molin" type="text" maxlength="140" autocomplete="off" placeholder="Por ejemplo: al bajar en la sentadilla" value="'+esc(H.nota||'')+'">'+
+  '<button type="button" class="pri full molok" data-hok="1"'+(listo?'':' disabled')+'>'+(z?'Agregar '+esc((lat&&H.lado?nomMol({zona:H.zona,lado:H.lado}):z[1]).toLowerCase()):'Agregar')+'</button>'+
+  '<button type="button" class="molcan" data-hx="1">Cancelar</button>';}
+function abrirHoja(pre){if(enPanel().length>=MAX_AB){try{toast('Ya tenés '+MAX_AB+' molestias abiertas: cerrá alguna para anotar otra');}catch(e){}return;}H={zona:pre&&pre.zona||null,lado:pre&&pre.lado||null,nivel:null,ej:'',nota:'',toco:!!(pre&&pre.zona)};ANTES=document.activeElement;
+ var v=document.getElementById('molv'),h=document.getElementById('molh');
+ if(!v){v=document.createElement('div');v.id='molv';v.className='molvelo';document.body.appendChild(v);v.addEventListener('click',cerrarHoja);}
+ if(!h){h=document.createElement('section');h.id='molh';h.className='molhoja';h.setAttribute('role','dialog');h.setAttribute('aria-modal','true');h.setAttribute('aria-labelledby','molhT');document.body.appendChild(h);}
+ pintaHoja();var fs=document.getElementById('fs');if(fs)fs.setAttribute('inert','');
+ v.classList.add('on');h.classList.add('on');h.scrollTop=0;
+ setTimeout(function(){var f=h.querySelector('[data-hz][aria-pressed="true"]')||h.querySelector('[data-hz]');try{f.focus({preventScroll:true});}catch(e){}},MENOS()?0:60);}
+function cerrarHoja(volver){var h=document.getElementById('molh'),v=document.getElementById('molv');if(!h||!h.classList.contains('on'))return;
+ h.classList.remove('on');if(v)v.classList.remove('on');var fs=document.getElementById('fs');if(fs)fs.removeAttribute('inert');H=null;
+ if(volver!==false)try{ANTES&&ANTES.isConnected&&ANTES.focus({preventScroll:true});}catch(e){}}
+function leerCampos(){var e=document.getElementById('molhE'),x=document.getElementById('molhX');if(H){if(e)H.ej=e.value;if(x)H.nota=x.value;}}
+document.addEventListener('click',function(ev){var h=document.getElementById('molh');if(!h||!h.contains(ev.target)||!H)return;var b=ev.target.closest('button');if(!b)return;leerCampos();
+ if(b.hasAttribute('data-hz')){H.zona=b.getAttribute('data-hz');if(!ZN[H.zona][2])H.lado=null;pintaHoja();try{h.querySelector('[data-hz="'+H.zona+'"]').focus({preventScroll:true});}catch(e){}return;}
+ if(b.hasAttribute('data-hl')){H.lado=b.getAttribute('data-hl');pintaHoja();try{h.querySelector('[data-hl="'+H.lado+'"]').focus({preventScroll:true});}catch(e){}return;}
+ if(b.hasAttribute('data-hn')){var n=+b.getAttribute('data-hn');H.nivel=H.nivel===n?null:n;pintaHoja();try{h.querySelector('[data-hn="'+n+'"]').focus({preventScroll:true});}catch(e){}return;}
+ if(b.hasAttribute('data-hx')){cerrarHoja();return;}
+ if(b.hasAttribute('data-hok')){var z=ZN[H.zona];if(!z||(z[2]&&!H.lado)||!H.nivel||yaEsta(H.zona,H.lado)||enPanel().length>=MAX_AB)return;
+  var m={id:nuevoId(),zona:H.zona,lado:z[2]?H.lado:'',nivel:H.nivel,fecha:hoyI()},ej=String(H.ej||'').trim().slice(0,80),nt=String(H.nota||'').replace(/\s+/g,' ').trim().slice(0,140);
+  if(ej)m.ejercicio=ej;if(nt)m.nota=nt;msHoy().nuevas.push(m);msGuardar();MS.foco=m.id;cerrarHoja(false);try{render();}catch(e){}}});
+document.addEventListener('input',function(ev){if(H&&ev.target&&(ev.target.id==='molhX'||ev.target.id==='molhE'))leerCampos();});
+document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&H){ev.preventDefault();cerrarHoja();return;}
+ var t=ev.target;if(t&&t.classList&&t.classList.contains('molcu')&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();abrirHoja(null);}},true);
+
+/* ---------- toques en el panel ---------- */
+document.addEventListener('click',function(ev){var f=document.getElementById('fs');if(!f||!f.contains(ev.target))return;
+ var cu=ev.target.closest('.molcu');if(cu){var r=cu.getBoundingClientRect();if(!r.width)return;abrirHoja(zonaCerca(120+(ev.clientX-r.left)/r.width*720,(ev.clientY-r.top)/r.height*620));return;}
+ var b=ev.target.closest('[data-molp]');if(!b)return;var a=b.getAttribute('data-molp'),id=b.getAttribute('data-id');msHoy();
+ if(a==='nueva'){abrirHoja(null);return;}
+ if(a==='quitar'){MS.nuevas=MS.nuevas.filter(function(m){return m.id!==id;});MS.foco='mas';}
+ else if(a==='cerrar'){MS.cierres[id]=1;MS.foco='ce:'+id;}
+ else if(a==='reabrir'){delete MS.cierres[id];MS.foco=id;}
+ msGuardar();
+ try{render();}catch(e){}});
+
+/* ---------- la tarjeta de «Hoy» ---------- */
+var CONF=null;
+function hoyCard(){var L=abiertas();if(!L.length)return '';
+ return '<section class="card molhoy" aria-labelledby="molhoyT"><div class="molhh"><b id="molhoyT">Tus molestias</b><small>Si ya no te duele, cerrala: le llega a tu entrenador.</small></div>'+L.map(function(m){var n=+m.nivel||0;
+  if(CONF===m.id)return '<div class="molr conf" data-mid="'+esc(m.id)+'"><span class="molq">¿Ya no te duele: '+esc(nomMol(m).toLowerCase())+'?</span><span class="molbt"><button type="button" class="pri" data-molh="si" data-id="'+esc(m.id)+'">Sí, cerrarla</button><button type="button" class="sec" data-molh="no">No</button></span></div>';
+  return '<div class="molr" data-mid="'+esc(m.id)+'"><span class="moldot n'+n+'" aria-hidden="true"></span><span class="molt"><b>'+esc(nomMol(m))+'</b><small>'+n+' de 5 · desde el '+fdm(m.fecha)+(m.ejercicio?' · '+esc(m.ejercicio):'')+'</small></span><button type="button" class="mollnk" data-molh="pre" data-id="'+esc(m.id)+'" aria-label="Ya no me duele: '+esc(nomMol(m))+'">Ya no me duele</button></div>';}).join('')+'</section>';}
+var vHoyM=vHoy;
+vHoy=function(){var s=vHoyM.apply(this,arguments),c='';try{c=hoyCard();}catch(e){c='';}if(!c)return s;var k=s.indexOf('<div class="sh"><h2>Tu día</h2></div>');return k<0?s+c:s.slice(0,k)+c+s.slice(k);};
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-molh]');if(!b)return;var a=b.getAttribute('data-molh'),id=b.getAttribute('data-id');
+ if(a==='pre'){CONF=id;try{render();}catch(e){}var y=document.querySelector('.molhoy [data-molh="si"]');if(y)try{y.focus({preventScroll:true});}catch(e){}return;}
+ if(a==='no'){var was=CONF;CONF=null;try{render();}catch(e){}var p=document.querySelector('.molhoy [data-mid="'+was+'"] [data-molh="pre"]');if(p)try{p.focus({preventScroll:true});}catch(e){}return;}
+ if(a==='si'){CONF=null;var m=abiertas().filter(function(z){return z.id===id;})[0];if(m){mandarCierre(m);try{toast('Listo: '+nomMol(m).toLowerCase()+' quedó cerrada');}catch(e){}}try{render();}catch(e){}}});
+
+/* ---------- después de cada dibujo: el foco donde corresponde ---------- */
+var rM=render;
+render=function(){var r=rM.apply(this,arguments);var fo=MS.foco;MS.foco=null;
+ if(fo){var f=document.getElementById('fs');if(f){var el=fo==='mas'?f.querySelector('[data-molp="nueva"]'):fo.indexOf('ce:')===0?f.querySelector('[data-molp="reabrir"][data-id="'+fo.slice(3)+'"]'):f.querySelector('.molc[data-mid="'+fo+'"] [data-molp]');
+  if(!el)el=f.querySelector('[data-molp="nueva"]');if(el)try{el.focus({preventScroll:true});el.scrollIntoView({block:'nearest'});}catch(e){}}}
+ return r;};
+
+/* ---------- estilos (variables de la app: valen en oscuro y en claro) ---------- */
+var st=document.createElement('style');st.textContent=
+'.molcu{position:relative;height:min(190px,24dvh);aspect-ratio:720/620;max-width:100%;margin:10px auto 0;border-radius:16px;overflow:hidden;background:#f4f2ee;isolation:isolate;cursor:crosshair}'+
+'.molcu img{position:absolute;left:-16.667%;top:0;width:133.333%;height:auto;pointer-events:none;-webkit-user-drag:none;user-select:none}'+
+'.moltoca{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:3;white-space:nowrap;font-size:11px;font-weight:700;color:#4b5567;background:rgba(255,255,255,.88);padding:3px 9px;border-radius:9px;pointer-events:none}'+
+'.molpt{position:absolute;z-index:4;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--pc,#8a94a6);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);pointer-events:none}'+
+'.molpt.n1,.molpt.n2,.moldot.n1,.moldot.n2{--pc:#e2a21b}.molpt.n3,.moldot.n3{--pc:#e07a1f}.molpt.n4,.molpt.n5,.moldot.n4,.moldot.n5{--pc:#d2402a}'+
+'.moll{display:flex;flex-direction:column;gap:7px;margin-top:10px}'+
+'.molc,.molr{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:9px;align-items:center;padding:9px 10px 9px 11px;border-radius:14px;border:1px solid var(--line2);background:var(--surf2)}'+
+'.molc.nueva{border-style:dashed;border-color:rgba(var(--a1rgb),.55)}'+
+'.moldot{width:12px;height:12px;border-radius:50%;background:var(--pc,#8a94a6);align-self:start;margin-top:4px}'+
+'.molt{min-width:0}.molt b{display:block;font-size:14.5px;line-height:1.25}.molt small{display:block;font-size:12px;color:var(--tx3);line-height:1.3;margin-top:1px}'+
+'.molt em{display:block;font-style:normal;font-size:12.5px;color:var(--tx2);margin-top:3px;overflow-wrap:anywhere}'+
+'.mollnk{border:0;background:transparent;padding:8px 2px;min-height:40px;font:inherit;font-size:13px;font-weight:700;color:var(--a1);white-space:nowrap;cursor:pointer}'+
+'.molce{display:flex;align-items:center;flex-wrap:wrap;gap:2px 8px;margin:8px 0 0;font-size:12.5px;color:var(--tx3)}.molce .mollnk{min-height:32px;padding:4px 2px}'+
+'.molalr{display:flex;gap:9px;margin-top:9px;padding:9px 11px;border-radius:13px;background:rgba(var(--redrgb,229,96,74),.1);border:1px solid rgba(var(--redrgb,229,96,74),.32);font-size:12.5px;line-height:1.4;color:var(--tx2)}.molalr svg{width:18px;height:18px;flex:none;color:var(--red);margin-top:1px}'+
+'.molmas{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:10px;min-height:46px;border-radius:14px;border:1.5px dashed var(--line2);background:transparent;font:inherit;font-size:14px;font-weight:700;color:var(--a1);cursor:pointer}.molmas svg{width:18px;height:18px}'+
+'.moltope{margin:10px 0 0;padding:10px 12px;border-radius:13px;background:var(--surf2);border:1px dashed var(--line2);font-size:13px;line-height:1.4;color:var(--tx2)}'+
+'.molav{display:flex;gap:8px;margin:10px 0 0;font-size:11.5px;line-height:1.35;color:var(--tx4)}.molav svg{width:16px;height:16px;flex:none;margin-top:1px}'+
+'.molvelo{position:fixed;inset:0;z-index:60;background:rgba(3,8,16,.55);opacity:0;pointer-events:none;transition:opacity .25s}.molvelo.on{opacity:1;pointer-events:auto}'+
+'.molhoja{position:fixed;left:50%;bottom:0;z-index:61;width:min(100%,440px);max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;transform:translate(-50%,105%);visibility:hidden;transition:transform .3s cubic-bezier(.2,.8,.3,1),visibility 0s .3s;background:var(--surf);border-radius:22px 22px 0 0;border:1px solid var(--line);padding:8px 16px calc(14px + env(safe-area-inset-bottom,0px))}'+
+'.molhoja.on{transform:translate(-50%,0);visibility:visible;transition:transform .3s cubic-bezier(.2,.8,.3,1)}'+
+'.molasa{width:38px;height:5px;border-radius:3px;background:var(--line2);margin:0 auto 10px}'+
+'.molhoja h2{margin:0;font-size:19px;letter-spacing:-.02em}.molhoja .sub{margin:2px 0 0}'+
+'.mollb{display:block;margin:11px 0 6px;font-size:12.5px;font-weight:700;color:var(--tx2)}.mollb span{font-weight:500;color:var(--tx4)}'+
+'.molchips{display:flex;flex-wrap:wrap;gap:6px}'+
+'.molchips button,.mollado button{min-height:38px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line2);background:var(--surf2);font:inherit;font-size:13.5px;font-weight:600;color:var(--tx);cursor:pointer}'+
+'.molchips button[aria-pressed="true"],.mollado button[aria-pressed="true"]{border-color:var(--a1);background:rgba(var(--a1rgb),.16);color:var(--a1)}'+
+'.mollado{display:grid;grid-template-columns:1fr 1fr;gap:8px}'+
+'.molesc{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}'+
+'.molesc button{height:42px;border-radius:12px;border:1.5px solid var(--line2);background:var(--surf2);font:inherit;font-size:16px;font-weight:700;color:var(--tx2);cursor:pointer}'+
+'.molesc button[aria-pressed="true"]{color:#fff;border-color:transparent}.molesc button[aria-pressed="true"].v1,.molesc button[aria-pressed="true"].v2{background:#b07a0c}.molesc button[aria-pressed="true"].v3{background:#c4610f}.molesc button[aria-pressed="true"].v4,.molesc button[aria-pressed="true"].v5{background:#c4361f}'+
+'.molext{display:flex;justify-content:space-between;margin-top:4px;font-size:11px;color:var(--tx4)}'+
+'.molniv{min-height:17px;margin:5px 0 0;font-size:12.5px;font-weight:600;color:var(--tx2)}.molniv.no{font-weight:500;color:var(--tx4)}'+
+'.molsel,.molin{display:block;width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--surf2);font:inherit;font-size:14.5px;color:var(--tx);padding:0 12px}'+
+'.molya{margin:8px 0 0;font-size:12.5px;font-weight:600;color:var(--yel)}'+
+'.molok{margin-top:14px}.molok[disabled]{opacity:.45;box-shadow:none}'+
+'.molcan{display:block;margin:6px auto 0;border:0;background:transparent;font:inherit;font-size:14px;font-weight:600;color:var(--tx3);padding:10px 16px;min-height:44px;cursor:pointer}'+
+'.molhoy{padding:12px 14px}.molhh b{display:block;font-size:15px}.molhh small{display:block;font-size:12px;color:var(--tx3);margin-top:1px}'+
+'.molhoy .molr{margin-top:8px}.molr.conf{grid-template-columns:minmax(0,1fr);gap:8px}.molq{font-size:13.5px;font-weight:600}'+
+'.molbt{display:flex;gap:8px}.molbt .pri,.molbt .sec{min-height:42px;font-size:14px;padding:0 14px}.molbt .pri{flex:1}.molbt .sec{flex:none;grid-column:auto;height:auto}'+
+'@media (max-width:340px){.molchips button{padding:0 9px;font-size:13px}.molc,.molr{grid-template-columns:12px minmax(0,1fr);}.molc .mollnk,.molr .mollnk{grid-column:2;justify-self:start;min-height:34px;padding:2px 0}}'+
+'@media (max-height:700px){.molcu{height:22dvh}}'+
+'@media (prefers-reduced-motion:reduce){.molvelo,.molhoja,.molhoja.on{transition:none!important}}';
 document.head.appendChild(st);
 })();
 
