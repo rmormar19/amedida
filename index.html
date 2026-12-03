@@ -2059,10 +2059,11 @@ function rachasAnio(Y){var S=semanasAnio(Y),seg=[],cur=null;S.forEach(function(s
  var actual=seg.filter(function(s){return s.b===ultCer;})[0]||null;return {S:S,seg:seg,best:best,actual:actual};}
 function resumenAnio(Y){var D=diasAnio(Y),he=0,pl=0,lim=new Date(HOYC);lim.setFullYear(Y);
  Object.keys(D).forEach(function(k){var o=D[k];if(o.d.getFullYear()!==Y||+o.d>+lim)return;if(o.e==='ok')he++;if(o.e==='ok'||o.e==='fa')pl++;});return {he:he,pl:pl,p:pl?he/pl:0};}
-function constanciaHM(){CST_CACHE={};var Y=U.cstY||2026,D=diasAnio(Y),R=rachasAnio(Y),A=resumenAnio(Y),B=resumenAnio(Y-1),S=R.S;
+function constanciaHM(){CST_CACHE={};var Y0=HOYC.getFullYear(),Y=U.cstY||Y0,   /* 3 dic 2026: el año de hoy, no 2026 fijo */
+ D=diasAnio(Y),R=rachasAnio(Y),A=resumenAnio(Y),B=resumenAnio(Y-1),S=R.S;
  var i0=S.findIndex(function(s){return s.pl>0;}),cerr=S.filter(function(s,i){return s.cerrada&&s.m.getFullYear()<=Y&&i0>=0&&i>=i0;}),prom=cerr.length?cerr.reduce(function(a,s){return a+s.he;},0)/cerr.length:0;
  var ptos=Math.round((A.p-B.p)*100);
- var s='<section class="card hm"><div class="ct"><h3>Constancia</h3><div class="hmy">'+[2026,2025].map(function(y){return '<button type="button" data-a="cstY" data-v="'+y+'" aria-pressed="'+(y===Y)+'">'+y+'</button>';}).join('')+'</div></div>';
+ var s='<section class="card hm"><div class="ct"><h3>Constancia</h3><div class="hmy">'+[Y0,Y0-1].map(function(y){return '<button type="button" data-a="cstY" data-v="'+y+'" aria-pressed="'+(y===Y)+'">'+y+'</button>';}).join('')+'</div></div>';
  s+='<div class="hmt arr"><span class="lbl">Días entrenados</span><div class="hmn"><b data-cu="'+A.he+'">'+A.he+'</b><span>de '+A.pl+'<small>planificados</small></span><em>'+Math.round(A.p*100)+' %<small>'+(B.pl?(ptos>=0?'+':'')+ptos+' vs '+(Y-1):'')+'</small></em></div></div>';
  [[0,5],[6,11]].forEach(function(r){var ini=new Date(Y,r[0],1),fin=new Date(Y,r[1]+1,0),m0=lunes(ini),cols=[];for(var m=new Date(m0);+m<=+fin;m.setDate(m.getDate()+7))cols.push(new Date(m));
   var N=cols.length,meses='',celdas='',barras='';
@@ -2231,6 +2232,17 @@ var DSEM=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
 var HOYC=new Date(2026,9,30);
 var kd=function(d){return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();};
 var dk=function(k){var p=k.split('-');return new Date(+p[0],+p[1],+p[2]);};
+/* 3 dic 2026 · Ricky: «estaba en diciembre, me fui a noviembre y no me deja volver». El mes del calendario (U.cal.mes) era
+   0–11 con topes fijos (septiembre–noviembre de 2026). Ahora es un índice continuo desde enero de 2026 (12 = enero de 2027;
+   new Date(2026,mes,1) lo resuelve solo) y los topes salen de hoy: desde septiembre de 2026 (el primer mes con datos) hasta
+   el mes de hoy, o el siguiente si la semana en curso, la de la rutina o el día elegido ya caen en él. */
+var CAL_MES0=8;
+function calIdx(d){return (d.getFullYear()-2026)*12+d.getMonth();}
+function calAnio(m){return 2026+Math.floor(m/12);}
+function calTopes(){var dom=function(m){m=lunes(new Date(m));return new Date(m.getFullYear(),m.getMonth(),m.getDate()+6);},b=Math.max(calIdx(HOYC),calIdx(dom(HOYC)));
+ try{if(window.PANEL&&typeof LUNH==='function')b=Math.max(b,calIdx(dom(LUNH())));}catch(e){}
+ try{if(U.cal&&U.cal.sel)b=Math.max(b,calIdx(dk(U.cal.sel)));}catch(e){}
+ return {a:CAL_MES0,b:Math.max(CAL_MES0,b)};}
 var CALX={'2026-8-25':{e:'au',o:'Viaje a Punta del Este'},'2026-8-26':{e:'au',o:'Viaje a Punta del Este'},'2026-8-29':{e:'fa',o:'Reunión de trabajo, no llegó'},'2026-9-3':{e:'fa',o:'Cumpleaños familiar'}};
 var MOVS={};
 var DESC0=+new Date(2026,10,9),DESC1=+new Date(2026,10,15);
@@ -2245,16 +2257,16 @@ function semDias(mon){var o=[];for(var i=0;i<7;i++){var x=new Date(mon);x.setDat
 function ringMini(a,b,col){var C=2*Math.PI*7;return '<svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><circle cx="9" cy="9" r="7" fill="none" stroke="var(--line2)" stroke-width="2.6"/><circle cx="9" cy="9" r="7" fill="none" stroke="'+col+'" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="'+(C*Math.min(1,a/Math.max(1,b))).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 9 9)"/></svg>';}
 function sesDe(g,d){var k=Math.min(51,semIdx(d)),lst=PROG.PLANX.filter(function(x){return x[0]===g;})[0][1];
  return lst.map(function(e){var h=PROG.histEj(e[0]),o=h[k],pv=null;for(var j=k-1;j>=0;j--)if(h[j]&&!h[j].de){pv=h[j];break;}return {n:e[1],u:e[3]==='pl'?'pl':'kg',o:o,sube:o&&pv&&o.w>pv.w,plan:[e[4],e[5],e[6],e[7]]};});}
-function vCalBase(){var c=U.cal,mes=c.mes,pri=new Date(2026,mes,1),ult=new Date(2026,mes+1,0).getDate(),hechos=0,plan=0,ser=0;
+function vCalBase(){var c=U.cal,mes=c.mes,tp=calTopes(),pri=new Date(2026,mes,1),ult=new Date(2026,mes+1,0).getDate(),hechos=0,plan=0,ser=0;
  var cells='LMMJVSD'.split('').map(function(x){return '<div class="dow" aria-hidden="true">'+x+'</div>';}).join('');
  for(var i=0;i<(pri.getDay()+6)%7;i++)cells+='<div class="cd pad" aria-hidden="true"></div>';
  for(var dn=1;dn<=ult;dn++){var dt=new Date(2026,mes,dn),f=diaInfo(dt),k=kd(dt),cls=['cd'],lab='',fut=+dt>+HOYC;
   if(f.g){if(f.e==='ok'){cls.push('ok');lab=f.g;hechos++;plan++;ser+=GSER[f.g];}else if(f.e==='fa'){cls.push('no');lab='Faltó';plan++;}else if(f.e==='sm'){cls.push('plan','smr');lab='Sin reg.';}else if(f.e==='au'){cls.push('vac');lab='Vacac.';}else if(f.e==='cur'){cls.push('ok');lab=f.g;}else{cls.push('plan');lab=f.g;}}
   if(fut)cls.push('fut');if(+dt===+HOYC)cls.push('hoy');if(c.sel===k)cls.push('sel');
-  cells+='<button type="button" class="'+cls.join(' ')+'" data-a="dia" data-v="'+k+'" aria-pressed="'+(c.sel===k)+'" aria-label="'+dn+' de '+MESES_L[mes]+(lab?', '+lab:'')+'"><b>'+dn+'</b><small>'+lab+'</small></button>';}
+  cells+='<button type="button" class="'+cls.join(' ')+'" data-a="dia" data-v="'+k+'" aria-pressed="'+(c.sel===k)+'" aria-label="'+dn+' de '+MESES_L[mes%12]+(lab?', '+lab:'')+'"><b>'+dn+'</b><small>'+lab+'</small></button>';}
  var adh=plan?Math.round(hechos/plan*100):null;
  var s='<div class="hd"><span class="ey">Tu asistencia</span><h1>Calendario</h1></div>';
- s+='<section class="card"><div class="calhd"><button type="button" class="xb" data-a="calMes" data-v="-1" aria-label="Mes anterior"'+(mes<=8?' disabled':'')+'>'+I.atras+'</button><h2>'+MESES_L[mes]+' 2026</h2><button type="button" class="xb" data-a="calMes" data-v="1" aria-label="Mes siguiente"'+(mes>=10?' disabled':'')+'>'+I.der+'</button></div>'+
+ s+='<section class="card"><div class="calhd"><button type="button" class="xb" data-a="calMes" data-v="-1" aria-label="Mes anterior"'+(mes<=tp.a?' disabled':'')+'>'+I.atras+'</button><h2>'+MESES_L[mes%12]+' '+calAnio(mes)+'</h2><button type="button" class="xb" data-a="calMes" data-v="1" aria-label="Mes siguiente"'+(mes>=tp.b?' disabled':'')+'>'+I.der+'</button></div>'+
   '<div class="kgr"><div class="kpa"><small>Entrenaste</small><b>'+hechos+'<em>/ '+(plan||'—')+'</em></b></div><div class="kpa"><small>Asistencia</small><b>'+(adh!=null?adh+'<em>%</em>':'—')+'</b></div><div class="kpa"><small>Series</small><b>'+ser+'</b></div></div>'+
   '<div class="calx">'+cells+'</div>'+
   '<div class="legend"><span><i style="background:rgba(var(--grnrgb),.5)"></i>Entrenado</span><span><i style="background:rgba(229,96,74,.5)"></i>Faltó</span><span><i style="border:1px dashed var(--a1)"></i>Planificado</span><span><i style="background:rgba(79,209,230,.4)"></i>Vacaciones</span></div></section>';
@@ -2376,11 +2388,11 @@ function macrosDia(d){var t=+d===+HOYC?tot():null,r1x=rnd(+d/864e5+11),r2=rnd(+d
 function anillos3(d,f,big){var R=[15,11,7],W=big?3.4:3.2,ent=f.e==='ok'?Math.min(1.05,serDia(d,f)/GSER[f.g]):f.e==='cur'?hechas()[0]/hechas()[1]:0,mc=macrosDia(d),v=[f.g?ent:0,mc?mc.p:0,mc?mc.k:0],col=['var(--a1)','var(--cya)','var(--vio)'],s='';
  R.forEach(function(r,i){var C=2*Math.PI*r;s+='<circle cx="18" cy="18" r="'+r+'" fill="none" stroke="color-mix(in srgb,'+col[i]+' 22%,transparent)" stroke-width="'+W+'"/>';if(v[i]>0)s+='<circle class="arc" cx="18" cy="18" r="'+r+'" fill="none" stroke="'+col[i]+'" stroke-width="'+W+'" stroke-linecap="round" stroke-dasharray="'+(C*Math.min(1,v[i])).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 18 18)" style="--c:'+C.toFixed(1)+'"/>';});
  return '<svg viewBox="0 0 36 36" aria-hidden="true">'+s+'</svg>';}
-function vCalD(){var c=U.cal,mes=c.mes,pri=new Date(2026,mes,1),ult=new Date(2026,mes+1,0),s=hdCal(),sel=dk(c.sel);
+function vCalD(){var c=U.cal,mes=c.mes,tp=calTopes(),pri=new Date(2026,mes,1),ult=new Date(2026,mes+1,0),s=hdCal(),sel=dk(c.sel);
  var fs=diaInfo(sel),mc=macrosDia(sel),ent=fs.e==='ok'?serDia(sel,fs):fs.e==='cur'?hechas()[0]:0;
  s+='<section class="card"><div class="afd"><div class="afr">'+anillos3(sel,fs,true)+'</div><div class="afl"><b>'+DSEM[sel.getDay()]+' '+sel.getDate()+'</b>'+
   '<span><i style="background:var(--a1)"></i>Entreno <b>'+(fs.g?ent+'/'+GSER[fs.g]+' series':'descanso')+'</b></span><span><i style="background:var(--cya)"></i>Proteína <b>'+(mc?Math.round(mc.p*160)+'/160 g':'—')+'</b></span><span><i style="background:var(--vio)"></i>Calorías <b>'+(mc?kf(mc.k*OBJK)+'/'+kf(OBJK):'—')+'</b></span></div></div></section>';
- s+='<section class="card"><div class="mhd"><button type="button" class="ib" data-a="calMes" data-v="-1"'+(mes<=8?' disabled':'')+' aria-label="Mes anterior">'+I.atras+'</button><b>'+MayM(mes)+'</b><button type="button" class="ib" data-a="calMes" data-v="1"'+(mes>=10?' disabled':'')+' aria-label="Mes siguiente">'+I.der+'</button></div>';
+ s+='<section class="card"><div class="mhd"><button type="button" class="ib" data-a="calMes" data-v="-1"'+(mes<=tp.a?' disabled':'')+' aria-label="Mes anterior">'+I.atras+'</button><b>'+MayM(mes%12)+'</b><button type="button" class="ib" data-a="calMes" data-v="1"'+(mes>=tp.b?' disabled':'')+' aria-label="Mes siguiente">'+I.der+'</button></div>';
  s+='<div class="afm">'+'LMMJVSD'.split('').map(function(x){return '<span class="dw">'+x+'</span>';}).join('');
  for(var i=0;i<(pri.getDay()+6)%7;i++)s+='<span></span>';
  for(var d=1;d<=ult.getDate();d++){var dd=new Date(2026,mes,d),f=diaInfo(dd),k=kd(dd);s+='<button type="button" class="afc'+(c.sel===k?' sel':'')+'" data-a="dia" data-v="'+k+'" style="animation-delay:'+(d*14)+'ms"><span class="n'+(+dd===+HOYC?' hoyc':'')+'">'+d+(f.e==='ok'?'<i></i>':'')+'</span>'+anillos3(dd,f)+'</button>';}
@@ -2525,12 +2537,12 @@ document.addEventListener('click',function(ev){var b=ev.target.closest('[data-a]
  case 'varSel':var z=v.split('|'),e=BLQ[U.hoja.b].ej[U.hoja.k];e.v[z[0]]=z[1];break;
  case 'mas15':U.t.fin+=15000;U.t.s+=15;U.t.T=Math.max(U.t.T,U.t.s);pintarTimer();return;
  case 'saltar':U.t.on=false;clearInterval(iv);pintarTimer();return;
- case 'dia':U.cal.sel=v;var dd0=dk(v);if(dd0.getMonth()!==U.cal.mes)U.cal.mes=dd0.getMonth();break;
+ case 'dia':U.cal.sel=v;var dd0=dk(v);if(calIdx(dd0)!==U.cal.mes)U.cal.mes=calIdx(dd0);break;
  case 'cst':document.querySelectorAll('.cq.on').forEach(function(q){q.classList.remove('on');});b.classList.add('on');document.getElementById('cstInfo').textContent=v;return;
- case 'calMes':window.__forzar=true;U.cal.mes=Math.max(8,Math.min(10,U.cal.mes+(+v)));break;
+ case 'calMes':window.__forzar=true;var tpM=calTopes();U.cal.mes=Math.max(tpM.a,Math.min(tpM.b,U.cal.mes+(+v)));break;   /* 3 dic 2026: índice continuo y topes desde hoy (cal_nuevo.js) */
  case 'mover':U.hoja={t:'mover',k:v||U.cal.sel,sel:0};break;
  case 'destino':U.hoja.sel=+v;break;
- case 'confMover':var hm=U.hoja,om=opcionesMover(hm.k)[hm.sel],fm0=diaInfo(dk(hm.k));if(!om)break;if(fm0.e==='fa')MOVS[om.k]={g:fm0.g,rec:true,de:hm.k};else{MOVS[hm.k]={libre:true};MOVS[om.k]={g:fm0.g,de:hm.k};}U.hoja=null;U.cal.sel=om.k;U.cal.mes=om.d.getMonth();toast(GFULL[fm0.g]+(fm0.e==='fa'?' recuperado el ':' movido al ')+DSEM[om.d.getDay()].toLowerCase()+' '+om.d.getDate());break;
+ case 'confMover':var hm=U.hoja,om=opcionesMover(hm.k)[hm.sel],fm0=diaInfo(dk(hm.k));if(!om)break;if(fm0.e==='fa')MOVS[om.k]={g:fm0.g,rec:true,de:hm.k};else{MOVS[hm.k]={libre:true};MOVS[om.k]={g:fm0.g,de:hm.k};}U.hoja=null;U.cal.sel=om.k;U.cal.mes=calIdx(om.d);toast(GFULL[fm0.g]+(fm0.e==='fa'?' recuperado el ':' movido al ')+DSEM[om.d.getDay()].toLowerCase()+' '+om.d.getDate());break;
  case 'libre':MOVS[v]={libre:true};toast('Listo: ese día queda libre y no cuenta como falta');break;
  case 'verSes':U.hoja={t:'ses',k:v};break;
  case 'diaH':U.cal.sel=v;U.hoja={t:'dia',k:v};break;
@@ -2878,7 +2890,7 @@ window.AM_PANEL=function(c,opt){opt=opt||{};if(!c)return;var primera=!PANEL,crud
  if(U.ses&&U.ses.on){var t0s=U.ses.t0?new Date(U.ses.t0):null,vieja=t0s&&kd(t0s)!==kd(HOYC)&&Date.now()-t0s.getTime()>6*3600000;
   if(!ses||vieja){U.ses.on=false;U.ses.t0=null;U.ses.b=0;if(U.pila&&U.pila.indexOf('sesion')>=0)U.pila=[];try{localStorage.removeItem('amedida-ses-v1');}catch(e){}try{guardar();}catch(e){}}}
  try{setModelo((c.datos&&c.datos.sexo)||(window.REAL&&REAL.g)||'');}catch(e){}
- if(primera&&U.cal){U.cal.sel=kd(HOYC);U.cal.mes=HOYC.getMonth();U.cal.mx=Math.max(U.cal.mx||0,HOYC.getMonth());}
+ if(primera&&U.cal){U.cal.sel=kd(HOYC);U.cal.mes=calIdx(HOYC);U.cal.mx=Math.max(U.cal.mx||0,calIdx(HOYC));}   /* 3 dic 2026: mes continuo desde enero de 2026 (cal_nuevo.js) */
  /* medidas */
  MED_RAW=c.medidas;medP(medConPend(c.medidas));
  /* aviso de rutina cambiada (no en la primera carga ni en días que ya pasaron) */
