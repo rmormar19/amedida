@@ -1114,6 +1114,29 @@ html.bloq,html.bloq body{overflow:hidden;overscroll-behavior:none}
 /* 5 dic 2026 · Fuerza: [nombre + último peso y chip abajo][minigráfico]; el nombre usa casi todo el ancho */
 .ppx.ppf{grid-template-columns:minmax(0,1fr) 64px;min-height:44px}.ppx.ppf b{overflow-wrap:anywhere}
 .ppx.ppf .s{display:inline}.ppx.ppf .s+.chip{margin-left:6px;vertical-align:1px}
+/* 7 dic 2026 · Fuerza, «Tus ejercicios» por grupo (lista 6): buscador, grupos plegados y filas compactas de una línea */
+.ppbus{margin:0 0 10px}.ppbus input{font-size:16px}.ppbus:focus-within{border-color:var(--a1);outline:2px solid var(--a1);outline-offset:2px}
+.ppl{padding:2px 16px}
+.ppx.ppgb{grid-template-columns:minmax(0,1fr) 22px;min-height:56px;padding:10px 0}
+.ppx.ppgb>svg{width:20px;height:20px;color:var(--tx4,var(--tx3));transition:transform .2s ease}
+.ppx.ppgb[aria-expanded="true"]>svg{transform:rotate(180deg);color:var(--a1)}
+.ppx.ppgb .s{display:block;font-size:13px}
+.ppg{border-bottom:1px solid var(--line)}.ppg:last-child{border-bottom:0}.ppg>.ppx.ppgb{border-bottom:0}
+.ppgc{margin:0 -6px 10px;padding:0 12px;border-radius:14px;background:var(--surf2)}
+.ppgc.ppab{animation:ppAb .22s cubic-bezier(.2,.8,.2,1)}@keyframes ppAb{from{opacity:0;transform:translateY(-4px)}}
+.ppx.ppc{grid-template-columns:minmax(0,1fr) auto 86px;min-height:46px;padding:6px 0;gap:10px}
+.ppc .pcn{min-width:0}.ppc .pcn b{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ppc .pcn .s{display:block;font-size:13px}
+.ppc .pcp{font-size:13px;color:var(--tx3);white-space:nowrap}
+.ppc .pce{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:13px;font-weight:700;color:var(--tx3);text-align:right}
+.ppc .pce i{font-style:normal;font-size:11px}.ppc .pce.ok{color:var(--grn)}.ppc .pce.wa{color:var(--yel)}
+.ppc.ppv .pcn b{color:var(--tx2);font-weight:500}
+.ppc .motc{grid-column:1 / -1;margin-top:-2px}
+.ppsep{display:block;padding:10px 0 4px;border-top:1px solid var(--line);font-size:13px;font-weight:700;color:var(--tx3)}
+.ppgc .ppsep:first-child{border-top:0}
+.ppno{padding:14px 0;margin:0}
+#ppres+.prec{margin-top:12px}
+@media (prefers-reduced-motion:reduce){.ppx.ppgb>svg{transition:none}.ppgc.ppab{animation:none}}
 .esfw{display:flex;gap:6px;align-items:flex-end;overflow-x:auto;padding:8px 0 2px}.esfc{flex:1;min-width:34px;display:flex;flex-direction:column;align-items:center;gap:5px}
 .esfd{display:flex;flex-direction:column-reverse;gap:3px;min-height:46px;justify-content:flex-start}.esfd i{width:14px;height:14px;border-radius:50%;display:block}
 .esfc small{font-size:10px;color:var(--tx4);white-space:nowrap}.esfl{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 3px 0 8px;vertical-align:0}
@@ -4059,6 +4082,73 @@ function motivosSem(m,nom){var k=isoL(m),L=((PANEL&&PANEL.c&&PANEL.c.motivos)||[
  if(ya.falta){var nf=L.filter(function(x){return x.t==='falta';}).length;if(nf>1)out[out.indexOf('falta')]='falta:'+nf;}return out;}
 function chipsMot(ts){return ts.map(function(t){var p=t.split(':'),m=MOTIV[p[0]];if(!m)return '';return '<span class="chip mot '+m[1]+'">'+(p[1]?'Faltó a '+p[1]+' sesiones':m[0])+'</span>';}).join('');}
 function ppTabs(){return '<div class="seg" role="tablist" style="margin:2px 0 14px">'+[['carga','Constancia'],['ej','Fuerza'],['grp','Músculos'],['cz','Cardio']].map(function(t){return '<button type="button" role="tab" data-pp="tab:'+t[0]+'" aria-pressed="'+(PP.tab===t[0])+'">'+t[1]+'</button>';}).join('')+'</div>';}
+/* ---------- 7 dic 2026 · Fuerza, «Tus ejercicios» por grupo (Ricky eligió «La 6, por grupos»): buscador + una fila por grupo
+   muscular plegada + filas compactas de una línea. Los datos son los de siempre: PROGCLI.fuerzaLista (último peso × reps y el chip
+   k, que con la regla «hecho» sale de PROGRESO.comparar), sin otro criterio. Los grupos abiertos y lo buscado viven en PP mientras
+   dure la sesión de la app (en memoria). ---------- */
+var PP_ORDG=['Pecho','Espalda','Hombro','Bíceps','Tríceps','Cuádriceps','Femoral','Glúteo','Aductor','Pantorrilla','Core'];   /* el orden de gruposApp (panel.js): pecho, espalda, hombro, brazos, piernas, core */
+var PP_MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function ppGrupo(x){return PROGCLI.grupoEj({grupo:x.g,nombre:x.n})||'Otros';}
+function ppOrdG(a,b){var i=PP_ORDG.indexOf(a),j=PP_ORDG.indexOf(b);if(i<0)i=a==='Otros'?999:500;if(j<0)j=b==='Otros'?999:500;return i-j||(a<b?-1:a>b?1:0);}
+/* una serie que dice algo: con peso o con reps (las de aproximación ya quedan fuera con PROGCLI.series) */
+function ppTieneEj(d,nom){var k=PROGCLI.nrm(nom);return (d.ejercicios||[]).some(function(e){return e&&PROGCLI.nrm(e.nombre)===k&&PROGCLI.series(e).some(function(q){return q&&(q.peso||q.reps);});});}
+/* «de ahora»: hecho en las últimas 2 semanas con algún entrenamiento hecho (w.he > 0), con el mismo «hecho» de la lista (PROGCLI.hecho) */
+function ppAhora(S,nom){var W=S.filter(function(w){return w.he>0;}).slice(-2);
+ return W.some(function(w){return w.r.some(function(d){return PROGCLI.hecho(d,w)&&ppTieneEj(d,nom);});});}
+/* el último día que lo hizo (para «hasta el 12 oct»); sin día válido, el lunes de esa semana */
+var PP_DIAS=['domingo','lunes','martes','miercoles','jueves','viernes','sabado'];
+function ppUltimo(S,nom){var DN=PP_DIAS;
+ for(var i=S.length-1;i>=0;i--){var w=S[i],f=null;w.r.forEach(function(d){if(!PROGCLI.hecho(d,w)||!ppTieneEj(d,nom))return;var j=DN.indexOf(PROGCLI.nrm(d.dia)),x=new Date(w.m);if(j>=0)x.setDate(x.getDate()+(j+6)%7);if(!f||+x>+f)f=x;});
+  if(f)return f.getDate()+' '+PP_MES[f.getMonth()];}
+ return '';}
+/* cómo viene: el mismo k de siempre. «más duro» / «más fácil» (mismo peso, cambió la reserva) se dicen tal cual */
+function ppEstado(k){if(!k)return null;var d=PROGCLI.placasT(k.t);
+ if(d==='más duro'||d==='más fácil')return {c:k.c>0?'ok':'wa',i:k.c>0?'▲':'▼',t:d,d:d};
+ return k.c>0?{c:'ok',i:'▲',t:'sube',d:d}:k.c<0?{c:'wa',i:'▼',t:'baja',d:d}:{c:'',i:'=',t:'igual',d:d};}
+/* una fila compacta (f = {x: fila de fuerzaLista, a: de ahora, h: hasta cuándo}): [nombre][último peso][cómo viene]; el aria-label lleva todo (peso × reps y el cambio exacto) */
+function ppFila(f,S){var x=f.x,vieja=!f.a,hasta=f.h,w=x.w,B=x.B,e=ppEstado(x.k),nom=PROGCLI.nombreEj(x.n),peso=w.length?co(w[w.length-1])+PROGCLI.unidadV(x):'sin peso',pr=w.length?peso+' × '+B[B.length-1].r:'sin peso';
+ var mt=S.length?motivosSem(S[S.length-1].hoy&&S.length>1?S[S.length-2].m:S[S.length-1].m,x.n).filter(function(t){return /^(molestia|lesion|enfermedad|descarga)/.test(t);}):[];
+ if(!(mt.length&&x.k&&x.k.c<0))mt=[];
+ var lab=nom+': '+pr+(e?', '+e.t+(e.d!==e.t?' ('+e.d+')':''):'')+(vieja?(hasta?', lo hiciste hasta el '+hasta:', anterior'):'')+(mt.length?', '+mt.map(function(t){var m=MOTIV[String(t).split(':')[0]];return m?m[0].toLowerCase():'';}).join(', '):'');
+ return '<button type="button" class="ppx ppc'+(vieja?' ppv':'')+'" data-pp="ej:'+escG(x.n)+'" aria-label="'+escG(lab)+'"><span class="pcn"><b>'+escG(nom)+'</b>'+(vieja?'<span class="s">'+(hasta?'hasta el '+hasta:'anterior')+'</span>':'')+'</span><span class="pcp">'+escG(peso)+'</span><span class="pce'+(e&&e.c?' '+e.c:'')+'">'+(e?'<i aria-hidden="true">'+e.i+'</i>'+e.t:'')+'</span>'+(mt.length?'<span class="motc">'+chipsMot(mt)+'</span>':'')+'</button>';}
+/* las filas de la lista con lo que hace falta para agrupar y buscar */
+function ppFilas(S){return PROGCLI.fuerzaLista(cxP(),S).map(function(x){var a=ppAhora(S,x.n);return {x:x,g:ppGrupo(x),a:a,h:a?'':(ppUltimo(S,x.n)||'')};});}
+function ppSub(n,uno,varios){return n+' '+(n===1?uno:varios);}
+/* con texto: resultados en lista plana (los de ahora primero) */
+function ppBuscados(F,S,q){var k=PROGCLI.nrm(q),R=F.filter(function(f){return PROGCLI.nrm(PROGCLI.nombreEj(f.x.n)).indexOf(k)>=0;});
+ R=R.filter(function(f){return f.a;}).concat(R.filter(function(f){return !f.a;}));
+ return '<section class="card lista ppl">'+(R.length?R.map(function(f){return ppFila(f,S);}).join(''):'<p class="sub ppno">No encontré ese ejercicio.</p>')+'</section>';}
+/* sin texto: una fila por grupo; abierto = PP.gab[grupo] (con un solo grupo, abierto de entrada) */
+function ppGrupos(F,S){var G={},ord=[];F.forEach(function(f){if(!G[f.g]){G[f.g]=[];ord.push(f.g);}G[f.g].push(f);});ord.sort(ppOrdG);PP.gab=PP.gab||{};
+ if(ord.length===1&&PP.gab[ord[0]]==null)PP.gab[ord[0]]=true;
+ return '<section class="card lista ppl">'+ord.map(function(g,i){var L=G[g],ah=L.filter(function(f){return f.a;}),an=L.filter(function(f){return !f.a;}),ns=ah.filter(function(f){return f.x.k&&f.x.k.c>0;}).length,on=!!PP.gab[g];
+  var sub=[ah.length?ah.length+' de ahora':'',ns?ppSub(ns,'subió','subieron'):'',an.length?ppSub(an.length,'anterior','anteriores'):''].filter(Boolean).join(' · ');
+  return '<div class="ppg"><button type="button" class="ppx ppgb" data-ppg="'+escG(g)+'" aria-expanded="'+on+'" aria-controls="ppg'+i+'"><span><b>'+escG(g)+'</b><span class="s">'+sub+'</span></span>'+(I.abajo||'')+'</button>'+
+   '<div class="ppgc" id="ppg'+i+'" role="group" aria-label="'+escG(g)+'"'+(on?'':' hidden')+'>'+ah.map(function(f){return ppFila(f,S);}).join('')+
+   (an.length?'<span class="ppsep">Anteriores</span>'+an.map(function(f){return ppFila(f,S);}).join(''):'')+'</div></div>';}).join('')+'</section>';}
+function ppRes(S,F){F=F||ppFilas(S);return PP.q&&PROGCLI.nrm(PP.q)?ppBuscados(F,S,PP.q):ppGrupos(F,S);}
+function listaFuerza(S){var F=ppFilas(S);if(!F.length)return '<section class="card lista" style="padding:2px 16px"></section>';
+ return '<div class="sh"><h2>Tus ejercicios</h2></div><label class="srch ppbus">'+(I.buscar||'')+'<input id="ppq" type="search" placeholder="Buscar un ejercicio" aria-label="Buscar un ejercicio" autocomplete="off" enterkeyhint="search" value="'+escG(PP.q||'')+'"></label><div id="ppres">'+ppRes(S,F)+'</div>';}
+/* abrir o cerrar un grupo: sin volver a dibujar la pantalla (el foco y el lugar quedan) */
+function ppToggle(b){var g=b.getAttribute('data-ppg'),on=b.getAttribute('aria-expanded')!=='true',p=document.getElementById(b.getAttribute('aria-controls'));PP.gab=PP.gab||{};PP.gab[g]=on;
+ b.setAttribute('aria-expanded',String(on));if(p){if(on){p.removeAttribute('hidden');
+  /* las filas que estaban plegadas no esperan su turno de la entrada de la pestaña: aparecen ya (el grupo entra con un fundido corto) */
+  p.classList.add('ppab');var Q=p.querySelectorAll('.efpx');for(var i=0;i<Q.length;i++)Q[i].classList.remove('efpx');}else p.setAttribute('hidden','');}}
+/* al volver del detalle: el foco vuelve al ejercicio que se abrió (sin mover la pantalla) */
+function ppFoco(n){if(n==null)return;var Q=document.querySelectorAll('#view .ppc');for(var i=0;i<Q.length;i++){if(Q[i].getAttribute('data-pp')==='ej:'+n){try{Q[i].focus({preventScroll:true});}catch(e){}return;}}}
+/* buscar: filtra al escribir, sin tocar el campo */
+function ppBuscar(t){PP.q=t;var r=document.getElementById('ppres');if(r)r.innerHTML=ppRes(semanasP());}
+document.addEventListener('input',function(ev){var t=ev.target;if(t&&t.id==='ppq')ppBuscar(t.value);});
+document.addEventListener('keydown',function(ev){var t=ev.target;if(t&&t.id==='ppq'&&ev.key==='Enter'){try{t.blur();}catch(e){}}});
+/* ---------- 7 dic 2026 · el detalle de un ejercicio: sus gráficos entran con efecto al ENTRAR y al cambiar el período (PP.fx), no en
+   cualquier render. La línea se dibuja, el área aparece, los puntos entran de a uno y el último se destaca (~0,8 s, sin rebote).
+   Sin tocar el HTML del gráfico: se marca después de dibujar (.gdet; .gfx si toca animar; con .gfx cada punto toma su demora de
+   --gd en lugar de la que trae escrita). ---------- */
+function ppAnimar(k,v){return (k==='ej'&&!!v)||k==='per';}
+function marcarDetalle(raiz,fx){if(!raiz||!raiz.querySelectorAll||!raiz.querySelector('[data-pp^="per:"]'))return 0;var W=raiz.querySelectorAll('.gw'),n=0;
+ for(var i=0;i<W.length;i++){var w=W[i];w.classList.add('gdet');if(!fx)continue;w.classList.add('gfx');n++;var D=w.querySelectorAll('.gdot2');
+  for(var j=0;j<D.length;j++){D[j].style.removeProperty('animation-delay');D[j].style.setProperty('--gd',(0.05+0.4*j/Math.max(1,D.length-1)).toFixed(2)+'s');if(j===D.length-1)D[j].classList.add('gul');}}
+ return n;}
 /* ---------- Progreso ---------- */
 vPro=function(){if(!PANEL)return vPro0();var S=semanasP(),RS=PROGCLI.resumen(S),cer=RS.cer,pl=RS.pl,he=RS.he,sm=RS.sm;
  var conDatos=RS.conDatos;
@@ -4089,12 +4179,9 @@ vPro=function(){if(!PANEL)return vPro0();var S=semanasP(),RS=PROGCLI.resumen(S),
     (function(){var b=[],prev=null;det.forEach(function(x){if(x.p!=null&&prev&&prev.p!=null&&(x.p<prev.p||(x.p===prev.p&&x.r<prev.r))&&x.mot.length)b.push(x);if(x.p!=null)prev=x;});
      return b.length?'<section class="card" style="margin-top:12px"><h3>Por qué bajó</h3><div class="lista">'+b.slice().reverse().slice(0,4).map(function(x){return '<div class="fila" style="padding:8px 0;grid-template-columns:1fr"><span><b>'+x.lab+'</b><span class="motc">'+chipsMot(x.mot)+'</span></span></div>';}).join('')+'</div></section>':'';})()+
     '<section class="card" style="margin-top:12px"><h3>Semana a semana</h3><div class="lista">'+det.slice().reverse().filter(function(x){return x.t||x.mot.length;}).map(function(x){return '<div class="fila" style="padding:8px 0;grid-template-columns:1fr"><span><b>'+x.lab+'</b><span class="s">'+(x.t?x.t+' '+un:'No lo hiciste')+'</span>'+(x.mot.length?'<span class="motc">'+chipsMot(x.mot)+'</span>':'')+'</span></div>';}).join('')+'</div></section>';}
-  /* 6 dic 2026 · paso B: «Tus récords» arriba de la lista (PROGCLI.recordsHTML: el criterio de «Último récord»); data-rec abre y cierra */
-  else s+=(function(){var r=PROGCLI.recordsHTML(cxP(),S,{todos:!!PP.rec});return r?r+'<div class="sh"><h2>Todos tus ejercicios</h2></div>':'';})()+'<section class="card lista" style="padding:2px 16px">'+PROGCLI.fuerzaLista(cxP(),S).map(function(x){var B=x.B,w=x.w,un=x.un,k=x.k;   /* k: cmpP o, con la regla «hecho», qué progresó por carga o por repeticiones (PROGRESO.comparar) */
-    var mt=S.length?motivosSem(S[S.length-1].hoy&&S.length>1?S[S.length-2].m:S[S.length-1].m,x.n).filter(function(t){return /^(molestia|lesion|enfermedad|descarga)/.test(t);}):[];
-    /* 5 dic 2026 (vista): el chip va debajo del nombre, al lado del último peso; «pl» se muestra «placa(s)» · 6 dic: con PROGCLI.unidadV/placasT (lo mismo en Mi panel) */
-    var unV=PROGCLI.unidadV(x),placasP=PROGCLI.placasT;
-    return '<button type="button" class="ppx ppf" data-pp="ej:'+x.n.replace(/"/g,'&quot;')+'"><span><b>'+escG(PROGCLI.nombreEj(x.n))+'</b><span class="s">'+(x.g?canonG(x.g)+' · ':'')+(w.length?co(w[w.length-1])+unV+' × '+B[B.length-1].r:'sin peso')+'</span>'+(k?'<span class="chip'+(k.c>0?' ok':'')+'">'+placasP(k.t)+'</span>':'')+(mt.length&&k&&k.c<0?'<span class="motc">'+chipsMot(mt)+'</span>':'')+'</span>'+(k?spark(w,'var(--a1)',64,24):'<span></span>')+'</button>';}).join('')+'</section>';}
+  /* 7 dic 2026 · lista 6 (Ricky): «Tus ejercicios» (buscador + grupos plegados, listaFuerza) ARRIBA y «Tus récords» DEBAJO, la misma
+     tarjeta de siempre (PROGCLI.recordsHTML). Sin ejercicios queda la misma tarjeta vacía de antes. */
+  else s+=listaFuerza(S)+PROGCLI.recordsHTML(cxP(),S,{todos:!!PP.rec});}
  return s;};
 /* ---------- Medidas: todas, con gráfico de cada una y la tabla entera ---------- */
 /* 22 nov 2026 · en pliegues, cintura, cadera y abdomen bajar es buena señal (verde), igual que en Mi panel */
@@ -4120,11 +4207,17 @@ vMed=function(){if(!MEDT&&PANEL)return '<div class="hd"><span class="ey">Tu cuer
  if(U.med.tabla)s+='<section class="card" style="padding:6px 0 10px"><div style="overflow-x:auto;padding:0 16px"><table class="tabla" style="min-width:'+(140+lab.length*64)+'px"><thead><tr><th>Medida</th>'+lab.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr></thead><tbody>'+filas.map(function(f){return '<tr'+(f.sum?' class="t"':'')+'><td>'+f.n+'</td>'+f.v.map(function(v){return '<td>'+(v==null?'—':co(v))+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div></section>';
  return s;};
 function pesoUlt(){var a=(SERIE.peso||[]).filter(function(x){return x!=null;});return a.length?a[a.length-1]:70;}
-document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-pp],[data-pm],[data-rec]');if(!b)return;
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-pp],[data-pm],[data-rec],[data-ppg]');if(!b)return;
+ /* 7 dic 2026 · lista 6: un grupo se abre o se cierra sin volver a dibujar (los demás quedan como están) */
+ if(b.dataset.ppg!=null){ppToggle(b);return;}
  /* 6 dic 2026 · «Ver los N récords» / «Ver menos»: abre o cierra la lista sin mover la pantalla y el foco sigue en el botón */
  if(b.dataset.rec!=null&&b.dataset.pp==null){PP.rec=b.dataset.rec==='1';render();try{var nb=document.querySelector('#view [data-rec]');if(nb)nb.focus({preventScroll:true});}catch(e){}return;}
  if(b.dataset.pm!=null){PM.sel=b.dataset.pm;render();try{document.querySelector('#view').scrollIntoView({block:'start'});}catch(e){}return;}
- var p=b.dataset.pp.split(':'),k=p.shift(),v=p.join(':');if(k==='tab'){PP.tab=v;PP.ej=null;}if(k==='ej')PP.ej=v||null;if(k==='per'){PP.per=+v||12;}render();try{irArriba();}catch(e){}});
+ /* 7 dic 2026 · lista 6: al entrar a un ejercicio se guarda dónde estaba la lista (PP.y); al volver se repone ese lugar y el foco.
+    PP.fx: los gráficos del detalle entran con efecto sólo al entrar y al cambiar el período (no en cualquier render) */
+ var p=b.dataset.pp.split(':'),k=p.shift(),v=p.join(':'),vol=k==='ej'&&!v&&PP.y!=null,ult=PP.ej;if(k==='tab'){PP.tab=v;PP.ej=null;PP.y=null;}if(k==='ej'){if(v)PP.y=window.pageYOffset||0;PP.ej=v||null;}if(k==='per'){PP.per=+v||12;}
+ PP.fx=ppAnimar(k,v);try{render();}finally{PP.fx=false;}
+ try{if(vol){window.scrollTo(0,PP.y);ppFoco(ult);}else irArriba();}catch(e){}});
 
 /* ================= Cardio: minutos por semana, tipos y zonas (mismos colores y zonas que el Monitor) ================= */
 /* 5 dic 2026 · cálculo y dibujo en comun/progreso_cliente.js (PROGCLI.cardio / cardioHTML) */
@@ -4171,15 +4264,25 @@ function grafOcultarP(w){var tt=w.querySelector('.gtt');if(tt)tt.hidden=true;w._
   '.gtt small{display:block;color:var(--tx3);font-size:11.5px}.gtt b{display:block;font-size:17px;font-weight:800}.gtt span{display:block;color:var(--tx2)}'+
   '.gtt .gctx{display:block;font-style:normal;font-weight:700;margin-top:3px;color:var(--tx2)}.gtt .gctx.ok{color:var(--grn)}.gtt .gctx.wa{color:var(--yel)}'+
   '.gtt .gmot{display:block;font-style:normal;margin-top:4px;padding-top:4px;border-top:1px solid var(--line2,#2a3f5f);color:var(--yel);white-space:normal;max-width:210px}'+
-  '@media (prefers-reduced-motion:reduce){.gw .garea{animation:none}.gw .gdot2{animation:none;transform:none}.gw .gval{animation:none;opacity:1}}';
+  /* 7 dic 2026 · detalle de un ejercicio (.gdet): quieto en cualquier render; con .gfx (al entrar o cambiar el período) entra sobrio,
+     ~0,8 s, sin rebote. Sólo opacity/transform (la línea: stroke-dashoffset en animarLineas). Las animaciones sólo tienen «from»:
+     si no corren, todo queda a la vista (el área con su opacidad de siempre, .12). El anillo de efectos.js (.efult) no va en el detalle. */
+  '.gw.gdet .garea{animation:none}.gw.gdet .gdot2,.gw.gdet .gval{animation:none;opacity:1;transform:none}.efpro .gw.gdet .efult{display:none}'+
+  '.gw.gdet.gfx .garea{animation:gfxF .4s cubic-bezier(.2,.8,.2,1) .1s both}.gw.gdet.gfx .gdot2{animation:gfxP .26s cubic-bezier(.2,.8,.2,1) var(--gd,0s) both}'+
+  '.gw.gdet.gfx .gdot2.gul{animation:gfxP .26s cubic-bezier(.2,.8,.2,1) var(--gd,0s) both,gfxU .3s ease-out .5s both}.gw.gdet.gfx .gval{animation:gfxF .3s ease-out .45s both}'+
+  '@keyframes gfxF{from{opacity:0}}@keyframes gfxP{from{opacity:0;transform:scale(.4)}}@keyframes gfxU{50%{transform:scale(1.5)}}'+
+  '@media (prefers-reduced-motion:reduce){.gw .garea{animation:none}.gw .gdot2{animation:none;transform:none}.gw .gval{animation:none;opacity:1}.gw.gdet.gfx .garea{animation:none!important}.gw.gdet.gfx .gdot2,.gw.gdet.gfx .gdot2.gul,.gw.gdet.gfx .gval{animation:none!important;opacity:1;transform:none}}';
  document.head.appendChild(st);})();
 
 /* 11 nov 2026 · la línea se dibuja midiendo su largo real (anda en todos los navegadores, también Safari del iPhone) */
 function animarLineas(){try{var L=document.querySelectorAll('.glin:not([data-an])');for(var i=0;i<L.length;i++){var el=L[i],n=0;el.setAttribute('data-an','1');
+ var gw=el.closest?el.closest('.gw'):null,det=!!(gw&&gw.classList.contains('gdet')),fx=det&&gw.classList.contains('gfx');if(det&&!fx)continue;   /* 7 dic 2026 · lista 6 */
  try{n=el.getTotalLength();}catch(e){n=0;}if(!(n>0))continue;el.removeAttribute('pathLength');el.style.strokeDasharray=n+' '+n;el.style.strokeDashoffset=String(n);
- if(el.animate&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){el.style.animation='none';var a=el.animate([{strokeDashoffset:n},{strokeDashoffset:0}],{duration:1000,delay:100,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});a.onfinish=function(){this.effect&&this.effect.target&&(this.effect.target.style.strokeDashoffset='0');};}
+ if(el.animate&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){el.style.animation='none';var a=el.animate([{strokeDashoffset:n},{strokeDashoffset:0}],{duration:fx?550:1000,delay:fx?0:100,easing:fx?'cubic-bezier(.2,.8,.2,1)':'cubic-bezier(.4,0,.2,1)',fill:'forwards'});a.onfinish=function(){this.effect&&this.effect.target&&(this.effect.target.style.strokeDashoffset='0');};}
  else el.style.strokeDashoffset='0';}}catch(e){}}
-(function(r0){render=function(){var x=r0.apply(this,arguments);animarLineas();return x;};})(render);
+(function(r0){render=function(){var x=r0.apply(this,arguments);
+ if(PP.tab==='ej'&&PP.ej)marcarDetalle(document.getElementById('view'),!!PP.fx&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches));   /* 7 dic 2026 · lista 6 */
+ animarLineas();return x;};})(render);
 
 /* ================= cliente real: la app conectada al Monitor por el puente =================
    El link que manda Ricky trae ?c=<token>&p=<id del puente>. Con eso la app:
@@ -5231,8 +5334,8 @@ function codigo(){try{return window.REAL&&REAL.token&&REAL.p?'https://script.goo
 
 function tarjeta(){var L=lista(),lun=+lunes(),sem=L.filter(function(x){var f=fechaDe(x);return f&&+f>=lun;}),min=0,kcal=0;
  sem.forEach(function(x){min+=+x.min||0;kcal+=+x.kcal||0;});
- if(!L.length&&!ATAJO_URL&&!esPrueba())return '';
- if(!L.length)return '<section class="card rjc rjv"><span class="rji">'+IC_RELOJ+'</span><span class="rjt"><b>Conectá tu Apple Watch</b><span class="s">Tus caminatas, bici o lo que entrenes con el reloj llegan solos a la app y a tu entrenador.</span></span><button type="button" class="sec rjb" data-rj="abrir">Conectar</button></section>';
+ /* 6 dic 2026 · Ricky: quitar «Conectar con Apple Watch». Sin entrenos del reloj no se muestra nada. */
+ if(!L.length)return '';
  var ult=L.slice().sort(function(a,b){return String(a.inicio)<String(b.inicio)?1:-1;}).slice(0,3);
  return '<section class="card rjc"><div class="rjh"><span class="rji">'+IC_RELOJ+'</span><span class="rjt"><b>Tu Apple Watch</b><span class="s">esta semana</span></span><button type="button" class="rjx" data-rj="abrir" aria-label="Ajustes del Apple Watch">…</button></div>'+
   '<div class="rjk"><div><b>'+sem.length+'</b><span>entreno'+(sem.length===1?'':'s')+'</span></div><div><b>'+Math.round(min)+'</b><span>min</span></div><div><b>'+Math.round(kcal)+'</b><span>kcal</span></div></div>'+
