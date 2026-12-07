@@ -1188,6 +1188,12 @@ html.claro{--viorgb:82,61,143;--redrgb:175,50,29}
 .h6 .img .tag svg{width:12px;height:12px}.h6 .img .tag.rd{background:#c8452f}
 .h6 .img.gris img{filter:grayscale(1);opacity:.55}
 .h6 .acc6{display:flex;flex-direction:column;gap:8px;margin-top:12px}.h6 .acc6 .sec,.h6 .acc6 .pri{margin-top:0}
+/* 6 dic 2026 · Hoy sin la pesa: el título grande arriba de todo; los enlaces chicos debajo de las acciones (cada uno ≥44 px) */
+.h6>.grande:first-child{margin-top:2px}
+.h6 .lk6s{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;margin:4px 0 -8px}.h6 .acc6 .lk6s{margin:-4px 0}
+.h6 .lk6{min-height:44px;min-width:44px;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--tx2);font:inherit;font-size:14px;font-weight:600;text-decoration:underline;text-decoration-color:rgba(var(--fg),.28);text-underline-offset:3px;cursor:pointer}
+.h6 .lk6:focus-visible{outline:2px solid var(--a1);outline-offset:1px}.h6 .lk6p{color:var(--tx4);font-weight:700}
+@media (max-width:359px){.h6 .lk6{padding:0 5px;font-size:13px}}
 .h6 .hoyl{margin:6px 0 0}
 .h6 .hdb{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;width:100%;min-height:0;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surf2);text-align:left}
 .h6 .hdb b{display:block;font-size:14.5px}.h6 .hdb .s{display:block;font-size:12.5px;color:var(--tx3)}
@@ -3518,6 +3524,9 @@ function listaEjL(E,cz){var ej=(E||[]).filter(function(e){return e&&e.nombre&&St
   out+=g.length>1?'<div class="lx-ss" role="group" aria-label="Superserie"><span class="lx-ssl"><b>Superserie</b> · uno detrás del otro, sin descanso</span>'+g.map(filaL).join('')+'</div>':filaL(g[0]);}
  return '<div class="lista hoyl lx lx2">'+(ej.length?'<div class="lx2-h" aria-hidden="true"><span>Ejercicio</span><span>series × reps</span></div>':'')+out+cardioListaL(cz)+'</div>';}
 function acc6(x){return x?'<div class="acc6">'+x+'</div>':'';}
+/* 6 dic 2026 · una fila chica de enlaces de texto debajo de las acciones (Ricky: «re acomodá el "hoy solo hice cardio"… sino se hace muy
+   larga la pantalla»). Cada enlace mide al menos 44 px de alto; los vacíos no se muestran. */
+function lk6(L){L=(L||[]).filter(Boolean);return L.length?'<div class="lk6s">'+L.join('<span class="lk6p" aria-hidden="true">·</span>')+'</div>':'';}
 /* el primer día libre que queda esta semana (para recuperar una falta) */
 function libre6(){var lun=LUNH();for(var i=0;i<7;i++){var f=new Date(lun);f.setDate(lun.getDate()+i);if(+f<=+HOYC)continue;if(!diaInfo(f).g)return DSEM[f.getDay()].toLowerCase()+' '+f.getDate();}return '';}
 /* el próximo entreno después de un día (dentro de la semana que muestra la tira) */
@@ -3563,9 +3572,12 @@ function hoy6(ses,h){var S=stat6(ses),tit=titDia(ses.grupo)||(S.sc?'Cardio':'Ent
    (b&&ri>=0?'<p class="ahora6"><b>Ahora:</b> '+escP(b.ss?b.n:b.ej[0].n)+' · '+(b.ss?'vuelta ':'serie ')+(ri+1)+' de '+b.h.length+'</p>':'')+
    chips6(S)+mod6(ses,S)+verEj6(S)+lista6(ses,S)+acc6('<button type="button" class="pri full" data-a="'+(h[0]===h[1]?'resumen':'sesion')+'">'+(h[0]===h[1]?'Ver resumen':'Seguir sesión · '+h[0]+'/'+h[1])+'</button>'));}
  /* hoy con entreno, sin empezar */
- return sec('az',cab6(I.hoy,'ac',tit,nm+(S.nej?' · '+pl6(S.nej,'ejercicio','ejercicios'):'')+(S.min?' · ~'+S.min+' min':''))+chips6(S)+mod6(ses,S)+verEj6(S)+lista6(ses,S)+
-  acc6('<button type="button" class="pri full late" data-a="sesion">'+(S.sc?'Empezar cardio':'Empezar sesión')+'</button>'+
-   (S.nej&&PANEL.crudo&&PANEL.crudo.regionesEj?'<button type="button" class="sec full" data-a="soloC">Hoy solo hice cardio</button>':'')));}
+ /* 6 dic 2026 · Ricky: «elimina el símbolo de una pesa de la tarjeta del entrenamiento del día, ocupa lugar innecesario»: sin el ícono de
+    arriba (el título grande va primero). «Hoy solo hice cardio» deja de ser un botón grande: es un enlace chico debajo de «Empezar sesión»
+    (misma hoja y mismo paquete soloCardio que antes). */
+ return sec('az',tit6(tit)+'<p class="sub6">'+nm+(S.nej?' · '+pl6(S.nej,'ejercicio','ejercicios'):'')+(S.min?' · ~'+S.min+' min':'')+'</p>'+chips6(S)+mod6(ses,S)+verEj6(S)+lista6(ses,S)+
+  acc6('<button type="button" class="pri full late" data-a="sesion">'+(S.sc?'Empezar cardio':'Empezar sesión')+'</button>')+
+  lk6([S.nej&&PANEL.crudo&&PANEL.crudo.regionesEj?'<button type="button" class="lk6" data-a="soloC">Sólo hice cardio</button>':'']));}
 /* la fila del próximo entreno se abre y se cierra; al cambiar de día en la tira vuelve a cerrarse */
 var render6=render;
 render=function(){if(U.hdia!==U.h6d){U.h6d=U.hdia;U.h6px=false;}return render6.apply(this,arguments);};
@@ -3575,7 +3587,7 @@ vHoy=function(){if(!PANEL)return vHoy0();
  var t=tot(),h=hechas(),fal={p:NUT.obj.p-t.p},ses=PANEL.ses,c=PANEL.c;
  var s='<div class="hd"><span class="ey">'+DSEM[HOYC.getDay()]+' '+HOY_TXT()+'</span><h1>Hola, '+NOMBRE+'</h1></div>'+avisoHoy()+faseCard()+(window.envioCard?envioCard():'');
  if(ses)s+=hoy6(ses,h);else s+=descanso6(HOYC,true);
- s+=objetivoCard();
+ /* 6 dic 2026 · Ricky: «Borra "Tu objetivo"»: ya no va en Hoy. objetivoCard queda sin usar; el dato (datos.objetivos) sigue viniendo del puente. */
  /* semana */
  var lun=LUNH(),dots=[],pl=0,he=0;for(var i=0;i<7;i++){var f=new Date(lun);f.setDate(lun.getDate()+i);var di=diaInfo(f),cls='';
   if(di.g){pl++;if(di.e==='ok'&&+f<+HOYC){cls='ok';he++;}else if(+f===+HOYC)cls=(U.ses.fin||di.e==='ok')?'ok':'hoy';else if(+f>+HOYC)cls='pl';}
