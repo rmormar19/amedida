@@ -1,5 +1,5 @@
 /* AMedida · service worker: abre sin internet y se actualiza solo */
-const V = 'amedida-202612081456';
+const V = 'amedida-202612121751';
 const BASE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 const EXTRA = ["./cuerpo/capa_abductor.webp", "./cuerpo/capa_biceps.webp", "./cuerpo/capa_core.webp", "./cuerpo/capa_espalda.webp", "./cuerpo/capa_gemelos.webp", "./cuerpo/capa_gluteo.webp", "./cuerpo/capa_hombro.webp", "./cuerpo/capa_pecho.webp", "./cuerpo/capa_piernas.webp", "./cuerpo/capa_triceps.webp", "./cuerpo/mapa_brazos.webp", "./cuerpo/mapa_espalda.webp", "./cuerpo/mapa_pecho.webp", "./cuerpo/mapa_pierna.webp", "./cuerpo/modelo_base.webp", "./cuerpo/pecho2.webp", "./cuerpo/pierna.webp", "./cuerpo/mujer/capa_abductor.webp", "./cuerpo/mujer/capa_biceps.webp", "./cuerpo/mujer/capa_core.webp", "./cuerpo/mujer/capa_espalda.webp", "./cuerpo/mujer/capa_gemelos.webp", "./cuerpo/mujer/capa_gluteo.webp", "./cuerpo/mujer/capa_hombro.webp", "./cuerpo/mujer/capa_pecho.webp", "./cuerpo/mujer/capa_piernas.webp", "./cuerpo/mujer/capa_triceps.webp", "./cuerpo/mujer/mapa_brazos.webp", "./cuerpo/mujer/mapa_espalda.webp", "./cuerpo/mujer/mapa_pecho.webp", "./cuerpo/mujer/mapa_pierna.webp", "./cuerpo/mujer/modelo_base.webp", "./cuerpo/rec/e_abductor.webp", "./cuerpo/rec/e_cuerpo.webp", "./cuerpo/rec/e_espalda.webp", "./cuerpo/rec/e_gemelos.webp", "./cuerpo/rec/e_gluteo.webp", "./cuerpo/rec/e_hombro.webp", "./cuerpo/rec/e_piernas.webp", "./cuerpo/rec/e_triceps.webp", "./cuerpo/rec/f_abductor.webp", "./cuerpo/rec/f_biceps.webp", "./cuerpo/rec/f_core.webp", "./cuerpo/rec/f_cuerpo.webp", "./cuerpo/rec/f_gemelos.webp", "./cuerpo/rec/f_hombro.webp", "./cuerpo/rec/f_pecho.webp", "./cuerpo/rec/f_piernas.webp", "./cuerpo/mujer/rec/e_abductor.webp", "./cuerpo/mujer/rec/e_cuerpo.webp", "./cuerpo/mujer/rec/e_espalda.webp", "./cuerpo/mujer/rec/e_gemelos.webp", "./cuerpo/mujer/rec/e_gluteo.webp", "./cuerpo/mujer/rec/e_hombro.webp", "./cuerpo/mujer/rec/e_piernas.webp", "./cuerpo/mujer/rec/e_triceps.webp", "./cuerpo/mujer/rec/f_abductor.webp", "./cuerpo/mujer/rec/f_biceps.webp", "./cuerpo/mujer/rec/f_core.webp", "./cuerpo/mujer/rec/f_cuerpo.webp", "./cuerpo/mujer/rec/f_gemelos.webp", "./cuerpo/mujer/rec/f_hombro.webp", "./cuerpo/mujer/rec/f_pecho.webp", "./cuerpo/mujer/rec/f_piernas.webp"];
 // 18 nov 2026 · huella de cada imagen: al publicar una versión nueva sólo se bajan las que cambiaron (antes se volvían a
@@ -55,7 +55,9 @@ self.addEventListener('fetch', e => {
   if (r.headers.has('range') || u.pathname.endsWith('.mp4')) return;
   // la app: primero la red (para tener la última versión), si no hay internet, la guardada
   if (r.mode === 'navigate') {
-    e.respondWith(fetch(r).then(res => { const c = res.clone(); caches.open(V).then(k => k.put('./index.html', c)); return res; })
+    // 12 dic 2026 · revisión: sólo se guarda como index.html una respuesta buena y sin redirección (un 404, un error del servidor o el
+    // login de un wifi público no pisan la app guardada)
+    e.respondWith(fetch(r).then(res => { if (res && res.ok && !res.redirected) { const c = res.clone(); caches.open(V).then(k => k.put('./index.html', c)); } return res; })
       .catch(() => caches.match('./index.html')));
     return;
   }
