@@ -1255,9 +1255,7 @@ html.claro{--viorgb:82,61,143;--redrgb:175,50,29}
 .h6 .pxl .tx b{display:block;font-size:15.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .h6 .pxl>svg{width:20px;height:20px;color:var(--tx3);flex:0 0 20px;transition:transform .25s}.h6 .pxl[aria-expanded="true"]>svg{transform:rotate(90deg)}
 .h6 .pxa{padding:10px 2px 0}.h6 .pxa>.sec{width:100%;margin-top:10px}
-/* la tira: el día libre dice «☾ Libre» y, elegido, va en violeta (descanso) */
-.hs em svg{width:10px;height:10px;vertical-align:-1px;margin-right:2px}
-.hs.de.sel{outline-color:var(--vio);background:rgba(var(--viorgb),.12)}.hs.de.sel em{color:var(--vio)}
+/* la tira: el día libre dice «☾ Libre» (12 dic 2026: el violeta del descanso está ahora en el bloque de la tira, arriba) */
 @media (prefers-reduced-motion:no-preference){.h6 .pri.late{animation:late6 2.6s ease-in-out infinite}@keyframes late6{0%,100%{box-shadow:0 12px 26px -14px rgba(var(--a1rgb),.95)}50%{box-shadow:0 14px 32px -10px rgba(var(--a1rgb),1)}}}
 @media (prefers-reduced-motion:reduce){.h6 .pxl>svg{transition:none}.h6 .pri.late{animation:none}}
 /* 6 dic 2026 · paso A (sólo vista) · bocetos de pruebas/_salida/app_paneles */
@@ -1295,9 +1293,9 @@ html.claro .hoyl.lx2 .sx .lx-rc.fa{background:rgba(var(--redrgb),.09);color:var(
 .objt{display:block;font-size:16px;line-height:1.3;letter-spacing:-.01em;margin-top:1px;overflow-wrap:anywhere;text-wrap:pretty}
 .objs{display:block;margin-top:5px;font-size:13px;color:var(--tx3)}.objs b{color:var(--tx);font-weight:700}
 /* Hoy · días pautados: rayita debajo del día y la línea con los días */
-.hs .hpz{position:absolute;left:50%;bottom:2px;width:14px;height:3px;margin-left:-7px;border-radius:2px;background:var(--a1);opacity:.85;pointer-events:none}
+.hs .hpz{position:absolute;left:50%;bottom:3px;width:12px;height:3px;margin-left:-6px;border-radius:2px;background:var(--tx3);opacity:.7;pointer-events:none}
 .hsem .hpzl{grid-column:1 / -1;display:flex;align-items:center;gap:8px;margin:4px 2px 0;font-size:13px;color:var(--tx3)}
-.hpzl i{flex:0 0 14px;height:3px;border-radius:2px;background:var(--a1);opacity:.85}.hpzl b{color:var(--tx);font-weight:600}
+.hpzl i{flex:0 0 12px;height:3px;border-radius:2px;background:var(--tx3);opacity:.7}.hpzl b{color:var(--tx);font-weight:600}
 /* Hoy · «Tu día»: el cardio en una fila ancha al final; el último récord a 16 px y hasta 3 renglones */
 /* (el cardio es la última tarjeta de .gr2 y el récord la que tiene .tdtro; pruebas/unit/progreso_cliente.test.js compara el HTML de tuDiaMas) */
 .gr2>.tile.td2:last-child{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:12px 14px}
@@ -1337,14 +1335,36 @@ html:not(.claro) .cd .cmot{color:#f28b78}
 .cdscp{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:10px 0 0;font-size:13px;color:var(--tx3)}
 .chip.cdsc{background:rgba(var(--viorgb),.16);color:var(--vio);font-size:12.5px;padding:4px 10px}
 
-/* Hoy · la semana arriba del modelo (8 nov 2026) */
-.hsem{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:2px 0 8px}
-.hs{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;border-radius:13px;background:var(--surf);border:1px solid var(--line);font:inherit;color:var(--tx);min-width:0}
-.hs small{font-size:11px;color:var(--tx3);font-weight:600}.hs b{font-size:16px;font-weight:700;line-height:1.1}.hs em{font-style:normal;font-size:9.5px;font-weight:700;color:var(--c);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
-.hs.ok{background:color-mix(in srgb,var(--c) 22%,var(--surf));border-color:transparent}.hs.ok b::after{content:' ✓';font-size:11px;color:var(--grn)}
-.hs.fa{border-color:rgba(229,96,74,.5)}.hs.fa b::after{content:' ✕';font-size:10px;color:var(--red)}
-.hs.pl,.hs.hoy{border-style:dashed;border-color:color-mix(in srgb,var(--c) 60%,transparent)}.hs.de{background:transparent;border-color:transparent;opacity:.55}.hs.sm{border-style:dashed;border-color:color-mix(in srgb,var(--tx3) 45%,transparent)}.hs.sm em{color:var(--tx3)}.hs.de em{color:var(--tx3)}
-.hs.sel{outline:2px solid var(--a1);outline-offset:1px;opacity:1}
+/* Hoy · la semana arriba del modelo (8 nov 2026) · 12 dic 2026 rediseño, variante A «fichas»: cada día es una ficha; tres colores con
+   significado (verde entrenó, rojo no entrenó, violeta descanso); abajo, el sello del resultado (tilde, cruz, «?») o, si no hay
+   resultado, el grupo o «☾ Libre». Lo que viene y hoy sin hacer, neutros. Hoy: «HOY» y el número invertido. Elegido: contorno neutro. */
+.hsem{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:2px 0 8px}
+.hs{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:70px;padding:9px 0 8px;border-radius:14px;background:var(--surf);border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.12);box-sizing:border-box}
+.hs{-webkit-appearance:none;appearance:none;font:inherit;color:var(--tx);min-width:0;cursor:pointer}
+.hs small{font-size:10.5px;line-height:1;font-weight:700;letter-spacing:.06em;color:var(--tx3)}
+.hs[aria-current="date"] small{font-size:0;letter-spacing:0}.hs[aria-current="date"] small::after{content:"HOY";font-size:10px;letter-spacing:.08em;color:var(--tx)}
+.hs em{display:block;font-style:normal;font-size:9.5px;line-height:14px;height:14px;font-weight:600;color:var(--tx3);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px;box-sizing:border-box}
+.hs em svg{width:10px;height:10px;vertical-align:-1px;margin-right:2px}
+.hs .hsi{display:none;align-items:center;justify-content:center;border-radius:50%;box-sizing:border-box;pointer-events:none}
+.hs .hsi svg{display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.hs.ok .hsi,.hs.fa .hsi,.hs.sm .hsi{display:flex}
+.hs.ok .hsi{background:var(--grn);color:var(--ink)}.hs.fa .hsi{background:var(--red);color:var(--ink)}
+.hs.sm .hsi{background:transparent;color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}
+/* 13 dic 2026 · entreno pasado a otro día (clase mv): neutro, con flecha; no es falta ni se puede anotar */
+.hs.mv .hsi{display:flex;background:transparent;color:var(--tx3);box-shadow:inset 0 0 0 1.5px var(--tx3)}.hs.mv em{display:none}.hs.mv b{color:var(--tx2)}.hs.mv{border-style:dashed}
+.hs.de em{color:var(--viotx)}.hs.hoy em{color:var(--tx2)}
+@media (max-width:359px){.hs em{font-size:8.5px;padding:0 1px;letter-spacing:-.01em}.hs.de em{font-size:0}.hs.de em svg{width:13px;height:13px;margin:0;vertical-align:-2px}}
+.hs b{display:block;min-width:24px;padding:1px 4px;border-radius:8px;font-size:16.5px;line-height:1.15;font-weight:700;letter-spacing:-.01em;text-align:center;box-sizing:border-box}
+.hs[aria-current="date"] b{background:var(--tx);color:var(--bg)}
+.hs .hsi{width:16px;height:16px;margin-top:-1px}.hs .hsi svg{width:11px;height:11px;stroke-width:3.2}
+.hs.ok em,.hs.fa em,.hs.sm em{display:none}
+.hs.ok{background:color-mix(in srgb,var(--grn) 15%,var(--surf));border-color:color-mix(in srgb,var(--grn) 45%,transparent)}
+.hs.fa{background:color-mix(in srgb,var(--red) 13%,var(--surf));border-color:color-mix(in srgb,var(--red) 50%,transparent)}
+.hs.sm{background:var(--surf);border:1.5px dashed color-mix(in srgb,var(--red) 60%,transparent)}.hs.sm b{color:var(--tx2)}
+.hs.de{background:color-mix(in srgb,var(--vio) 24%,var(--surf));border-color:color-mix(in srgb,var(--vio) 45%,transparent);box-shadow:none}html.claro .hs.de{background:color-mix(in srgb,var(--vio) 12%,var(--surf));border-color:color-mix(in srgb,var(--vio) 30%,transparent)}.hs.de b{color:var(--tx2)}
+.hs.de[aria-current="date"] b{color:var(--bg)}
+.hs.sel{outline:2px solid var(--tx2);outline-offset:2px;box-shadow:0 8px 16px -10px rgba(0,0,0,.55)}
+html.claro .hs{box-shadow:0 1px 2px rgba(14,26,43,.06)}html.claro .hs.sel{box-shadow:0 8px 16px -10px rgba(14,26,43,.35)}
 .hsemt{font-size:12.5px;margin:-2px 2px 10px;font-weight:600}.hsemt.gfal{color:var(--yel)}.hsemt.gok{color:var(--grn)}
 .regok.fut .ck{background:rgba(110,155,255,.16);color:var(--a1)}.regok.fut .ck svg{width:16px;height:16px}
 .tdser{display:flex;align-items:center;gap:10px;margin-top:6px}
@@ -4109,13 +4129,30 @@ var vHoyP=vHoy,vHoyP0=vHoyP;vHoyP=function(){return semHoy(vHoyP0());};
 /* ---------- Hoy (8 nov 2026, boceto 3): la semana arriba del modelo; tocás un día y el modelo muestra ese entreno ---------- */
 function colG(g){var m=imgG(g);return m==='mapa_pierna'?'var(--vio)':m==='mapa_espalda'?'var(--cya)':m==='mapa_pecho'?'var(--a1)':'var(--yel)';}
 function cortoG(g){var t=titDia(g)||'';return t.split(/[ ,:]/)[0]||'';}
+/* 12 dic 2026 · Ricky: «los colores deben ser 3: verde que entrenó, rojo que no entrenó y violeta descanso». La tira ya no usa el
+   color del grupo: verde entrenó, rojo no entrenó (faltó; sin registrar, en rojo suave con borde punteado y «?»), violeta descanso.
+   Lo que viene y hoy sin hacer van neutros; hoy se marca con «HOY» y el número realzado, no con otro color. Cada estado lleva además
+   su ícono y el botón dice el día y el estado enteros al lector de pantalla. */
+var HS_TX={ok:'entrenaste',fa:'no entrenaste',sm:'sin registrar',de:'descanso',pl:'por entrenar',hoy:'te toca entrenar',mv:'entreno pasado a otro día'},
+ HS_NOM=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+function hsSv(d){return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+d+'</svg>';}
+var HS_IC={ok:hsSv('<path pathLength="1" d="M6 12.6l4 4 8-9.2"/>'),fa:hsSv('<path pathLength="1" d="M7.5 7.5l9 9M16.5 7.5l-9 9"/>'),
+ sm:hsSv('<path pathLength="1" d="M9.3 9.4a2.8 2.8 0 1 1 4 2.5c-.8.4-1.3 1-1.3 1.9v.5"/><path pathLength="1" d="M12 17.4v.2"/>'),de:'',pl:'',hoy:'',
+ mv:hsSv('<path pathLength="1" d="M5.5 12h12M13.5 7.5l4.5 4.5-4.5 4.5"/>')};
+/* 13 dic 2026 · revisión: un día «sin registrar» cuyo entreno se pasó a otro día (Recuperar/Mover: MOVS .de o movPend) no se puede
+   anotar (dia_pasado.js, motivo) y no es una falta: va neutro, con una flecha y «entreno pasado a otro día» (clase mv). */
+function hsMovido(k){var mv=false;try{Object.keys(MOVS||{}).forEach(function(x){if(MOVS[x]&&MOVS[x].de===k)mv=true;});
+ if(typeof movPend==='function')movPend().forEach(function(m){if(m&&m.deK===k)mv=true;});}catch(e){}return mv;}
+function hsEsc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
 function semHoy(h){var lun=LUNH(),hk=kd(HOYC),dias=[],sesK=null,PZ=diasPautaP();
  if(PANEL.ses)try{sesK=kd(fechaDia(PANEL.ses,PANEL.lun));}catch(e){}
  for(var i=0;i<7;i++){var f=new Date(lun);f.setDate(lun.getDate()+i);dias.push(f);}
  var sel=U.hdia&&dias.some(function(f){return kd(f)===U.hdia;})?U.hdia:hk;
  var tira='<div class="hsem" role="group" aria-label="Tu semana">'+dias.map(function(f,i){var k=kd(f),di=diaInfo(f),dd=diaDeFecha(f),g=dd&&tieneDia(dd)&&!dd.libre?grupoDia(dd):di.g,cls='de';
    if(g){if(+f<+HOYC)cls=di.e==='fa'?'fa':di.e==='sm'?'sm':'ok';else if(+f===+HOYC)cls=(U.ses.fin||di.e==='ok'||(dd&&dd.estado==='verde'))?'ok':di.e==='fa'?'fa':'hoy';else cls='pl';}
-   return '<button type="button" class="hs '+cls+(k===sel?' sel':'')+'" data-a="hdia" data-v="'+k+'" aria-pressed="'+(k===sel)+'" style="--c:'+(g?colG(g):'transparent')+'"><small>'+'LMMJVSD'[i]+'</small><b>'+f.getDate()+'</b><em>'+(g?cortoG(g):I.luna+'Libre')+'</em>'+(PZ.indexOf(f.getDay())>=0?'<i class="hpz" aria-hidden="true"></i><span class="vsr">, día de entreno pautado</span>':'')+'</button>';}).join('')+pautaLinea(PZ)+'</div>';
+   if(cls==='sm'&&typeof pasOfrece==='function'&&!pasOfrece(f)&&hsMovido(k))cls='mv';
+   var hy=+f===+HOYC,pz=PZ.indexOf(f.getDay())>=0,lb=HS_NOM[i]+' '+f.getDate()+(hy?', hoy':'')+', '+HS_TX[cls]+(g?', '+cortoG(g):'')+(pz?', día de entreno pautado':'');
+   return '<button type="button" class="hs '+cls+(k===sel?' sel':'')+'" data-a="hdia" data-v="'+k+'" aria-pressed="'+(k===sel)+'"'+(hy?' aria-current="date"':'')+' aria-label="'+hsEsc(lb)+'" style="--i:'+i+'"><small>'+'LMMJVSD'[i]+'</small><b>'+f.getDate()+'</b><em>'+(g?hsEsc(cortoG(g)):I.luna+'Libre')+'</em><i class="hsi" aria-hidden="true">'+HS_IC[cls]+'</i>'+(pz?'<i class="hpz" aria-hidden="true"></i><span class="vsr">, día de entreno pautado</span>':'')+'</button>';}).join('')+pautaLinea(PZ)+'</div>';
  /* 10 nov 2026 · Ricky: sin la línea «Te queda hoy… · el miércoles…» debajo de la semana */
  var a=h.indexOf(' data-hoy="1"');if(a>=0)a=h.lastIndexOf('<section',a);
  if(a<0){var t=h.indexOf('<div class="sh"><h2>Tu día');return t<0?h:h.slice(0,t)+tira+h.slice(t);}
@@ -5055,7 +5092,7 @@ function contar(el,ms,demora){var txt=el.textContent,m=txt.match(/-?\d+(?:,\d+)?
 
 function cierre(v,entro){if(v.querySelector('.efsem'))return;var hero=v.querySelector('.card.hero');if(!hero)return;
  modeloSemana(hero);
- hero.insertAdjacentHTML('afterend',semanaCierre());
+ var fcs=v.querySelector('#fs .fscons');if(fcs)fcs.innerHTML=semanaCierre();else hero.insertAdjacentHTML('afterend',semanaCierre());
  var filas=[].slice.call(v.querySelectorAll('.card.lista .fila')).filter(function(f){return f.querySelector('.ico.wa');});filas.forEach(cartelRecord);
  if(!entro)return;vibra([20,60,20,60,40]);if(MENOS())return;
  v.classList.add('efanim');
@@ -5301,6 +5338,29 @@ document.head.appendChild(st3);
 
 /* ---------- después de cada render ---------- */
 var render0=render;
+/* ---------- 10b · Hoy: la semana de arriba entra escalonada y la tilde, la cruz y el «?» se dibujan (12 dic 2026) ----------
+   Sólo al llegar a Hoy (no al tocar un día: ahí el día elegido hace su salto de siempre, efDsel). Sin movimiento si el teléfono lo pide.
+   El foco: tocar un día vuelve a armar la pantalla y el botón se perdía (el foco caía al body); si estaba en un día de la tira, vuelve
+   al mismo día (en el iPhone tocar no enfoca, así que ahí no cambia nada; con teclado o lector se sigue desde el mismo lugar). */
+function hsFoco(){var a=document.activeElement;return a&&a.classList&&a.classList.contains('hs')&&a.parentNode&&a.parentNode.classList&&a.parentNode.classList.contains('hsem')?a.getAttribute('data-v'):null;}
+/* 13 dic 2026 · revisión: la entrada sale sólo al abrir la app o al llegar desde otra pestaña (HS_ULT: la última pestaña dibujada
+   sin pantalla apilada; volver de la sesión o del resumen no la repite) y .hsent se saca a los 1,6 s, cuando ya terminó todo
+   (el último día arranca a los 270 ms y el pulso de hoy dura hasta ~1,4 s): si quedaba puesta, su animación pisaba el levantar
+   de mover_hoy.js (.mhp, .mhag, .mhsobre, .mhx) y, al sacarse .mhno, el día repetía la entrada desde opacidad 0. */
+var HS_ULT=null;
+function semEntra(v,entro,kf){if(kf){var n=v.querySelector('.hsem .hs[data-v="'+kf+'"]');if(n&&document.activeElement!==n)try{n.focus({preventScroll:true});}catch(e){}}
+ if(!entro||HS_ULT==='hoy'||MENOS())return;var s=v.querySelector('.hsem');if(!s)return;s.classList.add('hsent');setTimeout(function(){s.classList.remove('hsent');},1600);}
+(function(){var s=document.createElement('style');s.textContent=
+ '.hsem.hsent .hs{animation:hsIn .44s cubic-bezier(.2,.8,.3,1) calc(var(--i,0)*45ms) backwards}'+
+ '.hsem.hsent .hsi{animation:hsPop .36s cubic-bezier(.3,1.6,.5,1) calc(180ms + var(--i,0)*45ms) backwards}'+
+ '.hsem.hsent .hsi path{stroke-dasharray:1;stroke-dashoffset:1;animation:hsTr .34s ease-out calc(300ms + var(--i,0)*45ms) forwards}'+
+ '.hsem.hsent .hs[aria-current="date"] b{animation:hsHoy .7s ease calc(420ms + var(--i,0)*45ms) backwards}'+
+ '@keyframes hsIn{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:1;transform:none}}'+
+ '@keyframes hsPop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}'+
+ '@keyframes hsTr{to{stroke-dashoffset:0}}'+
+ '@keyframes hsHoy{0%{transform:scale(.7)}55%{transform:scale(1.12)}100%{transform:none}}'+
+ '@media (prefers-reduced-motion: reduce){.hsem.hsent .hs,.hsem.hsent .hsi,.hsem.hsent .hs b{animation:none!important}.hsem.hsent .hsi path{animation:none!important;stroke-dashoffset:0}}';
+ document.head.appendChild(s);})();
 /* ---------- 10 · Hoy: al cambiar de día, fundido de los músculos ---------- */
 /* 17 nov 2026 · tarjeta de Hoy con el boceto 6: el modelo va en .img dentro de la tarjeta (.card.ent.h6), así que los
    selectores «.hsem + .card.ent .img» lo siguen encontrando. */
@@ -5317,8 +5377,8 @@ function diaModelo(v,capAnt){var s=v.querySelector('.hsem .hs.sel');if(!s){DIA_A
  var base=img.querySelector('img:not(.cp)');
  capAnt.filter(function(src){return ahora.indexOf(src)<0;}).forEach(function(src){var o=document.createElement('img');o.className='cp efvieja';o.src=src;o.alt='';o.setAttribute('aria-hidden','true');
   if(base&&base.nextSibling)img.insertBefore(o,base.nextSibling);else img.appendChild(o);setTimeout(function(){if(o.parentNode)o.parentNode.removeChild(o);},360);});}
-render=function(){var prev=window.__pant;try{CAP_ANT=capasVista();}catch(e){CAP_ANT=[];}var r=render0.apply(this,arguments);if(window.__vMismo)return r;/* 18 nov 2026: la pantalla quedó igual (fluidez): sin repetir efectos */try{var v=document.getElementById('view'),entro=window.__pant!==prev,push=U.pila[U.pila.length-1];v.classList.remove('efanim');
-  if(push!=='sesion')BANT=null;if(push==='resumen')cierre(v,entro);else if(push==='sesion'){cambioBloque(v,entro);deslizar(v);serieHecha(v);}else if(!push&&U.tab==='hoy'){racha(v,entro);diaModelo(v,CAP_ANT);precargarCapas();}else if(!push&&U.tab==='cal')calendario(v,entro);else if(!push&&U.tab==='pro')progreso(v,entro);if(push||U.tab!=='hoy')DIA_ANT=null;}catch(e){}
+render=function(){var prev=window.__pant,hsF=null;try{hsF=hsFoco();}catch(e){}try{CAP_ANT=capasVista();}catch(e){CAP_ANT=[];}var r=render0.apply(this,arguments);if(window.__vMismo)return r;/* 18 nov 2026: la pantalla quedó igual (fluidez): sin repetir efectos */try{var v=document.getElementById('view'),entro=window.__pant!==prev,push=U.pila[U.pila.length-1];v.classList.remove('efanim');
+  if(push!=='sesion')BANT=null;if(push==='resumen')cierre(v,entro);else if(push==='sesion'){cambioBloque(v,entro);deslizar(v);serieHecha(v);}else if(!push&&U.tab==='hoy'){racha(v,entro);semEntra(v,entro,hsF);diaModelo(v,CAP_ANT);precargarCapas();}else if(!push&&U.tab==='cal')calendario(v,entro);else if(!push&&U.tab==='pro')progreso(v,entro);if(push||U.tab!=='hoy')DIA_ANT=null;if(!push)HS_ULT=U.tab;}catch(e){}
  return r;};
 
 /* 18 nov 2026 · lag de los músculos: la tarjeta se vuelve a armar al tocar un día y cada capa (960×640) se decodificaba recién
@@ -6518,6 +6578,359 @@ function vEsf(C){var hay=C.D&&C.D.ser>0;
   '<textarea aria-label="Nota de la sesión" placeholder="¿Algo para contarle a tu entrenador? (opcional)">'+esc(FS.nota)+'</textarea></section>'+
   (hay?'<button type="button" class="sec full fscomp" data-cmp="abrir">'+ICS+'Compartir tu sesión</button>':'')+
   '<p class="fsmanda">Al terminar se guarda y le llega a tu entrenador.</p>';}
+/* ===== ORDEN NUEVO del fin de sesión (12 dic 2026, pedido de Ricky: «reordená los paneles y agrupá lo duplicado»; aprobado para la app) =====
+   Va ADENTRO de fin_sesion.js (usa FS, vMus, vVol, vEsf, cuenta, ton, esc, nn...). Sólo mueve, agrupa y quita: mismas clases y efectos.
+   1 Sesión completa (hoy) · 2 Qué trabajaste (Músculos | Ejercicios) · 3 Tu progreso · 4 Tu constancia (semana + año) · 5 Contale a tu entrenador.
+   Lo que se manda al terminar no cambia: el mismo botón guardarSes, los mismos botones de esfuerzo y la misma nota «Nota de la sesión»;
+   las molestias siguen en molestias.js (MOL), que es quien las guarda. Sin comentarios de doble barra. */
+var MASN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+/* volumen y series de hoy contra el promedio de las sesiones anteriores del mismo día de rutina (la cuenta de vCmp) */
+function compProm(C){var A=C.H||[],n=A.length,D=C.D;if(!n||!D)return null;
+ var vp=A.reduce(function(s,x){return s+x.vol;},0)/n,sp=A.reduce(function(s,x){return s+x.ser;},0)/n,pv=vp?Math.round((D.vol-vp)/vp*100):0,ds=D.ser-Math.round(sp),ref=n===1?'la anterior':'tu prom.';
+ return {vol:pv>=1?['up','+'+pv+' % vs '+ref]:pv<=-1?['',pv+' % vs '+ref]:['','igual a '+ref],ser:ds>0?['up','+'+ds+' vs '+ref]:ds<0?['',ds+' vs '+ref]:['','igual a '+ref]};}
+/* 1 · sólo HOY: título y las cuatro cifras (volumen y series con su comparación chiquita); sin la semana ni «la próxima» */
+function vResN(C,viejo){var D=C.D,hp=C.hp,min=D?D.min:null,v=D&&D.vol?ton(D.vol):null,K=compProm(C),cp=function(x){return x?'<span class="fsk4c '+x[0]+'">'+x[1]+'</span>':'';};
+ var s='<section class="card hero fshero"><div class="in"><h2 tabindex="-1" class="fsh"><i>'+I.chk+'</i>'+(hp[0]===hp[1]?'¡Sesión completa!':'¡Listo por hoy!')+'</h2><p class="sub">'+esc(SES_TIT())+' · '+hp[0]+' de '+hp[1]+' series'+(hp[0]<hp[1]?' · te faltaron '+(hp[1]-hp[0]):'')+'</p>'+
+  '<div class="k4"><div><b>'+(min==null?'—':min)+'</b><span>min</span></div>'+
+  '<div><b>'+(v?v.n:'—')+'</b><span>'+(v?(v.u==='t'?'toneladas':'kg'):'kg')+'</span>'+cp(K&&v?K.vol:null)+'</div>'+
+  '<div><b>'+(D?D.ser:0)+'</b><span>series efectivas</span>'+cp(K?K.ser:null)+'</div>'+
+  '<div><b>'+(C.rir==null?'—':co(C.rir.toFixed(1)))+'</b><span>RIR medio</span></div></div>'+
+  (C.ap?'<p class="fsap">Sin contar '+C.ap+(C.ap===1?' serie':' series')+' de aproximación.</p>':'')+'</div></section>';
+ var N=viejo.match(/<section class="card"><p class="sub" style="margin:0">No marcaste[\s\S]*?<\/section>/);
+ return s+(N?N[0]:'');}
+/* 2 · Músculos | Ejercicios en un solo panel: el cuerpo y las barras (vMus) o la dona (vVol), con el selector de la app (.fsseg) */
+function sinH3(h,t){return h.replace('<h3 class="fsh" tabindex="-1">'+t+'</h3>','');}
+function vQue(C){var q=FS.q||'mus';
+ return '<div class="fsvh"><h3 class="fsh" tabindex="-1">Qué trabajaste</h3><div class="fsseg" role="group" aria-label="Ver por"><button type="button" data-fsq="mus" aria-pressed="'+(q==='mus')+'">Músculos</button><button type="button" data-fsq="ej" aria-pressed="'+(q==='ej')+'">Ejercicios</button></div></div>'+
+  '<div class="fsqv" data-q="mus"'+(q==='mus'?'':' hidden')+'>'+sinH3(vMus(C),'Músculos trabajados')+'</div>'+
+  '<div class="fsqv" data-q="ej"'+(q==='ej'?'':' hidden')+'>'+sinH3(vVol(C),'Volumen')+'</div>';}
+/* al cambiar de vista, la que aparece hace su entrada de siempre (barras, capas del cuerpo, dona, números) */
+function verQ(q){var f=el();if(!f)return;FS.q=q;var P=f.querySelector('.fsp[data-k="que"]');if(!P)return;
+ [].forEach.call(P.querySelectorAll('[data-fsq]'),function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-fsq')===q));});
+ [].forEach.call(P.querySelectorAll('.fsqv'),function(v){var on=v.getAttribute('data-q')===q;if(!on){v.hidden=true;return;}if(!v.hidden)return;
+  var anima=!MENOS();if(anima)v.classList.add('fspre');v.hidden=false;void v.offsetWidth;
+  if(anima)requestAnimationFrame(function(){requestAnimationFrame(function(){v.classList.remove('fspre');[].forEach.call(v.querySelectorAll('[data-cuenta]'),function(b){cuenta(b);});});});});
+ aislar();}
+/* 3 · por ejercicio: la mejor marca estimada contra el promedio (filas de vCmp) y «La próxima: …» del resumen de siempre */
+function proximas(viejo){var L=viejo.match(/<section class="card lista"[\s\S]*?<\/section>/);return L?(L[0].match(/<div class="fila">[\s\S]*?<\/span><span><\/span><\/div>/g)||[]):[];}
+function vPrg(C,viejo){var A=C.H||[],D=C.D,hoy={},nom={},orden=[],F=proximas(viejo),usadas={};
+ D.ej.forEach(function(x){var k=nn(x.n);if(!nom[k]){nom[k]=x.n;orden.push(k);}x.s.forEach(function(s){if(s.kg>0&&s.r>0&&s.r<=12){var v=s.kg*(1+s.r/30);if(!(hoy[k]>=v))hoy[k]=v;}});});
+ var bloques=orden.map(function(k){var L=A.filter(function(x){return x.e1[k]>0;}),fila='';
+  if(hoy[k]&&L.length){var h=Math.round(hoy[k]),a=Math.round(L.reduce(function(s,x){return s+x.e1[k];},0)/L.length),d=h-a,m=Math.max(h,a)*1.08||1;
+   fila='<div class="r"><span>Mejor marca<small>prom. '+a+' kg</small></span><span class="fsbr2" role="img" aria-label="'+esc('Hoy '+h+' kilos, promedio '+a)+'"><i class="a" style="width:'+(a/m*100).toFixed(1)+'%"></i><i class="b" style="width:'+(h/m*100).toFixed(1)+'%;transition-delay:.15s"></i></span><b class="'+(d>0?'up':'eq')+'">'+(d>0?'+'+d+' kg':d<0?d+' kg':'igual')+'<small>'+h+' kg</small></b></div>';}
+  var px=F.filter(function(f,i){if(usadas[i])return false;if(nn(f.replace(/<[^>]+>/g,' ')).indexOf(k)>=0){usadas[i]=1;return true;}return false;});
+  if(!fila&&!px.length)return '';
+  return '<span class="fsct">'+esc(nom[k])+'</span>'+fila+(px.length?'<div class="lista fsrec">'+px.join('')+'</div>':'');}).filter(Boolean);
+ var resto=F.filter(function(f,i){return !usadas[i];});
+ if(!bloques.length&&!resto.length)return '';
+ var tit='<h3 class="fsh" tabindex="-1">Tu progreso</h3>',xp=typeof infoBtn==='function'&&typeof infoTxt==='function',g=(window.PANEL&&PANEL.ses&&PANEL.ses.grupo)||'este día';
+ var nota='<p class="fsnota">Mejor marca estimada: lo que podrías levantar una vez, calculado con tus series de hasta 12 repeticiones. Es una estimación, no un máximo real. «Prom.» es el promedio de tus últimas sesiones de '+esc(g)+'.</p>';
+ return (xp?'<div class="ixt">'+tit+infoBtn('fsprg','Tu progreso')+'</div>'+infoTxt('fsprg',nota):tit)+'<p class="sub">Ejercicio por ejercicio: cómo te fue y qué toca la próxima.</p>'+
+  '<div class="cmp fscmp">'+bloques.join('')+(resto.length?'<div class="lista fsrec">'+resto.join('')+'</div>':'')+'</div>'+(xp?'':nota);}
+/* 5 · esfuerzo + molestia (plegada en un botón; abierta si ya anotó o tocó el botón) + nota + compartir */
+function vEsfN(C){var s=vEsf(C),m='';try{if(window.MOL&&MOL.panel){var pm=MOL.panel(C);m=pm&&pm.h?pm.h():'';}}catch(er){m='';}
+ if(m){if(FS.mol||/class="moll"|class="molce"/.test(m))m='<div class="fsmol">'+m.replace('<h3 class="fsh" tabindex="-1">','<h3>')+'</div>';
+  else m='<button type="button" class="molmas" data-fsm="abrir">'+MASN+'Anotar una molestia (opcional)</button>';}
+ return s.replace('<h3 class="fsh" tabindex="-1">¿Cómo sentiste el entrenamiento?</h3>','<h3 class="fsh" tabindex="-1">¿Cómo lo sentiste?</h3>').replace('<textarea',function(){return m+'<textarea';});}
+function panelesN(C,viejo){var hay=C.D&&C.D.ser>0,P=[{k:'res',t:'Sesión completa',h:function(v){return vResT(C,v);}}];
+ if(hay)P.push({k:'que',t:'Qué trabajaste',h:function(){return vQue(C);},card:1});
+ var pg='';try{pg=hay?vPrgC(C,viejo):'';}catch(er){pg='';}
+ if(pg)P.push({k:'prg',t:'Tu progreso',h:function(){return pg;},card:1});
+ try{if(window.FINANIO_PANEL){var pa=FINANIO_PANEL(C,'cons');if(pa)P.push(pa);}}catch(er){}
+ P.push({k:'esf',t:'Contale a tu entrenador',h:function(){return vEsfN(C);}});return P;}
+
+/* ===== Tarjetas rediseñadas del fin de sesión (12 dic 2026, con permiso de Ricky; aprobado para la app) =====
+   Va ADENTRO de fin_sesion.js, después de orden_fin_sesion.js (usa FS, MENOS, metricas, I, esc, co, cm, miles, ton, r1, nn, SES_TIT).
+   1 «Sesión completa» (vResT): festejo al abrir: halo verde que se enciende, anillo que se dibuja alrededor del sello, el sello cae
+     (efSello de efectos.js), el tilde se dibuja, dos ondas, chispas (chispas() de efectos.js), título que se revela, subtítulo,
+     la cifra grande cuenta, rebota y destella con otra tanda de chispas, la línea se abre desde el centro, la fila de 3 sube una
+     tras otra contando, chips que saltan y «Lo mejor de hoy» (mejora de marca con trofeo y brillo, serie más pesada, músculos).
+   3 «Tu progreso» (vPrgC): fila corta por ejercicio (nombre · chip de marca · «Próxima 52,5 kg ↑») y debajo el gráfico de la mejor
+     marca estimada por sesión (estilo del gráfico de línea de Progreso › Fuerza). Al entrar al paso se despliegan solos, uno por uno:
+     se abre, se dibuja el trazo, aparecen los puntos y al final el de HOY salta y late (verde si subió) con su chip. Tocar la fila
+     pliega o despliega. Con menos movimiento: todos abiertos y dibujados.
+   Sin comentarios de doble barra. */
+var CHKF='<svg class="fhtk" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+var PESAF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>';
+var MUSF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15c2-1 3.5-4 4-7 .3-2 2-3 3.5-2.5S13 8 12 10c2-.5 5 0 7 2.5 1 1.3 1 3-.5 4C16 18 9 19 4 15z"/></svg>';
+var CHEVF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+/* ---------- datos por ejercicio, compartidos por las dos tarjetas ---------- */
+/* 12 dic 2026 · las filas del resumen de siempre traen HTML: se sacan las etiquetas y se decodifican las entidades (si no, esc() las
+   escapaba dos veces). El ejercicio de cada fila sale de su texto («Remo con barra · 60 kg», «La próxima: remo con barra a 62,5 kg»)
+   y se compara por IGUALDAD con nn() (antes, por subcadena: «Remo» se llevaba la fila de «Remo con barra»). */
+function fhTxt(h){return String(h||'').replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');}
+function fhNomFila(b,wa){var t=String(b||'');if(wa)return t.split(' · ')[0];
+ return t.replace(/^La próxima:\s*/,'').replace(/\s+a\s+[\d.,]+\s?(?:kg|lb|pl|placas)(?:\scon barra)?\s*$/,'');}
+function fhFilas(viejo){return proximas(viejo).map(function(f){var b=fhTxt((f.match(/<b>([\s\S]*?)<\/b>/)||[])[1]),s=fhTxt((f.match(/<span class="s">([\s\S]*?)<\/span>/)||[])[1]),wa=/class="ico wa"/.test(f);
+ return {wa:wa,b:b,s:s,k:nn(fhNomFila(b,wa))};});}
+function fhEjs(C,viejo){var A=C.H||[],D=C.D,out=[],por={},F=fhFilas(viejo),usadas={};if(!D||!D.ej)return {ejs:out,resto:[]};
+ D.ej.forEach(function(x){var k=nn(x.n),o=por[k];if(!o){o=por[k]={k:k,n:x.n,hoy:0,top:null};out.push(o);}
+  x.s.forEach(function(s){if(s.kg>0&&s.r>0){if(s.r<=12){var v=s.kg*(1+s.r/30);if(v>o.hoy)o.hoy=v;}if(!o.top||s.kg>o.top.kg||(s.kg===o.top.kg&&s.r>o.top.r))o.top={kg:s.kg,r:s.r};}});});
+ out.forEach(function(o){var L=A.filter(function(x){return x.e1[o.k]>0;});
+  if(o.hoy&&L.length){o.h=Math.round(o.hoy);o.a=Math.round(Math.max.apply(null,L.map(function(x){return x.e1[o.k];})));o.d=o.h-o.a;}   /* 12 dic 2026 · contra tu MEJOR marca previa (no el promedio): «mejoraste» = la superaste */
+  F.forEach(function(f,i){if(usadas[i]||f.k!==o.k)return;usadas[i]=1;
+   if(f.wa)o.sub=f;else{var m=f.b.match(/\sa\s([\d.,]+\s?(?:kg|lb|pl)(?:\scon barra)?)\s*$/);o.prox={p:m?m[1]:'',t:f.b,s:f.s};}});});
+ return {ejs:out,resto:F.filter(function(f,i){return !usadas[i];})};}
+function kgT(v){return co(String(Math.round(v*10)/10));}
+/* ---------- 1 · Sesión completa ---------- */
+function fhComp(C){var A=C.H||[],n=A.length,D=C.D;if(!n||!D)return null;
+ var vp=A.reduce(function(s,x){return s+x.vol;},0)/n,sp=A.reduce(function(s,x){return s+x.ser;},0)/n,pv=vp?Math.round((D.vol-vp)/vp*100):0,ds=D.ser-Math.round(sp),ref=n===1?'tu sesión anterior':'tu promedio',ig=n===1?'= anterior':'= prom.';
+ return {vol:{up:pv>=1,t:pv>=1?'+'+pv+' %':pv<=-1?'−'+Math.abs(pv)+' %':ig,l:pv>=1?pv+' % más que '+ref:pv<=-1?Math.abs(pv)+' % menos que '+ref:'igual que '+ref},
+  ser:{up:ds>0,t:ds>0?'+'+ds:ds<0?'−'+Math.abs(ds):ig,l:ds>0?ds+' más que '+ref:ds<0?Math.abs(ds)+' menos que '+ref:'igual que '+ref}};}
+function fhChip(x){return x?'<span class="fhchip'+(x.up?' up':'')+'"><span aria-hidden="true">'+x.t+'</span><span class="fssr">'+esc(x.l)+'</span></span>':'';}
+function fhCifras(C){var D=C.D||{},v=D.vol?ton(D.vol):null,K=fhComp(C);
+ var tMin={k:'min',b:D.min==null?'—':String(D.min),c:D.min,l:'minutos'},
+  tVol=v?{k:'vol',b:v.n,c:v.u==='t'?r1(D.vol/1000):Math.round(D.vol),dec:v.u==='t'?1:0,u:v.u,l:v.u==='t'?'toneladas levantadas':'kilos levantados',x:K&&K.vol}:null,
+  tSer={k:'ser',b:String(D.ser||0),c:D.ser||0,l:'series',x:K&&K.ser},
+  tRir={k:'rir',b:C.rir==null?'—':co(C.rir.toFixed(1)),c:C.rir==null?null:r1(C.rir),dec:1,l:'RIR medio'},
+  tEj={k:'ej',b:String((D.ej||[]).length),c:(D.ej||[]).length,l:'ejercicios'};
+ if(tVol)return {main:tVol,otras:[tMin,tSer,tRir]};return {main:tMin,otras:[tSer,tRir,tEj]};}
+function fhNum(t,ret,cl){return t.c==null?t.b:'<span'+(cl?' class="'+cl+'"':'')+' data-fhc="'+t.c+'" data-dec="'+(t.dec||0)+'" data-ret="'+ret+'">'+t.b+'</span>';}
+function fhPie(viejo){var N=viejo.match(/<section class="card"><p class="sub" style="margin:0">No marcaste[\s\S]*?<\/section>/);return N?N[0]:'';}
+function fhMejor(C,viejo){var E=fhEjs(C,viejo).ejs,R=[],D=C.D||{};
+ var mej=E.filter(function(o){return o.d>0;}).sort(function(a,b){return b.d-a.d;}),sub=E.filter(function(o){return o.sub;});
+ if(mej.length)R.push({c:'rec',i:I.trofeo,b:mej.length===1?'Mejoraste tu marca':'Mejoraste '+mej.length+' marcas',s:mej.slice(0,2).map(function(o){return o.n+' +'+o.d+' kg';}).join(' · ')+(mej.length>2?' · y '+(mej.length-2)+' más':'')});
+ else if(sub.length)R.push({c:'rec',i:I.trofeo,b:sub[0].sub.b,s:sub[0].sub.s});
+ var top=null;E.forEach(function(o){if(o.top&&(!top||o.top.kg>top.top.kg))top=o;});
+ if(top)R.push({c:'',i:PESAF,b:top.n+' · '+kgT(top.top.kg)+' kg × '+top.top.r,s:'Tu serie más pesada de hoy'});
+ var M=C.M&&C.M.filas?C.M.filas.filter(function(f){return !f.otros;}).slice(0,3):[];
+ if(M.length)R.push({c:'',i:MUSF,b:'',s:(D.ej||[]).length+((D.ej||[]).length===1?' ejercicio':' ejercicios')+' · lo que más trabajaste',m:M.map(function(f){return f.g;})});
+ if(!R.length)return '';
+ return '<div class="fhmej"><span class="fhmt">Lo mejor de hoy</span>'+R.map(function(r,i){return '<div class="fhf'+(r.c?' '+r.c:'')+'" style="--fi:'+i+'"><span class="ico'+(r.c==='rec'?' wa':'')+'">'+r.i+'</span><span class="fhft">'+(r.m?'<span class="fhmus">'+r.m.map(function(g){return '<span>'+esc(g)+'</span>';}).join('')+'</span>':'<b>'+esc(r.b)+'</b>')+'<span class="s">'+esc(r.s)+'</span></span></div>';}).join('')+'</div>';}
+function vResT(C,viejo){var Z=fhCifras(C),m=Z.main,hp=C.hp,pre=!MENOS()&&!FS.vistos.res;
+ var h='<section class="card hero fshero fh'+(pre?' fhpre':'')+'"><div class="fhin">'+
+  '<div class="fhtop"><div class="fhsello"><i class="fhhalo" aria-hidden="true"></i><svg class="fhar" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47"/></svg><i class="fhonda" aria-hidden="true"></i><i class="fhonda o2" aria-hidden="true"></i><span class="fhdisco">'+CHKF+'</span></div>'+
+  '<h2 class="fsh" tabindex="-1">'+(hp[0]===hp[1]?'¡Sesión completa!':'¡Listo por hoy!')+'</h2>'+
+  '<p class="fhsub">'+esc(SES_TIT())+' · '+(U.pas&&window.pasLab&&pasLab()?esc(pasLab())+' · ':'')+hp[0]+' de '+hp[1]+' series'+(hp[0]<hp[1]?' · te faltaron '+(hp[1]-hp[0]):'')+'</p></div>'+
+  '<div class="fhbig"><b>'+fhNum(m,1150,'fhbn')+(m.u?'<em>'+m.u+'</em>':'')+'</b><div class="fhll"><span class="fhlab">'+m.l+'</span>'+fhChip(m.x)+'</div></div>'+
+  '<div class="fhrow">'+Z.otras.map(function(t,i){return '<div><span class="fhn"><b>'+fhNum(t,1700+i*140)+'</b>'+fhChip(t.x)+'</span><span class="l">'+t.l+'</span></div>';}).join('')+'</div>'+
+  fhMejor(C,viejo)+
+  (C.ap?'<p class="fsap">Sin contar '+C.ap+(C.ap===1?' serie':' series')+' de aproximación.</p>':'')+'</div></section>'+fhPie(viejo);
+ if(pre)fhEspera('res',heroFesta,0);return h;}
+function fhCuenta(b){var fin=+b.getAttribute('data-fhc'),dec=+(b.getAttribute('data-dec')||0),ret=+(b.getAttribute('data-ret')||0),txt=b.textContent,t0=null,big=b.classList.contains('fhbn'),dur=big?1000:800;
+ if(!(fin>0))return;b.textContent=dec?cm((0).toFixed(dec)):'0';
+ setTimeout(function(){if(!b.isConnected)return;var paso=function(ts){if(!b.isConnected)return;if(t0==null)t0=ts;var p=Math.min(1,(ts-t0)/dur),e=1-Math.pow(1-p,3);b.textContent=dec?cm((fin*e).toFixed(dec)):miles(fin*e);
+  if(p<1)requestAnimationFrame(paso);else{b.textContent=txt;if(big&&b.parentNode){b.parentNode.classList.add('fhbote');fhChispas(b.parentNode,12,58);}}};requestAnimationFrame(paso);},ret);}
+/* chispas de efectos.js : chispas() (misma cuenta y colores; allá queda adentro del módulo) */
+function fhChispas(el,n,lejos){if(!el||MENOS())return;var r=el.getBoundingClientRect();if(!r.width)return;var cx=r.left+r.width/2,cy=r.top+r.height/2;
+ var CO=['var(--a1)','var(--grn)','var(--cya)','var(--a2)','var(--yel)'],caja=document.createElement('div');caja.className='efchis';caja.setAttribute('aria-hidden','true');
+ caja.style.left=cx+'px';caja.style.top=cy+'px';document.body.appendChild(caja);
+ for(var j=0;j<n;j++){var p=document.createElement('i'),ang=(j/n)*Math.PI*2+(Math.random()-.5)*.5,d=lejos*(.7+Math.random()*.5),t=5+Math.round(Math.random()*4);
+  p.style.background=CO[j%CO.length];p.style.width=p.style.height=t+'px';if(j%3===0)p.style.borderRadius='2px';caja.appendChild(p);
+  if(p.animate)p.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:'translate(calc(-50% + '+(Math.cos(ang)*d).toFixed(1)+'px),calc(-50% + '+(Math.sin(ang)*d).toFixed(1)+'px)) scale(.3) rotate('+Math.round(Math.random()*180)+'deg)',opacity:0}],{duration:650+Math.random()*300,easing:'cubic-bezier(.15,.7,.3,1)',fill:'forwards'});}
+ setTimeout(function(){if(caja.parentNode)caja.parentNode.removeChild(caja);},1100);}
+function heroFesta(P){var h=P&&P.querySelector('.fh');if(!h||!h.classList.contains('fhpre'))return;
+ setTimeout(function(){if(!h.isConnected)return;h.classList.remove('fhpre');h.classList.add('fhgo');
+  [].forEach.call(h.querySelectorAll('[data-fhc]'),fhCuenta);
+  var s=h.querySelector('.fhdisco');setTimeout(function(){if(s&&s.isConnected)fhChispas(s,20,88);},900);
+  var t=h.querySelector('.fhf.rec .ico');if(t)setTimeout(function(){if(t.isConnected)fhChispas(t,10,36);},2900);},220);}
+/* espera a que el paso exista, esté a la vista (sin inert) y haya terminado su entrada (sin fspre) */
+/* espera a que el paso esté a la vista; deja de mirar si se fue del resumen o si los gráficos ya se abrieron (12 dic 2026) */
+function fhEspera(k,fn,n){setTimeout(function(){var top=U.pila&&U.pila[U.pila.length-1];if(!el()||top!=='resumen'||(k==='prg'&&FS.fpok))return;
+ var P=document.querySelector('#fs .fsp[data-k="'+k+'"]');if(!P||P.hasAttribute('inert')||P.classList.contains('fspre')){if(n<900)fhEspera(k,fn,n+1);return;}fn(P);},n?150:80);}
+/* ---------- 3 · Tu progreso ---------- */
+/* la mejor marca estimada de cada sesión anterior con ese ejercicio: la misma cuenta que hoy (metricas de fin_sesion.js) */
+/* 12 dic 2026 · la fecha de la sesión que se cierra: hoy, o el día pasado que se está anotando (dia_pasado.js, U.pas) */
+function fpFecha(){try{if(U.pas&&U.pas.k&&typeof dk==='function')return dk(U.pas.k);}catch(e){}return HOYC;}
+function fpHist(){var out=[],F0=+fpFecha();try{if(!window.PANEL||!PANEL.c)return out;var ya={};
+ var mira=function(d,f){if(d&&f&&window.RHECHO)d=RHECHO.vistaF(d,f);if(!d||d.estado!=='verde'||!f||+f>=F0)return;var k=+f;if(ya[k])return;ya[k]=1;out.push({f:f,e1:metricas(d).e1});};
+ (PANEL.c.rutina||[]).forEach(function(d){if(iDia(d.dia)>=0)mira(d,fechaDia(d,LUNH()));});
+ (PANEL.c.historial||[]).forEach(function(h){var m=lunFoto(h.fecha);(h.rutina||[]).forEach(function(d){if(iDia(d.dia)>=0)mira(d,fechaDia(d,m));});});}catch(er){return [];}
+ return out.sort(function(a,b){return a.f-b.f;});}
+var MESC=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+/* gráfico como el del Monitor (Monitor.html : lineChart, línea 6475, usado en el progreso del ejercicio, «Serie más pesada», línea 19399):
+   escala con margen del 15 % y marcas «lindas» (bocNice), guías horizontales tenues con su valor a la izquierda, línea RECTA de 2,6 px,
+   área con degradado .32 → 0, puntos con relleno del fondo y borde del color, el valor arriba de cada punto, fechas abajo (una de cada N
+   si no entran) y el último punto con el anillo que late (chpulse). Animación igual: la línea se dibuja de izquierda a derecha, el área
+   aparece detrás y cada punto salta cuando la línea llega a él. Colores: el acento de la app en vez del violeta del Monitor; hoy en verde si subió. */
+function fpNice(min,max,n){var span=(max-min)||Math.abs(max)||1,raw=span/Math.max(1,n-1),mag=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10+1e-9)),f=raw/mag;
+ var st=(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*mag;st=Math.max(1,Math.round(st));return {lo:Math.floor(min/st+1e-9)*st,hi:Math.ceil(max/st-1e-9)*st,step:st};}
+var FPN=0;
+function fpGraf(o,Hs){var P=Hs.filter(function(x){return x.e1[o.k]>0;}).slice(-7).map(function(x){return {v:Math.round(x.e1[o.k]),f:x.f};});
+ if(o.h==null)return '';var FS0=fpFecha(),PAS=+FS0!==+HOYC;P.push({v:o.h,f:FS0,hoy:1});if(P.length<2)return '<p class="fpuna">Primera vez con este ejercicio: el gráfico aparece desde la próxima.</p>';
+ var ih0=window.innerHeight||800,bajo=ih0<760,W=330,H=ih0<700?50:bajo?56:ih0<900?70:84,m={t:bajo?12:15,r:12,b:bajo?12:16,l:24},iw=W-m.l-m.r,ih=H-m.t-m.b,n=P.length;
+ var vs=P.map(function(p){return p.v;}),mn=Math.min.apply(null,vs),mx=Math.max.apply(null,vs),pad=(mx-mn)*.15||Math.max(Math.abs(mx)*.1,1);
+ mn=mn>=0?Math.max(0,mn-pad):mn-pad;mx=mx+pad;var bt=fpNice(mn,mx,3);if((bt.hi-bt.lo)/bt.step>2){bt.step*=2;bt.lo=Math.floor(bt.lo/bt.step)*bt.step;bt.hi=Math.ceil(bt.hi/bt.step)*bt.step;}mn=bt.lo;mx=bt.hi;
+ var X=function(i){return m.l+i*(iw/(n-1));},Y=function(v){return m.t+ih-(v-mn)/(mx-mn)*ih;};
+ var up=o.d>0,col='var(--a1)',hc=up?'var(--grn)':col,id='fpgd'+(++FPN),dl=function(i){return Math.round(120+(i/(n-1))*720);};
+ var g='<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="'+col+'" stop-opacity=".32"/><stop offset="100%" stop-color="'+col+'" stop-opacity="0"/></linearGradient></defs>';
+ for(var ti=0;mn+ti*bt.step<=mx+1e-9;ti++){var v=mn+ti*bt.step,y=Y(v).toFixed(1);
+  g+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y+'" y2="'+y+'" stroke="rgba(var(--fg),.07)"/><text x="'+(m.l-6)+'" y="'+(+y+3.5)+'" fill="var(--tx4)" font-size="9.5" text-anchor="end">'+v+'</text>';}
+ var esp=iw/(n-1),anc=Math.max.apply(null,P.map(function(p){return p.hoy?3:(p.f.getDate()+' '+MESC[p.f.getMonth()]).length;}))*9.5*.6+12,paso=Math.max(1,Math.ceil(anc/esp));
+ P.forEach(function(p,i){var a=i===0?'start':(i===n-1?'end':'middle');if(paso>1&&i!==0&&i!==n-1){if(i%paso!==0)return;if((n-1-i)*esp<anc||i*esp<anc)return;}
+  g+='<text x="'+X(i).toFixed(1)+'" y="'+(H-2)+'" fill="var(--tx3)" font-size="9.5" text-anchor="'+a+'"'+(p.hoy?' font-weight="700"':'')+'>'+(p.hoy&&!PAS?'hoy':p.f.getDate()+' '+MESC[p.f.getMonth()])+'</text>';});
+ var d=P.map(function(p,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Y(p.v).toFixed(1);}).join(' ');
+ g+='<path class="fpa" d="'+d+' L'+X(n-1).toFixed(1)+' '+(m.t+ih)+' L'+X(0).toFixed(1)+' '+(m.t+ih)+' Z" fill="url(#'+id+')"/>';
+ g+='<path class="fpl" pathLength="1" d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>';
+ if(up)g+='<path class="fpl fplu" pathLength="1" d="M'+X(n-2).toFixed(1)+' '+Y(P[n-2].v).toFixed(1)+' L'+X(n-1).toFixed(1)+' '+Y(o.h).toFixed(1)+'" fill="none" stroke="'+hc+'" stroke-width="2.6" stroke-linecap="round"/>';
+ P.forEach(function(p,i){var an=X(i)-m.l<18?'start':(W-m.r-X(i)<18?'end':'middle'),xl=an==='start'?X(i)-5:(an==='end'?X(i)+5:X(i)),c=p.hoy?hc:col;
+  g+='<circle class="fpp'+(p.hoy?' fphoy':'')+'" style="--dl:'+dl(i)+'ms" cx="'+X(i).toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="'+(p.hoy?4.6:3.6)+'" fill="'+(p.hoy?hc:'var(--surf)')+'" stroke="'+c+'" stroke-width="2.4"/>';
+  if(p.hoy)g+='<circle class="fppul" style="--dl:'+(dl(i)+120)+'ms" cx="'+X(i).toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="4" fill="none" stroke="'+hc+'" stroke-width="2"/>';
+  if(bajo&&i&&!p.hoy&&p.v===P[i-1].v)return;
+  g+='<text class="fplab'+(p.hoy?' fpvh':'')+'" style="--dl:'+(dl(i)+80)+'ms" x="'+xl.toFixed(1)+'" y="'+(Y(p.v)-8).toFixed(1)+'" fill="'+c+'" font-size="10.5" font-weight="700" text-anchor="'+an+'"'+(p.hoy?' data-de="'+P[0].v+'" data-a="'+o.h+'"':'')+'>'+p.v+'</text>';});
+ for(var k=0;k<n;k++){var x0=X(k)-esp/2;g+='<rect class="fphit" data-i="'+k+'" data-t="'+(P[k].hoy&&!PAS?'Hoy':P[k].f.getDate()+' '+MESC[P[k].f.getMonth()])+'" data-v="'+P[k].v+'" x="'+Math.max(m.l,x0).toFixed(1)+'" y="'+m.t+'" width="'+Math.min(esp,iw).toFixed(1)+'" height="'+ih+'" fill="transparent"/>';}
+ g+='<line class="fpch" x1="0" x2="0" y1="'+m.t+'" y2="'+(m.t+ih)+'" stroke="var(--a1)" stroke-width="1" stroke-dasharray="4 4" opacity="0"/>';
+ var lab='Mejor marca estimada en tus últimas '+n+' sesiones de '+o.n+': de '+P[0].v+' a '+o.h+' kilos hoy'+(up?', subió':o.d<0?', bajó':', igual')+'.';
+ return '<div class="fpgw"><svg class="fpg" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="'+esc(lab)+'">'+g+'</svg><div class="fptt" hidden></div></div>';}
+/* el globo al tocar o pasar por un punto (como el del Monitor: guía punteada, punto agrandado y el valor) */
+function fpTT(r,ev){var sv=r.ownerSVGElement,w=sv&&sv.parentNode,tt=w&&w.querySelector('.fptt');if(!tt)return;var i=+r.getAttribute('data-i'),pts=sv.querySelectorAll('.fpp'),ch=sv.querySelector('.fpch'),c=pts[i];if(!c)return;
+ [].forEach.call(pts,function(q,j){q.setAttribute('r',j===i?6:(q.classList.contains('fphoy')?4.6:3.6));});ch.setAttribute('x1',c.getAttribute('cx'));ch.setAttribute('x2',c.getAttribute('cx'));ch.setAttribute('opacity','.6');
+ tt.innerHTML='<b>'+esc(r.getAttribute('data-t'))+'</b> '+r.getAttribute('data-v')+' kg';tt.hidden=false;var bx=sv.getBoundingClientRect(),px=+c.getAttribute('cx')/330*bx.width;
+ tt.style.left=Math.max(0,Math.min(bx.width-tt.offsetWidth,px-tt.offsetWidth/2))+'px';}
+function fpTTfuera(sv){var w=sv&&sv.parentNode,tt=w&&w.querySelector('.fptt');if(tt)tt.hidden=true;if(!sv)return;var ch=sv.querySelector('.fpch');if(ch)ch.setAttribute('opacity','0');[].forEach.call(sv.querySelectorAll('.fpp'),function(q){q.setAttribute('r',q.classList.contains('fphoy')?4.6:3.6);});}
+document.addEventListener('pointermove',function(ev){var r=ev.target.closest&&ev.target.closest('.fphit');if(r)fpTT(r,ev);});
+document.addEventListener('pointerdown',function(ev){var r=ev.target.closest&&ev.target.closest('.fphit');if(r){fpTT(r,ev);var sv=r.ownerSVGElement;clearTimeout(sv._tt);sv._tt=setTimeout(function(){fpTTfuera(sv);},2400);}});
+document.addEventListener('pointerout',function(ev){var r=ev.target.closest&&ev.target.closest('.fphit');if(r&&ev.pointerType==='mouse'&&!(ev.relatedTarget&&ev.relatedTarget.closest&&ev.relatedTarget.closest('.fphit')))fpTTfuera(r.ownerSVGElement);});
+/* cuántos ejercicios CON gráfico hay antes de la fila i (se abren solos los 3 primeros; el resto, al tocar) */
+function fpN(E,i){var n=0;for(var j=0;j<i;j++)if(E[j].h!=null)n++;return n;}
+function vPrgC(C,viejo){var Z=fhEjs(C,viejo),E=Z.ejs.filter(function(o){return o.h!=null||o.prox||o.sub;}),Hs=fpHist(),auto=!MENOS()&&!FS.fpok;
+ if(!E.length&&!Z.resto.length)return '';
+ if(!FS.fpab)FS.fpab={};
+ var nSube=E.filter(function(o){return o.prox&&o.prox.p;}).length,nMej=E.filter(function(o){return o.d>0||o.sub;}).length,res=[];
+ if(nSube)res.push('<b>'+nSube+'</b> '+(nSube===1?'sube':'suben')+' de peso la próxima');
+ if(nMej)res.push('<b>'+nMej+'</b> '+(nMej===1?'mejoró la marca':'mejoraron la marca'));
+ if(!res.length)res.push('Mantené los pesos de hoy');
+ var filas=E.map(function(o,i){var cm1='',cp='',gr=fpGraf(o,Hs),id='fpx'+i,ab=gr&&!auto&&(FS.fpab[id]===true||(FS.fpab[id]!==false&&fpN(E,i)<3));
+  if(o.h!=null)cm1='<span class="fpc fpm'+(o.d>0?' up':'')+'">'+(o.d>0?'Marca +'+o.d+' kg':o.d<0?'Marca −'+Math.abs(o.d)+' kg':'Marca igual')+'</span>';
+  if(o.sub&&!(o.d>0))cm1='<span class="fpc fpm up">'+esc(o.sub.b.split(' · ')[1]||'Mejoró')+'</span>';
+  if(o.prox&&o.prox.p)cp='<span class="fpc nx">Próxima '+esc(o.prox.p)+' <i aria-hidden="true">↑</i></span>';
+  var nota=[o.prox?o.prox.t+'. '+o.prox.s:'',o.sub?o.sub.s:''].filter(Boolean).join(' ');
+  return '<div class="fpr'+(ab?' fpab':'')+'" style="--fi:'+i+'">'+(gr?'<button type="button" class="fpb" data-fpx="'+id+'" aria-expanded="'+ab+'" aria-controls="'+id+'">':'<div class="fpb">')+
+   '<span class="fpn">'+esc(o.n)+'</span><span class="fpcs">'+cm1+cp+'</span>'+(gr?'<span class="fpv">'+CHEVF+'</span></button>':'</div>')+
+   (gr?'<div class="fpd" id="'+id+'"'+(ab?'':' hidden')+'><div class="fpdi">'+gr+(nota?'<p class="fssr">'+esc(nota)+'</p>':'')+'</div></div>':'')+'</div>';}).join('');
+ var tit='<h3 class="fsh" tabindex="-1">Tu progreso</h3>',xp=typeof infoBtn==='function'&&typeof infoTxt==='function',g=(window.PANEL&&PANEL.ses&&PANEL.ses.grupo)||'este día';
+ var nota='<p class="fsnota">Marca: tu mejor marca estimada (lo que podrías levantar una vez, calculado con tus series de hasta 12 repeticiones) contra la mejor de tus sesiones anteriores de '+esc(g)+'. El gráfico muestra esa marca en tus últimas sesiones con el ejercicio; el punto de color es hoy. «Próxima»: el peso que te toca la próxima vez.</p>';
+ if(auto)fhEspera('prg',fpAuto,0);
+ return (xp?'<div class="ixt">'+tit+infoBtn('fsprg','Tu progreso')+'</div>'+infoTxt('fsprg',nota):tit)+
+  '<p class="fpres">'+res.join(' · ')+'</p><div class="fpl">'+filas+'</div>'+
+  (Z.resto.length?'<div class="lista fsrec">'+Z.resto.map(function(f){return '<div class="fila"><span class="ico'+(f.wa?' wa':'')+'">'+(f.wa?I.trofeo:I.flecha)+'</span><span><b>'+esc(f.b)+'</b><span class="s">'+esc(f.s)+'</span></span><span></span></div>';}).join('')+'</div>':'')+(xp?'':nota);}
+/* abrir una fila (con o sin animación): se abre, el trazo se dibuja (como dibujar() de efectos.js), los puntos aparecen y el de hoy salta */
+function fpAbre(r,anima){var b=r.querySelector('[data-fpx]'),d=b&&document.getElementById(b.getAttribute('data-fpx'));if(!d)return;
+ b.setAttribute('aria-expanded','true');d.hidden=false;r.classList.add('fpab');FS.fpab[b.getAttribute('data-fpx')]=true;if(!anima)return;
+ r.classList.remove('fpdib');void r.offsetWidth;r.classList.add('fpdib');
+ var hp=d.querySelector('.fphoy');setTimeout(function(){if(hp&&hp.isConnected)fhChispas(hp,9,26);},900);
+ var tv=d.querySelector('.fpvh');if(tv){var de=+tv.getAttribute('data-de'),aa=+tv.getAttribute('data-a'),t0=null;if(de!==aa){tv.textContent=de;setTimeout(function(){var paso=function(ts){if(!tv.isConnected)return;if(t0==null)t0=ts;var p=Math.min(1,(ts-t0)/520),e=1-Math.pow(1-p,3);tv.textContent=Math.round(de+(aa-de)*e);if(p<1)requestAnimationFrame(paso);};requestAnimationFrame(paso);},880);}}}
+function fpAuto(P){if(FS.fpok)return;FS.fpok=1;var R=[].slice.call(P.querySelectorAll('.fpr')).filter(function(r){return r.querySelector('[data-fpx]');});
+ R.slice(0,3).forEach(function(r,i){setTimeout(function(){if(r.isConnected)fpAbre(r,true);},420+i*820);});}
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-fpx]');if(!b)return;var d=document.getElementById(b.getAttribute('data-fpx'));if(!d)return;
+ var r=b.parentNode,ab=b.getAttribute('aria-expanded')!=='true';FS.fpok=1;if(!FS.fpab)FS.fpab={};
+ if(ab)fpAbre(r,!MENOS());else{b.setAttribute('aria-expanded','false');d.hidden=true;r.classList.remove('fpab','fpdib');FS.fpab[b.getAttribute('data-fpx')]=false;}});
+/* ---------- estilos ---------- */
+var stF=document.createElement('style');stF.textContent=
+'.fsp[data-k="res"]{display:flex;flex-direction:column}'+
+'.fsp[data-k="res"]>.fh{flex:1 0 auto;display:flex;flex-direction:column;margin-bottom:2px}'+
+'.fh .fhin{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-evenly;padding:clamp(10px,2.2vh,20px) 16px clamp(10px,2vh,18px);text-align:center}'+
+'.fh .fhin>*{flex:none}'+
+'.fh h2.fsh{display:block;margin:clamp(6px,1.4vh,14px) 0 0;font-size:clamp(21px,3.2vh,26px);line-height:1.1;letter-spacing:-.03em}'+
+'.fhsub{margin:3px 0 0;font-size:clamp(13px,1.8vh,14px);color:var(--tx3)}'+
+'.fhchip{display:inline-flex;align-items:center;margin-top:7px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.35;white-space:nowrap;background:rgba(var(--fg),.07);color:var(--tx2)}'+
+'.fhchip.up{background:rgba(var(--grnrgb),.15);color:var(--grn)}'+
+'.fh .fssr,.fpr .fssr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}'+
+'.fh b em{font-style:normal;font-weight:700;color:var(--tx3);letter-spacing:0}'+
+'.fh .fsap{margin-top:12px}'+
+/* sello: halo, anillo dibujado, ondas, disco con el tilde */
+'.fhsello{position:relative;width:clamp(60px,9vh,96px);height:clamp(60px,9vh,96px);margin:0 auto;display:flex;align-items:center;justify-content:center}'+
+'.fhhalo{position:absolute;left:50%;top:50%;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;background:radial-gradient(circle,rgba(var(--grnrgb),.32) 0,rgba(var(--grnrgb),.12) 38%,rgba(var(--grnrgb),0) 68%);pointer-events:none;opacity:.55}'+
+'.fhar{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}.fhar circle{fill:none;stroke:var(--grn);stroke-width:3;stroke-linecap:round;opacity:.55}'+
+'.fhonda{position:absolute;inset:9px;border-radius:50%;border:2px solid var(--grn);opacity:0;pointer-events:none}'+
+'.fhdisco{position:relative;width:82%;height:82%;border-radius:50%;background:var(--grn);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 16px 30px -14px rgba(var(--grnrgb),.9)}'+
+'.fhtk{width:54%;height:54%}.fhtk path{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}'+
+'.fhbig{margin-top:clamp(6px,1.4vh,14px);position:relative}'+
+'.fhbig>b{display:inline-block;font-size:clamp(42px,7vh,62px);line-height:1;letter-spacing:-.045em;font-weight:800;transform-origin:50% 80%}'+
+'.fhbig b em{font-size:22px;margin-left:4px}'+
+'.fhll{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px}.fhll .fhchip{margin:0}'+
+'.fhlab{font-size:13px;font-weight:600;color:var(--tx3);white-space:nowrap}'+
+'.fhrow{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(8px,1.8vh,16px);padding-top:clamp(8px,1.6vh,14px)}'+
+'.fhrow:before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--line)}'+
+'.fhrow>div{min-width:0;padding:0 4px}.fhrow>div+div{border-left:1px solid var(--line)}'+
+'.fhn{display:inline-flex;align-items:center;gap:5px}.fhrow b{font-size:clamp(20px,2.9vh,24px);line-height:1.1;letter-spacing:-.02em}'+
+'.fhrow .l{display:block;margin-top:2px;font-size:12px;font-weight:600;color:var(--tx3);white-space:nowrap}'+
+'.fhrow .fhchip{margin:0;font-size:10.5px;padding:1px 6px}'+
+'.fhmej{margin-top:clamp(8px,1.8vh,16px);padding:clamp(8px,1.3vh,12px) 12px 2px;border-radius:16px;background:var(--surf2);border:1px solid var(--line);text-align:left}'+
+'.fhmt{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);margin-bottom:2px}'+
+'.fhf{position:relative;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center;padding:clamp(4px,.8vh,7px) 0;border-radius:10px}'+
+'.fhf+.fhf{border-top:1px solid var(--line)}'+
+'.fhf .ico{width:28px;height:28px;flex-basis:28px;border-radius:9px}.fhf .ico svg{width:17px;height:17px}'+
+'.fhft{min-width:0}.fhft b{display:block;font-size:14px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+'.fhft .s{display:block;font-size:12px;color:var(--tx3);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+'.fhmus{display:flex;flex-wrap:wrap;gap:4px;max-height:20px;overflow:hidden}.fhmus span{font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:rgba(var(--a1rgb),.14);color:var(--a1);white-space:nowrap}'+
+'.fhf.rec{overflow:hidden}'+
+'.fhf.rec:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 20%,rgba(var(--yelrgb),.22) 45%,rgba(255,230,160,.3) 50%,rgba(var(--yelrgb),.22) 55%,transparent 80%);transform:translateX(-110%)}'+
+/* antes de arrancar: todo escondido */
+'.fhpre .fhhalo,.fhpre .fhar,.fhpre .fhdisco,.fhpre h2,.fhpre .fhsub,.fhpre .fhbig,.fhpre .fhrow>div,.fhpre .fhchip,.fhpre .fhmej,.fhpre .fhmt,.fhpre .fhf,.fhpre .fsap{opacity:0}'+
+'.fhpre .fhrow:before{transform:scaleX(0)}'+
+/* la secuencia (keyframes de efectos.js: efSello, efTilde, efPs, efTrofeo, efBrillo, efGr; los fh* son de este archivo) */
+'.fhgo .fhhalo{animation:fhHalo 1.4s cubic-bezier(.2,.7,.3,1) 0s both}'+
+'.fhgo .fhar circle{stroke-dasharray:296;stroke-dashoffset:296;animation:fhAro .7s cubic-bezier(.6,0,.3,1) .05s forwards}'+
+'.fhgo .fhdisco{animation:efSello .62s cubic-bezier(.2,.9,.3,1.25) .35s both}'+
+'.fhgo .fhtk path{stroke-dasharray:24;stroke-dashoffset:24;animation:efTilde .42s cubic-bezier(.6,0,.3,1) .85s forwards}'+
+'.fhgo .fhonda{animation:fhOnda 1.1s cubic-bezier(.2,.7,.3,1) .85s both}.fhgo .fhonda.o2{animation-delay:1.1s}'+
+'.fhgo h2{animation:fhRevela .6s cubic-bezier(.2,.8,.3,1) .75s both}.fhgo .fhsub{animation:efPs .5s cubic-bezier(.2,.8,.3,1) .95s both}'+
+'.fhgo .fhbig{animation:fhSube .55s cubic-bezier(.2,.8,.3,1) 1.05s both}'+
+'.fhgo .fhbote{animation:fhBote .55s cubic-bezier(.3,1.6,.5,1) both,fhLuz 1s ease both}'+
+'.fhgo .fhrow:before{animation:fhLinea .6s cubic-bezier(.2,.8,.3,1) 1.5s both}'+
+'.fhgo .fhrow>div{animation:fhSube .5s cubic-bezier(.2,.8,.3,1) both}'+
+'.fhgo .fhrow>div:nth-child(1){animation-delay:1.6s}.fhgo .fhrow>div:nth-child(2){animation-delay:1.74s}.fhgo .fhrow>div:nth-child(3){animation-delay:1.88s}'+
+'.fhgo .fhchip{animation:fhPop .45s cubic-bezier(.3,1.7,.5,1) 2.3s both}'+
+'.fhgo .fhmej{animation:fhSube .5s cubic-bezier(.2,.8,.3,1) 2.1s both}.fhgo .fhmt{animation:efPs .4s ease 2.25s both}'+
+'.fhgo .fhf{animation:fhFila .5s cubic-bezier(.2,.8,.3,1) calc(2.35s + var(--fi,0)*.16s) both}'+
+'.fhgo .fhf.rec .ico{animation:efTrofeo .7s ease 2.75s both}.fhgo .fhf.rec:after{animation:efBrillo 1.1s ease 2.8s 1 forwards}'+
+'.fhgo .fsap{animation:efPs .5s ease 2.2s both}'+
+'@keyframes fhHalo{0%{opacity:0;transform:scale(.2)}35%{opacity:1;transform:scale(1.15)}100%{opacity:.55;transform:scale(1)}}'+
+'@keyframes fhAro{to{stroke-dashoffset:0}}'+
+'@keyframes fhOnda{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.9)}}'+
+'@keyframes fhRevela{0%{opacity:0;clip-path:inset(0 100% 0 0);transform:translateY(6px)}100%{opacity:1;clip-path:inset(0 0 0 0);transform:none}}'+
+'@keyframes fhSube{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}'+
+'@keyframes fhBote{0%{transform:scale(1)}40%{transform:scale(1.12)}70%{transform:scale(.97)}100%{transform:scale(1)}}'+
+'@keyframes fhLuz{0%{text-shadow:0 0 0 rgba(var(--grnrgb),0)}30%{text-shadow:0 0 22px rgba(var(--grnrgb),.75)}100%{text-shadow:0 0 0 rgba(var(--grnrgb),0)}}'+
+'@keyframes fhLinea{from{transform:scaleX(0)}to{transform:scaleX(1)}}'+
+'@keyframes fhPop{0%{opacity:0;transform:scale(.4)}100%{opacity:1;transform:none}}'+
+'@keyframes fhFila{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}'+
+'@media (max-width:340px){.fh .fhin{padding-left:12px;padding-right:12px}.fh h2.fsh{font-size:21px}.fhrow b{font-size:19px}.fhrow .l{font-size:11px}.fhmej{padding-left:10px;padding-right:10px}.fhft b{font-size:13.5px}.fhn{gap:3px}.fhrow .fhchip{font-size:10px;padding:1px 5px}}'+
+/* Tu progreso */
+'.fpres{margin:4px 0 0;font-size:13.5px;color:var(--tx3)}.fpres b{color:var(--tx);font-weight:800}'+
+'.fpl{margin-top:10px;border-top:1px solid var(--line)}'+
+'.fpr{border-bottom:1px solid var(--line)}'+
+/* paso 2 en pantallas bajas: el cuerpo un poco más chico para que el paso entre sin desplazar */
+'.fsp[data-k="que"] .fscu{height:min(250px,30dvh)}'+
+'@media (max-height:760px){.fsp[data-k="que"] .fscu{height:min(240px,27dvh)}}'+
+'@media (max-height:760px){.fpb{padding:6px 0!important;row-gap:4px!important}.fpdi{padding-bottom:5px!important}.fpres{font-size:13px}.fpl{margin-top:6px}}'+
+'.fpb{display:grid;grid-template-columns:minmax(0,1fr) 18px;grid-template-areas:"n v" "c v";column-gap:8px;row-gap:5px;align-items:center;width:100%;padding:10px 0;border:0;background:transparent;color:inherit;font:inherit;text-align:left}'+
+'button.fpb{cursor:pointer}'+
+'.fpn{grid-area:n;font-size:14.5px;font-weight:700;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+'.fpcs{grid-area:c;display:flex;flex-wrap:wrap;gap:5px}'+
+'.fpv{grid-area:v;color:var(--tx4);display:flex;transition:transform .25s ease}.fpv svg{width:18px;height:18px}.fpb[aria-expanded="true"] .fpv{transform:rotate(180deg)}'+
+'.fpc{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;line-height:1.4;white-space:nowrap;background:rgba(var(--fg),.07);color:var(--tx2)}'+
+'.fpc.up{background:rgba(var(--grnrgb),.15);color:var(--grn)}.fpc.nx{background:rgba(var(--a1rgb),.14);color:var(--a1)}.fpc i{font-style:normal}'+
+'.fpd{overflow:hidden}.fpdi{padding:0 0 8px}.fpg{display:block;overflow:visible}'+
+'.fpuna{margin:0 0 8px;font-size:12px;color:var(--tx4)}'+
+/* look y animación del gráfico del Monitor (.chl/.cha/.pt/.chlab/.chpulse con chDraw, chFade, chPop, chPulse) */
+'.fpgw{position:relative}.fphit{cursor:crosshair}'+
+'.fptt{position:absolute;top:-6px;padding:4px 8px;border-radius:8px;background:var(--surf3);color:var(--tx);font-size:11.5px;white-space:nowrap;box-shadow:0 6px 18px -8px rgba(0,0,0,.5);pointer-events:none}.fptt b{font-weight:700;color:var(--tx3)}'+
+'.fpp,.fppul{transform-box:fill-box;transform-origin:50% 50%}.fpp{transition:r .12s}.fppul{opacity:0;pointer-events:none}'+
+'.fpdib .fpdi{animation:fpAbre .32s cubic-bezier(.2,.8,.3,1) both}'+
+'.fpdib .fpl{stroke-dasharray:1;stroke-dashoffset:1;animation:fpDraw .8s .06s cubic-bezier(.4,0,.2,1) forwards}'+
+'.fpdib .fplu{animation-delay:.66s;animation-duration:.24s}'+
+'.fpdib .fpa{animation:fpFade .9s .3s ease-out both}'+
+'.fpdib .fpp{animation:fpPop .32s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--dl,0ms)}'+
+'.fpdib .fplab{animation:fpFade .35s ease-out both;animation-delay:var(--dl,0ms)}'+
+'.fpab .fppul{animation:fpPulse 1.1s ease-out 3 forwards;animation-delay:var(--dl,1000ms)}'+
+'.fpdib .fpm{animation:fhPop .42s cubic-bezier(.3,1.7,.5,1) .9s both}'+
+'@keyframes fpDraw{to{stroke-dashoffset:0}}'+
+'@keyframes fpPop{from{transform:scale(0)}}'+
+'@keyframes fpPulse{0%{opacity:.85;transform:scale(1)}100%{opacity:0;transform:scale(3.4)}}'+
+'@keyframes fpAbre{from{opacity:0;max-height:0;transform:translateY(-6px)}to{opacity:1;max-height:120px;transform:none}}'+
+'@keyframes fpFade{from{opacity:0}}'+
+'@keyframes fpArea{from{opacity:0;transform:scaleY(0)}to{opacity:1;transform:none}}'+
+'@keyframes fpPt{from{opacity:0;transform:scale(0)}to{opacity:1;transform:none}}'+
+'@keyframes fpHoy{0%{opacity:0;transform:translateY(-14px) scale(.3)}55%{opacity:1;transform:translateY(0) scale(1.5)}75%{transform:scale(.9)}100%{transform:none}}'+
+'.fsp[data-k="prg"] .fpres{animation:efPs .45s ease .05s both}'+
+'.fsp[data-k="prg"] .fpr{animation:fhFila .45s cubic-bezier(.2,.8,.3,1) calc(.12s + var(--fi,0)*.08s) both}'+
+'.fsp[data-k="prg"] .fpc.nx{animation:fhPop .4s cubic-bezier(.3,1.7,.5,1) calc(.35s + var(--fi,0)*.08s) both}'+
+'.fspre[data-k="prg"] .fpres,.fspre[data-k="prg"] .fpr,.fspre[data-k="prg"] .fpc{animation:none!important;opacity:0}'+
+'@media (prefers-reduced-motion:reduce){.fh *,.fsp[data-k="prg"] *{animation:none!important;transition:none!important}.fh *{opacity:1!important}.fh .fhonda{opacity:0!important}.fh .fhrow:before{transform:none!important}}';
+document.head.appendChild(stF);
+
 /* la lista de paneles (30 nov 2026: con el de molestias de molestias.js antes de 'esf') */
 function paneles(C){var hay=C.D&&C.D.ser>0,P=[{k:'res',t:'Resumen',h:function(v){return vRes(C,v);}}];
  if(hay){P.push({k:'mus',t:'Músculos trabajados',h:function(){return vMus(C);},card:1});P.push({k:'vol',t:'Volumen',h:function(){return vVol(C);},card:1});
@@ -6530,7 +6943,7 @@ function paneles(C){var hay=C.D&&C.D.ser>0,P=[{k:'res',t:'Resumen',h:function(v)
 var VIEJO=vResumen2;
 window.FIN.viejo=VIEJO;   /* el resumen de antes (lo usa pruebas/scripts/fin_sesion.js para comparar el paquete) */
 vResumen2=function(){var viejo=VIEJO.apply(this,arguments),C;try{C=calcular();}catch(er){return viejo;}
- var P=paneles(C),n=P.length;FS.keys=P.map(function(p){return p.k;});if(FS.i>=n)FS.i=n-1;var quieto=MENOS();
+ var P=panelesN(C,viejo),n=P.length;FS.keys=P.map(function(p){return p.k;});if(FS.i>=n)FS.i=n-1;var quieto=MENOS();
  var s='<div class="fs" id="fs" style="--i:'+FS.i+'"><div class="fsbar"><div class="fsdots">'+P.map(function(p,i){return '<button type="button" class="fsd'+(i<=FS.i?' on':'')+'" data-fsd="'+i+'" aria-label="Paso '+(i+1)+' de '+n+': '+esc(p.t)+'"'+(i===FS.i?' aria-current="step"':'')+'><i></i></button>';}).join('')+'</div>'+
   '<button type="button" class="fssal" data-fs="saltar"'+(FS.i===n-1?' hidden':'')+'>Saltar</button></div>'+
   '<div class="fsvp"><div class="fstr fsquieto">'+P.map(function(p,i){var pre=!quieto&&!FS.vistos[p.k]&&p.k!=='res'&&p.k!=='esf';
@@ -6571,7 +6984,9 @@ function calc(on){var o=document.getElementById('fsov');if(!o)return;o.hidden=!o
  else{var c=f.querySelector('.fsp:not([inert]) .fscomo');if(c)try{c.focus({preventScroll:true});}catch(er){}}}
 document.addEventListener('click',function(ev){var f=el();if(!f||!f.contains(ev.target))return;
  if(ARR.bloq){ev.preventDefault();ev.stopPropagation();ARR.bloq=false;return;}
- var b=ev.target.closest('[data-fs],[data-fsd],[data-fsg],[data-fsv]');if(!b)return;
+ var b=ev.target.closest('[data-fs],[data-fsd],[data-fsg],[data-fsv],[data-fsq],[data-fsm]');if(!b)return;
+ if(b.hasAttribute('data-fsq')){verQ(b.getAttribute('data-fsq'));return;}
+ if(b.hasAttribute('data-fsm')){FS.mol=true;render();var mc=document.querySelector('#fs .fsp[data-k="esf"] .molcu');if(mc)try{mc.focus({preventScroll:true});mc.scrollIntoView({block:'nearest'});}catch(er){}return;}
  if(b.hasAttribute('data-fsd')){ir(+b.getAttribute('data-fsd'));return;}
  if(b.hasAttribute('data-fsg')){var g=b.getAttribute('data-fsg');FS.grupo=FS.grupo===g?null:g;aislar();return;}
  if(b.hasAttribute('data-fsv')){FS.vol=b.getAttribute('data-fsv');[].forEach.call(f.querySelectorAll('[data-fsv]'),function(x){x.setAttribute('aria-pressed',String(x.getAttribute('data-fsv')===FS.vol));});
@@ -6580,7 +6995,7 @@ document.addEventListener('click',function(ev){var f=el();if(!f||!f.contains(ev.
  if(a==='sig')ir(FS.i+1);else if(a==='atras')ir(FS.i-1);else if(a==='saltar')ir(FS.keys.length-1);else if(a==='calc')calc(true);else if(a==='calcx')calc(false);},true);
 /* esfuerzo obligatorio: si toca «Terminar» sin elegirlo, el aviso de siempre y el bloque se sacude */
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-a="guardarSes"]');if(!b||!el()||U.esf)return;
- var e=el().querySelector('.esf3');if(e&&!MENOS()){e.classList.remove('fspide');void e.offsetWidth;e.classList.add('fspide');}},true);
+ var e=el().querySelector('.esf3');if(e)try{e.scrollIntoView({block:'nearest'});}catch(er){}if(e&&!MENOS()){e.classList.remove('fspide');void e.offsetWidth;e.classList.add('fspide');}},true);
 document.addEventListener('input',function(ev){if(ev.target&&ev.target.matches&&ev.target.matches('#fs textarea[aria-label="Nota de la sesión"]'))FS.nota=ev.target.value;});
 document.addEventListener('keydown',function(ev){var f=el();if(!f)return;if(ev.key==='Escape'&&FS.calc){calc(false);return;}
  if(FS.calc||/^(TEXTAREA|INPUT)$/.test((ev.target||{}).tagName||''))return;if(!f.contains(ev.target)&&ev.target!==document.body)return;
@@ -6602,7 +7017,7 @@ document.addEventListener('pointerup',suelta,true);document.addEventListener('po
 function acomodar(){var f=el();if(!f)return;var t=document.getElementById('top'),y=t?Math.max(0,t.getBoundingClientRect().bottom):0;f.style.top=y+'px';}
 var r0=render;
 render=function(){var push=U.pila[U.pila.length-1];
- if(push==='resumen'&&FS.ult!=='resumen'){FS.i=0;FS.vistos={};FS.grupo=null;FS.vol='pct';FS.calc=false;}
+ if(push==='resumen'&&FS.ult!=='resumen'){FS.i=0;FS.vistos={};FS.grupo=null;FS.vol='pct';FS.calc=false;FS.q='mus';FS.mol=false;FS.fpok=0;FS.fpab={};}
  if(push!=='resumen'&&U.ses&&U.ses.fin)FS.nota='';
  var foco=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#fs [data-a="esf"]')?document.activeElement.getAttribute('data-v'):null;
  var r=r0.apply(this,arguments);FS.ult=push;
@@ -6678,7 +7093,148 @@ var st=document.createElement('style');st.textContent=
 '.esf3.fspide{animation:fsPide .45s ease}@keyframes fsPide{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}'+
 '@media (max-height:700px){.fshero .k4{margin-top:8px}.fsp .card{margin-top:8px}.fscu{height:30dvh}.fsmr{min-height:31px;padding:2px 6px}.fsdona{width:min(120px,20dvh)}}'+
 '@media (max-width:340px){.fsvista{display:none}.fsmr{grid-template-columns:74px 1fr 40px;gap:7px}.fsp{padding-left:12px;padding-right:12px}.fsnav{padding-left:12px;padding-right:12px}.fsbar{padding-left:12px;padding-right:12px}}'+
+'.k4 .fsk4c{display:block;margin-top:3px;font-size:10px;font-weight:700;line-height:1.15;color:var(--tx4)}.k4 .fsk4c.up{color:var(--grn)}'+
+'.fsp.fspre .efsem .efd,.fsp.fspre .efsem .efok{animation-play-state:paused}'+
+'.fsesfc .fsmol{margin-top:12px;padding-top:2px;border-top:1px solid var(--line)}.fsesfc .molmas{margin-bottom:10px}'+
 '@media (prefers-reduced-motion:reduce){.fs *{transition:none!important;animation:none!important}}';
+document.head.appendChild(st);
+})();
+
+/* ===== «Tu año» en el paso «Tu constancia» del fin de sesión (12 dic 2026, pedido de Ricky; aprobado para la app) =====
+   Los cuadraditos son los de Progreso › Constancia, tal cual: clases .hq (l1–l5, fa, sm, de, pl, hoy, hy) del CSS de gen_heat.py y el
+   efecto de entrada de efectos.js (efQ + efQl + efQhoy). Los números grandes y las cifras usan .hmt/.hmn/.hmk/.lbl de Constancia.
+   Datos reales: diasAnio(Y) de la app (heatmap.js), kilos de cada día con PROGCLI.kgDia(PROGCLI.diaDeFecha(cxP(), d)) y lo de HOY con
+   CMP_DATOS() (la sesión que se está cerrando todavía no está en la rutina). Desde: el lunes de la foto más vieja o c.inicio.
+   Horas: sólo si existe PROGCLI.horasAnio (llega con el parche de minutos_52) y hay días con minutos guardados; si no, las tres cifras
+   Entrenamientos · Volumen · Series. Sin comentarios de doble barra. */
+var FINANIO=(function(){
+var MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function kd(d){return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();}
+function d0(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate());}
+function lunes(d){var x=d0(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return x;}
+function detalleBase(o){return {kg:+o.kg||0,ser:+o.ser||0};}
+/* primer día con datos: el lunes de la foto más vieja del historial o c.inicio, el que sea más tarde */
+function desdeDe(fotos,inicio){var m=null,corte='fotos';(fotos||[]).forEach(function(f){var x=String(f||'').match(/^(\d{4})-(\d{2})-(\d{2})/);if(!x)return;var d=lunes(new Date(+x[1],+x[2]-1,+x[3]));if(!m||+d<+m)m=d;});
+ var y=String(inicio||'').match(/^(\d{4})-(\d{2})-(\d{2})/),di=y?new Date(+y[1],+y[2]-1,+y[3]):null;
+ if(di&&(!m||+di>=+m)){m=di;corte='inicio';}return m?{desde:m,corte:corte}:null;}
+/* D: el formato de PROGCLI.diasAnio. Devuelve 12 meses × días con el objeto del día, totales, kilos y series desde «desde» hasta hoy */
+function anio(D,op){op=op||{};var hoy=d0(op.hoy||new Date()),Y=op.Y||hoy.getFullYear(),e1=new Date(Y,0,1),desde=op.desde?d0(op.desde):e1,det=op.detalle||detalleBase;
+ var completo=+desde<=+e1;if(completo)desde=e1;var meses=[],tot=0,kg=0,ser=0;
+ for(var m=0;m<12;m++){var nd=new Date(Y,m+1,0).getDate(),dias=[],n=0,con=false,fut=true;
+  for(var i=1;i<=nd;i++){var d=new Date(Y,m,i),t=+d,o=D[kd(d)]||{e:'de'},sd=t<+desde;
+   if(t<=+hoy)fut=false;if(!sd&&t<=+hoy)con=true;
+   if(!sd&&t<=+hoy&&o.e==='ok'){n++;var x=det(o)||{};kg+=+x.kg||0;ser+=+x.ser||0;}
+   dias.push({d:d,o:o,sd:sd,hoy:t===+hoy});}
+  meses.push({m:m,nom:MESL[m],dias:dias,n:n,con:con,fut:fut,desdeDia:(con&&desde.getMonth()===m&&desde.getFullYear()===Y&&desde.getDate()>1)?desde.getDate():0});tot+=n;}
+ return {Y:Y,meses:meses,tot:tot,kg:kg,ser:ser,ton:Math.round(kg/100)/10,desde:desde,completo:completo,txt:completo?'en '+Y:'desde '+MESL[desde.getMonth()]};}
+/* horas: sólo con PROGCLI.horasAnio (minutos_52). Devuelve {min, n, desde, h} o null (sin horas: no se muestran). */
+function minDia(dd){var v=dd&&typeof dd==='object'?dd.min:null;return (typeof v==='number'&&Math.floor(v)===v&&v>=2&&v<=300)?v:null;}
+function horas(cx,Y,D,o){if(window.PROGCLI&&typeof PROGCLI.horasAnio==='function')return PROGCLI.horasAnio(cx,Y,D,o);return null;}
+return {anio:anio,desdeDe:desdeDe,horas:horas,minDia:minDia,MESL:MESL,kd:kd};})();
+
+(function(){
+var LETRA=['E','F','M','A','M','J','J','A','S','O','N','D'],LV5=['','Muy liviano','Liviano','Moderado','Fuerte','Muy fuerte'];
+var cmA=function(v){return String(v).replace('.',',');};
+var milesA=function(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');};
+var escA=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+/* la clase de cada día: la MISMA cuenta que PROGCLI.constanciaHTML */
+function claseHq(o){return o.e==='ok'?'l'+(o.lv||3):o.e==='fa'?'fa':o.e==='au'?'au':o.e==='pl'?'pl':o.e==='sm'?'sm':o.e==='hoy'?'hoy':'de';}
+function datos(C){var Y=HOYC.getFullYear(),D,cx=null;
+ try{CST_CACHE={};}catch(e){}
+ try{cx=cxP();}catch(e){}
+ /* 12 dic 2026 · DÍA PASADO (dia_pasado.js, U.pas): la sesión que se cierra es la de ese día, no la de hoy. Ese día va como entrenado
+    con lo de la sesión (CMP_DATOS) y hoy queda con lo que de verdad tiene (sin la sesión en curso encima). */
+ var fs0=(U.pas&&U.pas.k&&typeof dk==='function')?dk(U.pas.k):null,kS=fs0?FINANIO.kd(fs0):FINANIO.kd(HOYC);
+ if(fs0&&cx){try{D=PROGCLI.diasAnio(Object.assign({},cx,{ses:{}}),Y);}catch(e){D={};}
+  if(fs0.getFullYear()===Y){var o0=D[kS]||{};D[kS]={e:'ok',g:o0.g,lv:ESF5[U.esf]||3,d:fs0,ser:C.D?C.D.ser:null};}}
+ else{try{D=diasAnio(Y);}catch(e){D={};}}
+ var c=(window.PANEL&&PANEL.c)||{},ds=FINANIO.desdeDe((c.historial||[]).map(function(h){return h.fecha;}),c.inicio)||{};
+ /* sin fotos ni fecha de inicio (cliente nuevo): desde el lunes de esta semana, no desde el 1 de enero */
+ if(!ds.desde){try{var l0=LUNH();if(l0)ds.desde=new Date(+l0);}catch(e){}}
+ var det=function(o){if(FINANIO.kd(o.d)===kS)return {kg:C.D?C.D.vol:0,ser:C.D?C.D.ser:0};
+  try{var x=PROGCLI.kgDia(PROGCLI.diaDeFecha(cx,o.d),typeof PESOS!=='undefined'?PESOS:null);return {kg:x.kg,ser:x.ser};}catch(e){return {kg:0,ser:+o.ser||0};}};
+ var A=FINANIO.anio(D,{hoy:HOYC,Y:Y,desde:ds.desde,detalle:det});
+ /* horas: sólo con minutos guardados; hoy, los de la sesión que se está cerrando (CMP_DATOS().min: todavía no llegaron a la rutina) */
+ try{A.horas=cx?FINANIO.horas(cx,Y,D,{desde:ds.desde,hoyMin:C.D?C.D.min:null}):null;}catch(e){A.horas=null;}
+ return A;}
+function vAnio(A){var FILA=0.07,COL=0.012,T0=0.12,ult=0,pri=-1;A.meses.forEach(function(M,i){if(!M.fut)ult=i;if(pri<0&&M.con)pri=i;});if(pri<0)pri=ult;
+ /* 12 dic 2026 · los meses sin datos (antes del primero con datos) y los que todavía no llegaron van en UNA fila fina cada tramo */
+ var MC=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],tramo=function(a,z,t){return '<div class="fyr fyz" role="img" aria-label="'+escA(A.meses[a].nom+(a===z?'':' a '+A.meses[z].nom)+': '+t)+'"><span class="fyzl" aria-hidden="true">'+MC[a]+(a===z?'':'–'+MC[z])+' · '+t+'</span></div>';};
+ var vis=0,fin=T0+(ult-pri)*FILA+30*COL;
+ var filas=(pri>0?tramo(0,pri-1,'sin datos en la app'):'')+A.meses.slice(pri,ult+1).map(function(M){var i=M.m,v=vis++,lab=!M.con?M.nom+': sin datos':M.nom+': '+M.n+(M.n===1?' entrenamiento':' entrenamientos')+(M.desdeDia?' (hay datos desde el '+M.desdeDia+')':'');
+  var cel=M.dias.map(function(x,k){var cl=x.sd?'de':claseHq(x.o),t=T0+v*FILA+k*COL,st='--efq:'+t.toFixed(3)+'s';
+   if(/^l[1-5]$/.test(cl))st+=';--efl:'+(t+0.34).toFixed(3)+'s';
+   return '<i class="hq '+cl+(x.hoy?' hy fyhoy':'')+'" style="'+st+'"></i>';}).join('');
+  return '<div class="fyr'+(M.con?'':' sd')+'" role="img" aria-label="'+escA(lab)+'"><span class="fym" aria-hidden="true">'+LETRA[i]+'</span><span class="fyc" aria-hidden="true">'+cel+'</span><b class="fyt" aria-hidden="true" style="--eft:'+(T0+v*FILA+31*COL).toFixed(3)+'s">'+(M.con?M.n:'')+'</b></div>';}).join('')+
+  (ult<11?tramo(ult+1,11,'todavía no llegó'):'');
+ var dk=(fin+0.35).toFixed(2),H=A.horas,hd=H&&H.h<100?1:0,hv=H?(hd?H.h:Math.round(H.h)):0;
+ /* con minutos guardados, la primera cifra pasa a ser Horas («desde» el primer día con minutos); los entrenamientos ya están en el número grande.
+    Sin minutos, las tres cifras de siempre. */
+ var k1=H?'<div><span class="lbl">Horas</span><b><span data-fycuenta="'+hv+'" data-dec="'+hd+'">'+cmA(hv.toFixed(hd))+'</span><small>h</small></b><span class="fyde">desde el '+H.desde.getDate()+' '+FINANIO.MESL[H.desde.getMonth()].slice(0,3)+'</span></div>'
+  :'<div><span class="lbl">Entrenamientos</span><b data-fycuenta="'+A.tot+'">'+A.tot+'</b></div>';
+ return '<div class="fyano"><h3 class="fsh" tabindex="-1">Tu año</h3><p class="sub">'+A.Y+' · cada cuadradito es un día.</p>'+
+  '<div class="hmt arr fyn"><span class="lbl">Días entrenados</span><div class="hmn"><b data-cuenta="'+A.tot+'">'+A.tot+'</b><span>'+(A.tot===1?'entrenamiento':'entrenamientos')+'<small>'+escA(A.txt)+'</small></span></div></div>'+
+  '<div class="fyg" role="group" aria-label="Días entrenados por mes en '+A.Y+'" style="--efh:'+(fin+0.25).toFixed(2)+'s">'+filas+'</div>'+
+  '<div class="hml h5 fyl" aria-hidden="true">'+[1,2,3,4,5].map(function(n){return '<span><i class="l'+n+'"></i>'+LV5[n]+'</span>';}).join('')+'</div>'+
+  '<div class="hmk fyk" style="--efk:'+dk+'s" data-ret="'+Math.round(dk*1000)+'">'+k1+
+  '<div><span class="lbl">Volumen</span><b><span data-fycuenta="'+A.ton+'" data-dec="1">'+cmA(A.ton.toFixed(1))+'</span><small>t</small></b></div>'+
+  '<div><span class="lbl">Series</span><b data-fycuenta="'+A.ser+'">'+milesA(A.ser)+'</b></div></div>'+
+  '</div>';}
+/* las tres cifras cuentan cuando aparecen (cuenta() de fin_sesion.js arranca todas juntas al entrar al paso) */
+function contarA(b,ret){var fin=+b.getAttribute('data-fycuenta'),dec=+(b.getAttribute('data-dec')||0),txt=b.textContent,t0=null;
+ b.textContent=dec?cmA((0).toFixed(dec)):'0';
+ setTimeout(function(){if(!b.isConnected)return;var paso=function(ts){if(!b.isConnected)return;if(t0==null)t0=ts;var p=Math.min(1,(ts-t0)/850),e=1-Math.pow(1-p,3);b.textContent=dec?cmA((fin*e).toFixed(dec)):milesA(fin*e);if(p<1)requestAnimationFrame(paso);else b.textContent=txt;};requestAnimationFrame(paso);},ret);}
+/* 12 dic 2026 · mira sólo adentro de #fs (se vuelve a enganchar cada vez que el fin de sesión se arma de nuevo) */
+var OBF=null,OB=new MutationObserver(function(L){L.forEach(function(m){var t=m.target;if(m.attributeName!=='class'||!t.matches||!t.matches('.fsp')||!t.querySelector('.fyano'))return;
+ if(String(m.oldValue||'').indexOf('fspre')>=0&&!t.classList.contains('fspre')){var k=t.querySelector('.fyk'),ret=k?+k.getAttribute('data-ret')||0:0;
+  [].forEach.call(t.querySelectorAll('[data-fycuenta]'),function(b){contarA(b,ret);});}});});
+function vigilar(){var f=document.getElementById('fs');if(!f||f===OBF)return;OB.disconnect();OBF=f;OB.observe(f,{subtree:true,attributes:true,attributeFilter:['class'],attributeOldValue:true});}
+/* modo 'cons': «Tu constancia» = la tira «Tu semana» de efectos.js (la pone en .fscons) + la tarjeta del año */
+window.FINANIO_PANEL=function(C,modo){var A=datos(C);
+ if(modo==='cons')return {k:'cons',t:'Tu constancia',h:function(){setTimeout(vigilar,0);return '<div class="fscons"></div><section class="card fsc">'+vAnio(A)+'</section>';}};
+ return {k:'anio',t:'Tu año',h:function(){setTimeout(vigilar,0);return vAnio(A);},card:1};};
+
+/* estilos propios del paso: sólo la disposición (12 filas × 31 días); los cuadraditos y su efecto son los de la app */
+var st=document.createElement('style');st.textContent=
+'.fyn{margin-top:10px}.fscons+.card{margin-top:12px}'+
+'.fyg{margin:12px -9px 0;display:flex;flex-direction:column;gap:2px}'+
+'.fyr{display:grid;grid-template-columns:9px minmax(0,1fr) 15px;gap:4px;align-items:center}'+
+'.fym{font-size:10px;font-weight:700;color:var(--tx3);line-height:1;text-align:center}'+
+'.fyc{display:grid;grid-template-columns:repeat(31,minmax(0,1fr));column-gap:1.5px}'+
+'.fyt{font-size:10.5px;font-weight:800;text-align:right;line-height:1;color:var(--tx2);font-variant-numeric:tabular-nums}'+
+'.fyr.sd{opacity:.45}.fyr.sd .fym{color:var(--tx4)}'+
+'.fyz{display:block;margin:0 0 3px;padding:3px 0 4px 13px;border-bottom:1px dashed var(--line2)}'+
+'.fyz+.fyr:not(.fyz){margin-top:1px}.fyr:not(.fyz)+.fyz{margin:4px 0 0;border-bottom:0;border-top:1px dashed var(--line2);padding-top:5px}'+
+'.fyzl{font-size:11px;font-weight:600;color:var(--tx4);white-space:nowrap}'+
+/* cuadraditos que se leen como cuadraditos: radio chico y un poco de relieve en los días entrenados (colores de la app intactos) */
+'.fyano .fyc .hq{border-radius:1.75px}'+
+'.fyl{margin-top:12px}'+
+'.fyk .lbl{white-space:normal;line-height:1.15}.fyk div{padding:9px 10px}.fyk b{font-size:22px}'+
+'.fyk .fyde{display:block;margin-top:2px;font-size:10.5px;font-weight:600;line-height:1.2;color:var(--tx3);white-space:nowrap}'+
+/* entrada: ola fila por fila con leve escala + destello (efQl de efectos.js) en los entrenados; hoy con el anillo que late */
+'.fyano .fyc .hq{animation:efQ .46s cubic-bezier(.3,1.5,.5,1) var(--efq,0s) both}'+
+'.fyano .fyc .hq.l1,.fyano .fyc .hq.l2,.fyano .fyc .hq.l3,.fyano .fyc .hq.l4,.fyano .fyc .hq.l5{animation:efQ .46s cubic-bezier(.3,1.5,.5,1) var(--efq,0s) both,efQl .75s ease var(--efl,.5s) both}'+
+'.fyano .hq.fyhoy{position:relative;z-index:1}'+
+'.fyano .hq.fyhoy:after{content:"";position:absolute;inset:-3px;border-radius:3px;border:1.5px solid var(--a1);pointer-events:none;animation:efQhoy 1.6s ease-out var(--efh,1.5s) infinite both}'+
+'.fyano .fyt{animation:efFyT .3s ease var(--eft,0s) both}'+
+'.fyano .fyz{animation:efFyT .35s ease .05s both}'+
+'.fyano .fyk{animation:efFyT .4s ease var(--efk,1s) both}'+
+'@keyframes efFyT{from{opacity:0;transform:translateY(4px)}}'+
+'.fspre .fyano .fyc .hq,.fspre .fyano .fyt,.fspre .fyano .fyk,.fspre .fyano .fyz{animation:none!important;opacity:0}'+
+'.fspre .fyano .hq.fyhoy:after{animation:none!important;opacity:0}'+
+/* «Tu semana» (efectos.js : semanaCierre) en este paso: tildes que se dibujan uno tras otro, más lentos, y hoy en verde con pulso */
+'.efanim .fsp[data-k="cons"] .efsem .efok{animation-duration:.5s!important;animation-timing-function:cubic-bezier(.6,0,.3,1)!important}'+
+'.fsp[data-k="cons"] .efsem .efd.hoy{position:relative}'+
+'.efanim .fsp[data-k="cons"] .efsem .efd.hoy:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 rgba(var(--grnrgb),.55);animation:fySem 1.6s ease-out 1.6s 3;pointer-events:none}'+
+'.efanim .fsp[data-k="cons"] .efsem .efn{animation:efFyT .4s ease 1.1s both}'+
+'.fsp.fspre[data-k="cons"] .efsem .efd.hoy:after,.fsp.fspre[data-k="cons"] .efsem .efn{animation-play-state:paused}'+
+'@keyframes fySem{0%{box-shadow:0 0 0 0 rgba(var(--grnrgb),.55)}100%{box-shadow:0 0 0 12px rgba(var(--grnrgb),0)}}'+
+'@media (max-width:340px){.fyg{margin:12px -4px 0}.fyr{grid-template-columns:8px minmax(0,1fr) 14px;gap:3px}.fyc{column-gap:1px}.fyk b{font-size:18px}.fyk div{padding:8px 7px}}'+
+'@media (prefers-reduced-motion:reduce){.fyano *,.fyano *:after{animation:none!important}}'+
+/* pantallas bajas (iPhone SE, 667 px): la semana y el año más compactos para que el paso entre sin desplazar */
+'@media (max-height:760px){.fsp[data-k="cons"] .efsem{padding:10px 14px}.fsp[data-k="cons"] .efsem .efg{margin-top:8px;gap:5px}.fsp[data-k="cons"] .efsem .efc{gap:4px}.fsp[data-k="cons"] .efsem .efd{max-width:36px;border-radius:10px}'+
+'.fscons+.card{margin-top:8px}.fsp[data-k="cons"] .card.fsc{padding-top:12px;padding-bottom:12px}.fyano .sub{margin:2px 0 0;font-size:12.5px}.fyn{margin-top:6px}.fyano .hmt.arr{padding-bottom:8px;margin-top:6px}.fyano .hmn{margin-top:2px}.fyano .hmn>b{font-size:32px!important}.fyano .hmt.arr>.lbl{display:none}'+
+'.fyg{margin-top:8px}.fyz{padding-top:1px;padding-bottom:3px}.fyl{margin-top:8px}.fyano .hml.h5 i{height:6px}.fyano .hml.h5 span{gap:2px}.fyano .fyk{margin-top:6px}.fyk div{padding:6px 8px}.fyk b{font-size:19px}.fyk .lbl{font-size:11px}}';
 document.head.appendChild(st);
 })();
 
@@ -7479,8 +8035,8 @@ var SF_FIG={"h":{"caja":{"f":{"w":344,"h":594},"e":{"w":343,"h":592}},"mus":{"pi
      menos una serie efectiva marcada en un músculo reconocido. Es una capa a pantalla completa ENCIMA del fin de sesión por pasos
      (fin_sesion.js), que ya quedó armado debajo: «Seguir» la saca y aparece el cierre de siempre (récords, molestias, esfuerzo,
      nota, «Terminar y mandar»). Nada se manda desde acá y nada del cierre se tapa ni se pierde.
-   · Una vez por sesión (localStorage amedida-semfin). Para volver a verla: «Ver tus músculos de la semana» en el primer paso
-     del resumen (también al abrir «Ver tu resumen» de una sesión ya mandada).
+   · Una vez por sesión (localStorage amedida-semfin). Para volver a verla: «Ver tus músculos de la semana» en «Tu semana»
+     (paso «Tu constancia» del resumen; hasta el 12 dic 2026 en el primero) (también al abrir «Ver tu resumen» de una sesión ya mandada).
    · Datos reales: la semana en curso (lunes a domingo, LUNH()), los días ya hechos con sus series guardadas (mismas reglas que
      metricas() de fin_sesion.js: sin aproximación, reps > 0) y la sesión que se está cerrando con lo marcado en BLQ (mismas
      reglas que musculos(): series efectivas, 1 al principal y ½ a los que ayudan, ayudan.js). Músculo → capa con CAPA_G y
@@ -7773,7 +8329,7 @@ render=function(){var r=r0.apply(this,arguments);
 /* «Ver músculos ›» para volver a verla (3 dic 2026, 2.º paso): va DENTRO del encabezado de la tarjeta «Tu semana» que arma
    efectos.js (.efsem .efh), al lado de «N entrenos», así no le suma alto al primer panel del resumen (fin_sesion pide que entre
    sin desplazar). Sólo mientras la sesión no se mandó y haya series marcadas. Zona táctil de 44 px con margen negativo. */
-function ponVer(){var h=document.querySelector('#fs .fsp[data-k="res"] .efsem .efh');if(!h||h.querySelector('[data-sf="ver"]'))return;
+function ponVer(){var h=document.querySelector('#fs .efsem .efh');   /* 12 dic 2026 · «Tu semana» pasó al paso «Tu constancia» */if(!h||h.querySelector('[data-sf="ver"]'))return;
  var H=deHoy();if(!H.n||!Object.keys(H.w).length)return;
   ponCss();   /* 3 dic 2026 · los estilos del enlace tienen que estar aunque la pantalla no se haya abierto todavía */
  h.insertAdjacentHTML('beforeend','<button type="button" class="sfver" data-sf="ver" aria-label="Ver tus músculos de la semana"><span class="sfvs" aria-hidden="true">·</span><span class="sfvl">Ver músculos</span><span class="sfvc">Músculos</span> ›</button>');
