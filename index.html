@@ -3908,7 +3908,7 @@ function hoy6(ses,h){var S=stat6(ses),tit=titDia(ses.grupo)||(S.sc?'Cardio':'Ent
  /* 6 dic 2026 · Ricky: «elimina el símbolo de una pesa de la tarjeta del entrenamiento del día, ocupa lugar innecesario»: sin el ícono de
     arriba (el título grande va primero). «Hoy solo hice cardio» deja de ser un botón grande: es un enlace chico debajo de «Empezar sesión»
     (misma hoja y mismo paquete soloCardio que antes). */
- return sec('az',tit6(tit)+'<p class="sub6">'+nm+(S.nej?' · '+pl6(S.nej,'ejercicio','ejercicios'):'')+(S.min?' · ~'+S.min+' min':'')+'</p>'+chips6(S)+mod6(ses,S)+verEj6(S)+lista6(ses,S)+
+ return sec('az',tit6(tit)+(S.nej||S.min?'<p class="sub6">'+[S.nej?pl6(S.nej,'ejercicio','ejercicios'):'',S.min?'~'+S.min+' min':''].filter(Boolean).join(' · ')+'</p>':'')/* 16 dic 2026 · Ricky: sin la fecha, ya está más arriba */+chips6(S)+mod6(ses,S)+verEj6(S)+lista6(ses,S)+
   acc6('<button type="button" class="pri full late" data-a="sesion">'+(S.sc?'Empezar cardio':'Empezar sesión')+'</button>')+
   lk6([faltaLk(HOYC,'Hoy no entreno'),S.nej&&PANEL.crudo&&PANEL.crudo.regionesEj?'<button type="button" class="lk6" data-a="soloC">Sólo hice cardio</button>':'']));}
 /* la fila del próximo entreno se abre y se cierra; al cambiar de día en la tira vuelve a cerrarse */
@@ -4683,23 +4683,40 @@ if(!window.__gbAcc){window.__gbAcc=1;document.addEventListener('click',function(
  var L=b.parentNode.querySelectorAll('.gb.gbx[aria-expanded="true"]');for(var i=0;i<L.length;i++)if(L[i]!==b)infoToggle(L[i],false);},true);}
 vPro=function(){if(!PANEL)return vPro0();var S=semanasP(),RS=PROGCLI.resumen(S),cer=RS.cer,pl=RS.pl,he=RS.he,sm=RS.sm;
  var conDatos=RS.conDatos;
- var s='<div class="hd"><span class="ey">Tu progreso</span><h1>Progreso</h1><p>'+(cer.length?he+' de '+pl+' entrenamientos hechos en '+cer.length+' semana'+(cer.length===1?' completa':'s completas')+(sm?' · '+sm+' sin anotar en la app':''):(function(){var w=S.filter(function(x){return x.hoy;})[0];return w&&w.he?'Esta semana llevás '+w.he+' entrenamiento'+(w.he===1?'':'s')+' hecho'+(w.he===1?'':'s')+'.':'Tu progreso aparece acá a medida que entrenes.';})())+'</p></div>'+ppTabs()+
-  (conDatos<3&&PP.tab==='ej'?'<section class="card"><div class="fila" style="padding:0"><span class="ico">'+(I.info||'')+'</span><span><b>Tu evolución se ve a partir de 3 semanas</b><span class="s">Llevás '+conDatos+' semana'+(conDatos===1?'':'s')+' con entrenamientos anotados. Con unas semanas más, acá vas a ver cómo subís de peso y de repeticiones.</span></span><span></span></div></section>':'');
+ /* 16 dic 2026 · un solo criterio (coordinadora, revisión «Mirada de cliente»): lo que cuenta son los entrenamientos ANOTADOS en la app.
+    «sin anotar» = días con rutina de semanas ya cerradas que no se marcaron ni hechos ni faltados; sólo se nombra si los hay, y diciendo
+    de qué días habla. Sin nada anotado (ni fuerza ni cardio) va UN solo mensaje y nada más (sin pestañas ni tarjetas vacías). */
+ var hdP=function(t){return '<div class="hd"><span class="ey">Tu progreso</span><h1>Progreso</h1><p>'+t+'</p></div>';},
+  smTxt=function(){return sm+' día'+(sm===1?'':'s')+' con rutina de semanas ya cerradas que no marcaste ni como hecho'+(sm===1?'':'s')+' ni como faltado'+(sm===1?'':'s');};
+ if(!S.some(function(w){return w.he>0||(w.car&&w.car.length);})){
+  return hdP('Todavía no hay entrenamientos anotados.')+'<section class="card ppvac"><div class="fila" style="padding:0"><span class="ico">'+(I.info||'')+'</span><span><b>Tu progreso empieza con tu primer entrenamiento</b><span class="s">'+
+   (sm?'Tenés '+smTxt()+'. ':'')+'Cuando marques un entrenamiento como hecho, acá vas a ver tu constancia, tu carga de trabajo y cómo subís de peso y de repeticiones.</span></span><span></span></div></section>';}
+ var wHoy=S.filter(function(x){return x.hoy;})[0],heHoy=wHoy?wHoy.he:0,
+  hdT=(cer.length&&pl?he+' de '+pl+' entrenamientos hechos en '+cer.length+' semana'+(cer.length===1?' completa':'s completas'):
+   heHoy?'Esta semana llevás '+heHoy+' entrenamiento'+(heHoy===1?'':'s')+' hecho'+(heHoy===1?'':'s'):S.some(function(w){return w.car&&w.car.length;})?'Por ahora tenés cardio anotado; la fuerza aparece cuando anotes tu primer entrenamiento':'Tu progreso aparece acá a medida que anotes tus entrenamientos')+
+   (sm?'. Hay '+smTxt()+'.':'.');
+ var s=hdP(hdT)+ppTabs()+
+  (conDatos<3&&PP.tab==='ej'?'<section class="card"><div class="fila" style="padding:0"><span class="ico">'+(I.info||'')+'</span><span><b>Tu evolución se ve a partir de 3 semanas con entrenamientos anotados</b><span class="s">Llevás '+conDatos+' semana'+(conDatos===1?'':'s')+' con entrenamientos anotados. Con unas semanas más, acá vas a ver cómo subís de peso y de repeticiones.</span></span><span></span></div></section>':'');
  var lab=S.map(function(w){return w.hoy?'Esta':w.lab;});
  if(PP.tab==='carga'){
   /* 8 nov 2026 (boceto A): la constancia del calendario abre Progreso; sale «Sesiones por semana», que decía lo mismo */
   s+=constanciaHM();
   s+=(function(){var M=S.map(function(w){return {w:w,t:motivosSem(w.m)};}).filter(function(x){return x.t.length;});
-    return M.length?'<section class="card" style="margin-top:12px"><div class="ct"><h3>Por qué faltaste</h3></div><div class="motl">'+M.slice().reverse().slice(0,6).map(function(x){return '<div class="motr"><span>'+(x.w.hoy?'Esta semana':x.w.lab)+'</span><span>'+chipsMot(x.t)+'</span></div>';}).join('')+'</div></section>':'';})();
+    /* 16 dic 2026 · Ricky: «ocultá el por qué faltaste y al presionar que aparezca»: plegado (details/summary, sin redibujar) */
+    var Mv=M.slice().reverse().slice(0,6);
+    return M.length?'<section class="card pqf" style="margin-top:12px"><details><summary><h3 class="pqf-t">Por qué faltaste</h3><span class="pqf-n">'+M.length+' semana'+(M.length===1?'':'s')+'</span><span class="pqf-c" aria-hidden="true">'+(I.abajo||'▾')+'</span></summary><div class="motl">'+Mv.map(function(x){return '<div class="motr"><span>'+(x.w.hoy?'Esta semana':x.w.lab)+'</span><span>'+chipsMot(x.t)+'</span></div>';}).join('')+'</div></details></section>':'';})();
   /* 14 dic 2026 · Ricky: «Series que contaron» y «Kilos por semana» pasan a una sola tarjeta, «Carga de trabajo» (CGAPP, al final; port de Mi panel) */
   s+=CGAPP.html(S,lab);
   /* 12 nov 2026: Ricky sacó «Qué tan cerca del fallo» (RIR por semana) y «Cómo te sentiste» (esfuerzo de cada sesión) */
   var ncz=0;S.forEach(function(w){ncz+=w.car.length;});
-  if(ncz)s+='<button type="button" class="card czlink" data-pp="tab:cz"><span class="ico">♥</span><span><b>Cardio</b><span class="s">'+ncz+' sesi'+(ncz===1?'ón':'ones')+' anotadas · minutos, tipos y zonas</span></span>'+I.der+'</button>';
+  if(ncz)s+='<button type="button" class="card czlink" data-pp="tab:cz"><span class="ico">♥</span><span><b>Cardio</b><span class="s">'+ncz+' sesi'+(ncz===1?'ón anotada':'ones anotadas')+' · minutos, tipos y zonas</span></span>'+I.der+'</button>';
  }
  if(PP.tab==='cz')s+=cardioPro(S,lab);
  /* 13 dic 2026 · cada fila de «Series por músculo» se toca y despliega sus ejercicios con las series (PROGCLI.musculosHTML con o.info) */
- if(PP.tab==='grp')s+=PROGCLI.musculosHTML(S,cxP(),{info:true,chev:I.abajo||''});
+ /* 16 dic 2026 · sin ninguna semana cerrada con series, Músculos dice una sola cosa (comun/ mezclaba «las últimas 2 semanas» con
+    «Todavía no hay semanas cerradas»); con datos, como siempre */
+ if(PP.tab==='grp')s+=cer.slice(-4).some(function(w){return w.ser>0;})?PROGCLI.musculosHTML(S,cxP(),{info:true,chev:I.abajo||''}):
+  '<section class="card"><div class="ct"><h3>Series por músculo</h3></div><p class="sub">Se ve cuando cierre tu primera semana con entrenamientos anotados: el promedio de series por semana de cada músculo.</p></section>';
  if(PP.tab==='ej'){
   if(PP.ej){var nom=PP.ej,F=PROGCLI.fuerzaEj(S,nom),u=F.u,W=F.W,R=F.R,det=F.det.map(function(x){return {lab:x.lab,t:x.t,mot:motivosSem(x.m,nom),p:x.p,r:x.r};});
    var per=PP.per||12;W=W.slice(-per);R=R.slice(-per);det=det.slice(-per);var labE=lab.slice(-per);
@@ -5230,12 +5247,16 @@ function cgEsfuerzo(R,M,tope){var W=330,H=172,L=24,Rm=8,T=14,B=26,n=R.length,dx=
 /* Progreso → Constancia: la tarjeta (va donde estaban «Series que contaron» y «Kilos por semana») */
 function pgcCarga(P){try{var c=P.cx.c,cid=c.id,Z=P._cg||(P._cg=cgCalc(c)),K=P._gbK||(P._gbK=PROGCLI.kilosSemanas(P.cx,P.S)),i0=PROGCLI.kilosI0(K,P.S),it=gbItems(P,i0),
   R=P.S.slice(i0).map(function(w,j){var n=cgSemDe(w.m,Z.base),x=Z.por[n]||{sem:n,aus:false,s:0,ton:null,rir:null,int:null,no:null,b:null,est:null,d:null,dias:0},o={w:w,lab:P.lab[i0+j],sem:n,des:!!(it[j]&&it[j].des)},k;for(k in x)if(!(k in o))o[k]=x[k];o.hoy=!!w.hoy;o.des=o.des||!!(x.no&&x.no.k==='descarga');return o;});
+ /* 16 dic 2026 · semanas sin foto en el historial (un hueco): van igual en el eje, vacías, para que no salte de «9 nov» a «Esta» */
+ R=R.reduce(function(A,o){var p=A[A.length-1];if(p)for(var n=p.sem+1;n<o.sem;n++){var m0=new Date(Z.base+(n-1)*CG_SEM),m=new Date(m0.getUTCFullYear(),m0.getUTCMonth(),m0.getUTCDate()),
+   x=Z.por[n]||{sem:n,aus:false,s:0,ton:null,rir:null,int:null,no:null,b:null,est:null,d:null,dias:0},h={w:{m:m,hoy:false},lab:m.getDate()+' '+MESC[m.getMonth()],sem:n,des:!!(x.no&&x.no.k==='descarga'),hueco:true},k;
+   for(k in x)if(!(k in h))h[k]=x[k];h.hoy=false;A.push(h);}A.push(o);return A;},[]);
  if(!R.length)return '';
  var conS=R.filter(function(r){return r.s>0;}),hayVI=conS.length>1,hayEsf=R.some(function(r){return r.s>0&&r.rir!=null;}),cv=U.cgV||'volint';
  if(cv==='esfuerzo'&&!hayEsf)cv='volint';if(cv==='volint'&&!hayVI)cv='series';
  var VIS=(hayVI||hayEsf)?CG_VIS.filter(function(v){return v[0]==='series'||(v[0]==='volint'?hayVI:hayEsf);}):[],K2=cgKpi(Z),cer=R.filter(function(r){return r.s>0&&!r.hoy;}).length,falta=Math.max(0,2-cer);
  /* caídas de volumen (GR.volint) y el texto de cada semana para el globito */
- var T=R.filter(function(r){return r.s>0||r.aus;}),iC=-1;
+ var T=R.filter(function(r){return !r.hueco&&(r.s>0||r.aus);}),iC=-1;
  T.forEach(function(r,q){var p=T[q-1];r.dv=(q>0&&!r.hoy&&!r.aus&&p&&!p.aus&&p.ton)?Math.round((r.ton-p.ton)/p.ton*100):null;
   var vp=p&&!p.aus&&p.ton&&p.s>0?p.ton:null,vr=!r.aus&&r.ton&&r.s>0?r.ton:null,dif=(q>0&&!r.hoy&&vr!=null&&vp!=null&&vp>0)?(vr-vp)/vp:null;
   if(dif!=null&&dif<=-0.10)r.cae=r.no?{pct:Math.round(dif*100),col:r.no.col}:{pct:Math.round(dif*100),col:'#ef8d45',sin:1};
@@ -5260,7 +5281,7 @@ function pgcCarga(P){try{var c=P.cx.c,cid=c.id,Z=P._cg||(P._cg=cgCalc(c)),K=P._g
   else{var rw=K2.row||{},e=rw.est;res='<div class="cgk"><b>'+cgF1(m.rir)+'</b><span>RIR promedio</span>'+(Z.tope!=null?'<span class="chip">techo RIR '+cgF1(Z.tope)+'</span>':rw.b?'<span class="chip">previsto '+esc(rw.b.txt)+'</span>':'')+
    (e?'<span class="chip '+(e==='ok'?'ok':e==='warn'?'wa':'no')+'">'+(e==='ok'?'dentro de lo previsto':e==='warn'?'algo fuera':'más cerca del fallo')+'</span>':'')+'</div>';}
   res='<div class="cgr"><small>'+esc(cap)+'</small><div class="cgkk">'+res+'</div></div>';}
- var lock=(falta&&cv!=='esfuerzo')?'<p class="mu cglock">Falta'+(falta===1?'':'n')+' cerrar '+falta+' semana'+(falta===1?'':'s')+' para comparar.</p>':'',
+ var lock=(falta&&cv!=='esfuerzo')?'<p class="mu cglock">Para comparar hacen falta 2 semanas completas con entrenamientos anotados'+(cer?' (llevás '+cer+')':'')+'.</p>':'',
   leg=cv==='volint'?'<p class="cgleg"><span><i class="cgl-v"></i>Volumen total</span><span><i class="cgl-i"></i>Intensidad</span><span><i class="cgl-h"></i>En curso</span></p>':
    cv==='esfuerzo'?'<p class="cgleg"><span><i class="cgl-z"></i>Zona prevista</span>'+(Z.tope!=null?'<span><i class="cgl-t"></i>Techo clínico</span>':'')+'<span><i class="cgl-p"></i>Arriba = más cerca del fallo</span></p>':
    '<p class="cgleg"><span><i class="cgl-v"></i>Series efectivas</span><span><i class="cgl-h"></i>En curso</span>'+(R.some(function(r){return r.no;})?'<span><i class="cgl-s"></i>Con motivo</span>':'')+'</p>',
@@ -5479,6 +5500,34 @@ var TDIR=(function(){
  document.head.appendChild(st);
  return {ir:ir,volver:volver,destinos:D,activo:function(){return V;}};
 })();
+/* ================= 16 dic 2026 · Calendario › el día de hoy con entreno (Ricky: «se ve mal visualmente esa parte de la tarjeta, rediseñala»).
+   Misma información y mismos botones (data-a de siempre): arriba «Hoy · fecha», el entreno grande con su estado, cuántos ejercicios;
+   «Registrar este día» a todo el ancho; «Mover a otro día» y «Hoy no entreno» parejos debajo; «Borrar el entreno» como enlace rojo
+   separado por una línea. Sólo cambia el armado del HTML de este caso; los otros días quedan como estaban. Sin comentarios de doble barra. ================= */
+(function(){if(typeof detalleActual!=='function')return;var da0=detalleActual;
+ var esc=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+ detalleActual=function(dt){var h=da0.apply(this,arguments);try{if(!PANEL||+dt!==+HOYC)return h;var f=diaInfo(dt);if(!f||!(f.e==='hoy'||f.e==='cur'))return h;
+  var go=h.match(/<button type="button" class="pri" data-a="sesion">([\s\S]*?)<\/button>/);if(!go)return h;
+  var mv=h.match(/<div class="movb">([\s\S]*?<\/button>)<\/div>/),bo=h.match(/<div class="mhborr">([\s\S]*?<\/button>)<\/div>/),
+   dd=(PANEL.ses&&PANEL.hoy)?PANEL.ses:diaDeFecha(dt),gr=(dd&&dd.grupo)||(typeof GFULL!=='undefined'&&GFULL[f.g])||'Entreno',
+   nE=dd?(dd.ejercicios||[]).filter(function(e){return e&&e.nombre;}).length:0,cur=f.e==='cur',hh=cur&&typeof hechas==='function'?hechas():null,
+   extra=(h.match(/<p class="cdscp">[\s\S]*?<\/p>|<div class="cmot2">[\s\S]*?<\/div>|<p class="sub"[^>]*>Lo pasaste acá[\s\S]*?<\/p>/g)||[]).join('');
+  return '<div class="cdh"><span class="cdh-e">Hoy · '+DSEM[dt.getDay()].toLowerCase()+' '+dt.getDate()+' de '+MESES_L[dt.getMonth()]+'</span>'+
+   '<div class="cdh-t"><h3>'+esc(gr)+'</h3><span class="chip'+(cur?' ok':'')+'">'+(cur?'En curso':'Pendiente')+'</span></div>'+
+   '<p class="sub">'+(cur&&hh&&hh[1]?hh[0]+' de '+hh[1]+' series hechas':nE?nE+' ejercicio'+(nE===1?'':'s'):'Tu entreno de hoy')+'</p>'+extra+'</div>'+
+   '<button type="button" class="pri full cdh-go" data-a="sesion">'+go[1]+'</button>'+
+   (mv?'<div class="cdh-2">'+mv[1]+'</div>':'')+(bo?'<div class="cdh-b">'+bo[1]+'</div>':'');}catch(e){return h;}};
+ var st=document.createElement('style');st.textContent=
+  '.cdh-e{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3)}'+
+  '.cdh-t{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}.cdh-t h3{margin:0;font-size:21px;line-height:1.2;min-width:0}.cdh-t .chip{flex:none}'+
+  '.cdh .sub{margin-top:4px}.cdh-go{margin-top:16px;width:100%;min-height:50px}'+
+  '.cdh-2{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:8px}.cdh-2 .sec{width:100%;min-height:46px;font-size:14px;padding:8px 10px}'+
+  '.cdh-b,.cdh~.mhborr{margin-top:14px;padding-top:6px;border-top:1px solid var(--line)}.cdh-b .mhbb,.cdh~.mhborr .mhbb{background:transparent;border-color:transparent;font-weight:600;min-height:44px}'+
+  '.pqf details>summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}.pqf details>summary::-webkit-details-marker{display:none}'+
+  '.pqf-t{font-size:17px;font-weight:700;flex:1;margin:0}.pqf-n{font-size:13px;color:var(--tx3)}.pqf-c{display:inline-flex;transition:transform .2s ease}.pqf-c svg{width:18px;height:18px}'+
+  '.pqf details[open] .pqf-c{transform:rotate(180deg)}.pqf details[open] .motl{margin-top:8px}.pqf summary:focus-visible{outline:2px solid var(--a1);outline-offset:4px;border-radius:8px}'+
+  '@media (prefers-reduced-motion:reduce){.pqf-c{transition:none}}';
+ document.head.appendChild(st);})();
 
 /* ================= cliente real: la app conectada al Monitor por el puente =================
    El link que manda Ricky trae ?c=<token>&p=<id del puente>. Con eso la app:
