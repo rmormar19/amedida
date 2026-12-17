@@ -5167,6 +5167,25 @@ function cgCalc(c){var base=cgBase(c),S0=cgSemanas(c,base),S=cgRegla(S0,base),M=
  if(M.length)for(var s=M[0].sem;s<=sa;s++)if(!por[s]&&aus[s]&&aus[s].total)por[s]={sem:s,aus:true,s:0,ton:null,rir:null,hoy:false,dias:0,int:null,no:cgNota(ms,aus,s),b:null,est:null,d:null};
  return {base:base,sa:sa,por:por,tope:tope,M:M};}
 /* la semana del Monitor de un lunes de PROGCLI (P.S[i].m) */
+/* 16 dic 2026 · Ricky: la app lee la Carga YA CALCULADA por el Monitor (c.carga, la manda el puente @50 con lista blanca y sin observaciones).
+   Si viene, es v1, está al día (al), es de esta semana operativa (lun) y no hay nada anotado en el celular sin subir, se usa tal cual,
+   sin recalcular; si no, cgCalc (lo de siempre: así la semana en curso se mueve en cuanto anota).
+   Del motivo de cada semana se toma sólo la categoría (k, et, ic, col, aus, total) y el texto que sale de los números (txt):
+   nada de textos del entrenador, aunque llegaran campos de más. fuente: el puente sólo deja txt si vino de los números (src datos). */
+function cgLocalPend(){if(typeof PANEL==='undefined'||!PANEL||!PANEL.crudo||PANEL.c===PANEL.crudo)return false;var a=PANEL.c,b=PANEL.crudo;
+ return JSON.stringify(a.rutina||null)!==JSON.stringify(b.rutina||null)||JSON.stringify(a.historial||null)!==JSON.stringify(b.historial||null);}
+function cgDePuente(c){var g=c&&c.carga;if(!g||typeof g!=='object'||g.v!==1||g.al!==true||!Array.isArray(g.cw)||!g.cw.length||!/^\d{4}-\d{2}-\d{2}$/.test(String(g.ini||''))||!(g.sa>0))return null;
+ /* revisión: de esta semana operativa (una respuesta guardada del domingo no vale el lunes) y sin nada anotado en este celular que el servidor todavía no tiene */
+ if(String(g.lun||'')!==new Date(cgLunOp(Date.now())).toISOString().slice(0,10)||cgLocalPend())return null;
+ var p=String(g.ini).split('-'),base=Date.UTC(+p[0],+p[1]-1,+p[2]),por={},M=[],nm=function(v){return typeof v==='number'&&isFinite(v)?v:null;};
+ g.cw.forEach(function(r){if(!r||typeof r!=='object'||!(r.sem>0)||por[+r.sem])return;var no=r.no&&typeof r.no==='object'?r.no:null,b=r.b&&typeof r.b==='object'?r.b:null,d=r.d&&typeof r.d==='object'?r.d:null,x;
+  if(no){var m=cgMotDe(no.k),t=no.txt!=null&&no.txt!==''?String(no.txt):'';no={k:m.k,et:String(no.et||m.et),ic:m.ic,col:m.col,txt:t,manual:!t,fuente:t?'datos':'manual',aus:!!no.aus,total:!!no.total};}
+  x={sem:+r.sem,aus:!!r.aus,s:nm(r.s)||0,ton:nm(r.ton),rir:nm(r.rir),hoy:!!r.hoy,int:nm(r.int),no:no,b:b&&nm(b.lo)!=null&&nm(b.hi)!=null?{lo:b.lo,hi:b.hi,txt:String(b.txt||'')}:null,
+   est:r.est==='ok'||r.est==='warn'||r.est==='bad'?r.est:null,d:d?{n:nm(d.n)||0,conRir:nm(d.conRir)||0,b01:nm(d.b01)||0,b2:nm(d.b2)||0,b3:nm(d.b3)||0}:null,dias:null};
+  por[x.sem]=x;if(!x.aus)M.push({sem:x.sem,series:x.s,ton:x.ton,rir:x.rir,hoy:x.hoy,dias:null});});
+ M.sort(function(a,b){return a.sem-b.sem;});return {base:base,sa:+g.sa,por:por,tope:nm(g.tope),M:M,puente:1};}
+function cgZ(c){var z=null;try{z=cgDePuente(c);}catch(e){z=null;}return z||cgCalc(c);}
+window.cgZAPP=cgZ;
 window.cgCalcAPP=cgCalc;   /* para comparar con el Monitor (probar_carga.js) */
 function cgSemDe(m,base){return Math.floor((Date.UTC(m.getFullYear(),m.getMonth(),m.getDate())-base)/CG_SEM)+1;}
 /* KPI del Monitor: la última semana cerrada con series (cerradaCliente) contra su media (mediaPrev sobre las últimas 8) */
@@ -5245,12 +5264,12 @@ function cgEsfuerzo(R,M,tope){var W=330,H=172,L=24,Rm=8,T=14,B=26,n=R.length,dx=
   if(cgLab(n,i))tx+=cgTxt(x,H-7,esc(r.lab),'gblab');});
  return cgEnv(M,H,T+ph,cgDefs(id),fondo,g,tend,tx);}
 /* Progreso → Constancia: la tarjeta (va donde estaban «Series que contaron» y «Kilos por semana») */
-function pgcCarga(P){try{var c=P.cx.c,cid=c.id,Z=P._cg||(P._cg=cgCalc(c)),K=P._gbK||(P._gbK=PROGCLI.kilosSemanas(P.cx,P.S)),i0=PROGCLI.kilosI0(K,P.S),it=gbItems(P,i0),
-  R=P.S.slice(i0).map(function(w,j){var n=cgSemDe(w.m,Z.base),x=Z.por[n]||{sem:n,aus:false,s:0,ton:null,rir:null,int:null,no:null,b:null,est:null,d:null,dias:0},o={w:w,lab:P.lab[i0+j],sem:n,des:!!(it[j]&&it[j].des)},k;for(k in x)if(!(k in o))o[k]=x[k];o.hoy=!!w.hoy;o.des=o.des||!!(x.no&&x.no.k==='descarga');return o;});
+function pgcCarga(P){try{var c=P.cx.c,cid=c.id,Z=P._cg||(P._cg=cgZ(c)),K=P._gbK||(P._gbK=PROGCLI.kilosSemanas(P.cx,P.S)),i0=PROGCLI.kilosI0(K,P.S),it=gbItems(P,i0),
+  R=P.S.slice(i0).map(function(w,j){var n=cgSemDe(w.m,Z.base),x=Z.por[n]||{sem:n,aus:false,s:0,ton:null,rir:null,int:null,no:null,b:null,est:null,d:null,dias:0},o={w:w,lab:P.lab[i0+j],sem:n,des:!!(it[j]&&it[j].des)},k;for(k in x)if(!(k in o))o[k]=x[k];o.hoy=!!w.hoy;if(o.dias==null)o.dias=w.he||0;o.des=o.des||!!(x.no&&x.no.k==='descarga');return o;});
  /* 16 dic 2026 · semanas sin foto en el historial (un hueco): van igual en el eje, vacías, para que no salte de «9 nov» a «Esta» */
  R=R.reduce(function(A,o){var p=A[A.length-1];if(p)for(var n=p.sem+1;n<o.sem;n++){var m0=new Date(Z.base+(n-1)*CG_SEM),m=new Date(m0.getUTCFullYear(),m0.getUTCMonth(),m0.getUTCDate()),
    x=Z.por[n]||{sem:n,aus:false,s:0,ton:null,rir:null,int:null,no:null,b:null,est:null,d:null,dias:0},h={w:{m:m,hoy:false},lab:m.getDate()+' '+MESC[m.getMonth()],sem:n,des:!!(x.no&&x.no.k==='descarga'),hueco:true},k;
-   for(k in x)if(!(k in h))h[k]=x[k];h.hoy=false;A.push(h);}A.push(o);return A;},[]);
+   for(k in x)if(!(k in h))h[k]=x[k];h.hoy=false;if(h.dias==null)h.dias=0;A.push(h);}A.push(o);return A;},[]);
  if(!R.length)return '';
  var conS=R.filter(function(r){return r.s>0;}),hayVI=conS.length>1,hayEsf=R.some(function(r){return r.s>0&&r.rir!=null;}),cv=U.cgV||'volint';
  if(cv==='esfuerzo'&&!hayEsf)cv='volint';if(cv==='volint'&&!hayVI)cv='series';
@@ -5360,7 +5379,7 @@ var CSS_C='/* 14 dic 2026 · CARGA DE TRABAJO (como el Monitor): pgcCarga / cgEl
 '';
 
 /* ---- la app: el cliente que ve el motor (c.motivos → «Motivo: …»; c.fase.s → bloqueInicio) y la tarjeta ---- */
-function cgCliente(c){var o={},k;for(k in c)o[k]=c[k];var obs=(c.observaciones||[]).slice();
+function cgCliente(c){var o={},k;for(k in c)o[k]=c[k];var obs=[];   /* 16 dic 2026 · nunca c.observaciones (notas del entrenador): sólo los motivos por categoría */
  (c.motivos||[]).forEach(function(x){if(!x||!x.l||CG_MAN.indexOf(x.t)<0)return;obs.push({fecha:String(x.l).slice(0,10),texto:'Motivo: '+cgMotDe(x.t).et});});
  o.observaciones=obs;
  if(o.bloqueInicio==null&&c.fase&&parseInt(c.fase.s,10)>0){var base=cgBase(o),sa=Math.max(1,Math.floor((cgLunOp(Date.now())-base)/CG_SEM)+1);o.bloqueInicio=sa-(parseInt(c.fase.s,10)-1);}
@@ -5405,7 +5424,7 @@ function linEj(vals,labs,o){o=o||{};var n=vals.length,W=330,H=160,L=30,Rm=10,T=1
  var gg='<g class="gbbs">'+g+'</g>';
  /* los puntos van encima de la línea (el punto hueco de «Esta semana» no se cruza con el trazo) */
  return cgEnv(M,H,base,df,fondo,g,tend,tx).replace(gg+tend,tend+gg).replace('<div class="gbw cgw"','<div class="gbw cgw ejw"');}
-return {html:html,cliente:cgCliente,calc:cgCalc,pon:cgPon,linea:linEj,sel:gbSel};})();
+return {html:html,cliente:cgCliente,calc:cgCalc,dePuente:cgDePuente,z:cgZ,pon:cgPon,linea:linEj,sel:gbSel};})();
 
 /* ================= 14 dic 2026 · Progreso › Ejercicios: los gráficos del detalle de un ejercicio («Peso» y «Repeticiones de esa serie»)
    con los mismos efectos que la tarjeta «Carga de trabajo» (CGAPP.linea, port del lenguaje gb* / cg* de Mi panel). Fuera del detalle,
