@@ -4086,10 +4086,12 @@ function medP(m){var PL6P=[/^triceps/,/^subescapular/,/^supraespinal/,/^abdomina
  var ser=function(f){return f?idx.map(function(i){return f.v[i];}):idx.map(function(){return null;});};
  TOMAS=idx.map(function(i){return fCorta(m.fechas[i]);});
  SERIE={s6:sum,peso:ser(fila(/^masa corporal|^peso/)),cint:ser(fila(/^cintura/)),brazo:ser(fila(/^brazo relajado|^brazo$/))};
- MED_ULT=TOMAS[TOMAS.length-1];
+ /* 21 dic 2026 · la próxima toma cuenta desde la última toma con pliegues, no desde un «Anotar mi peso» (igual en Hoy, Medidas, Mi panel y el Monitor) */
+ var ultT=idx[idx.length-1];for(var q=idx.length-1;q>=0;q--){if(F.some(function(f){return f.u==='mm'&&f.v[idx[q]]!=null;})){ultT=idx[q];break;}}
+ MED_ULT=fCorta(m.fechas[ultT]);
  var ult=idx[idx.length-1];SITIOS.forEach(function(s){var f=F.filter(function(x){return nrmP(x.n)===nrmP(s.n);})[0];if(f&&f.v[ult]!=null)s.prev=f.v[ult];});
- var prox=new Date(String(m.fechas[ult]).slice(0,10)+'T12:00:00');prox.setDate(prox.getDate()+28);
- MEDT={F:F,idx:idx,fechas:m.fechas,sum:sum,nPl:mm.length,S6:mm.map(function(f){return f.n;}),prox:fCorta(prox.toISOString()),proxD:prox,n:idx.length};}
+ var prox=new Date(String(m.fechas[ultT]).slice(0,10)+'T12:00:00');prox.setDate(prox.getDate()+28);
+ MEDT={F:F,idx:idx,fechas:m.fechas,sum:sum,nPl:mm.length,S6:mm.map(function(f){return f.n;}),prox:fCorta(prox.toISOString()),proxD:prox,ultT:ultT,n:idx.length};}
 function sumaPrev(){if(!MEDT)return '—';for(var j=MEDT.sum.length-1;j>=0;j--)if(MEDT.sum[j]!=null)return MEDT.sum[j];return '—';}   /* 19 dic 2026 · revisión (error 2): sin medidas, «—» (antes 90,5 de ejemplo hasta que cargaban) */
 
 /* ---------- Hoy con los datos del panel ---------- */
@@ -5234,7 +5236,7 @@ vMed=function(){
  var bot='<div class="bajo" style="margin:0 0 14px"><button type="button" class="pri" data-a="pesoHoy">'+I.mas+'Anotar mi peso</button></div>';
  var T=MEDT||(typeof PANEL==='undefined'||!PANEL?mdaDemoT():null);PMI.T=null;PMI.S=null;
  if(!T||!T.idx||!T.idx.length)return cab+'</div>'+bot+'<section class="card"><p class="sub">Todavía no hay medidas cargadas. Cuando tu entrenador te tome las medidas, vas a ver acá cada una con su gráfico.</p></section>';
- var N=T.idx.length,ulT=T.idx[N-1],prox=new Date(String(T.fechas[ulT]).slice(0,10)+'T12:00:00');prox.setDate(prox.getDate()+28);
+ var N=T.idx.length,ulT=T.ultT!=null?T.ultT:T.idx[N-1],prox=T.proxD||new Date(String(T.fechas[ulT]).slice(0,10)+'T12:00:00');if(!T.proxD)prox.setDate(prox.getDate()+28);   /* 21 dic 2026 · la misma fecha que el aviso de Hoy (MEDT.proxD) */
  var s=cab+'<p>'+N+' toma'+(N===1?'':'s')+' · última el '+fCorta(T.fechas[ulT])+' · próxima el '+fCorta(prox.toISOString())+'</p></div>'+bot;
  /* 20 dic 2026 · Ricky: «quiero que el despliegue de las medidas sea como en la app del panel de entrenador… así como en la imagen».
     Dentro de «Protocolo ISAK»: las pestañas arriba; la medida elegida con su cambio desde la primera, el número grande y el gráfico;
