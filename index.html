@@ -2312,10 +2312,13 @@ function anotarDato(ev){var b=ev.target.closest&&ev.target.closest('[data-a]');i
 /* lo que manda el panel: un día de rutina en el formato de Base Panel → lo que muestra la app */
 function numPeso(p){var m=String(p||'').replace(',','.').match(/[\d.]+/);return m?parseFloat(m[0]):null;}
 function uniPeso(p){p=String(p||'').toLowerCase();return /placa/.test(p)?'placas':/lb|libra/.test(p)?'lb':'kg';}
+/* 21 dic 2026 · las reps de un aviso: números y rangos → «8–12»; con texto («12 c/lado», «30 seg»), tal cual (antes: «NaN–NaN» en el aviso guardado) */
+function repsResumen(reps){var t=(reps||[]).map(function(r){return String(r).trim().replace(/\s*[-–]\s*/g,'–');}).filter(Boolean);if(!t.length)return '—';
+ if(t.every(function(r){return /^\d+(–\d+)?$/.test(r);})){var n=t.join('–').split('–').map(Number),lo=Math.min.apply(null,n),hi=Math.max.apply(null,n);return lo===hi?String(lo):lo+'–'+hi;}
+ return t.filter(function(r,i){return t.indexOf(r)===i;}).join(' / ');}
 function rutinaDesdePanel(d){var ej=(d.ejercicios||[]).map(function(e){var ss=(e.series||[]).filter(function(s){return s.tipo!=='aprox';}),reps=ss.map(function(s){return s.reps;}).filter(Boolean),pmax=null,uni='kg';
   ss.forEach(function(s){var w=numPeso(s.peso);if(w!=null&&(pmax==null||w>pmax)){pmax=w;uni=uniPeso(s.peso);}});
-  var lo=Math.min.apply(null,reps.map(Number)),hi=Math.max.apply(null,reps.map(Number));
-  return {n:e.nombre,s:ss.length,r:reps.length?(lo===hi?String(lo):lo+'–'+hi):'—',kg:pmax==null?0:pmax,u:uni,rir:(ss[0]&&ss[0].rir)||'—',ss:e.ss||null};});
+  return {n:e.nombre,s:ss.length,r:repsResumen(reps),kg:pmax==null?0:pmax,u:uni,rir:(ss[0]&&ss[0].rir)||'—',ss:e.ss||null};});
  var cd=(d.cardio||[]).map(function(c){return {tipo:c.tipo,cant:c.cant,modo:c.modo,zona:c.zona,cuando:c.cuando,inclinacion:c.inclinacion,velocidad:c.velocidad,nota:c.nota};});
  return {quien:d.quien,grupo:d.grupo||d.dia,dia:d.diaTxt||d.dia,fecha:d.fecha||null,cambio:!!d.cambio,ejercicios:ej,cardio:cd};}
 (function(){var _n=window.AM_NOTIF;window.AM_NOTIF=function(d){d=d||{};if(d.ejercicios&&d.ejercicios[0]&&d.ejercicios[0].nombre)d=rutinaDesdePanel(d);_n(d);if(d.cardio&&d.cardio.length&&NOTIFS[0])NOTIFS[0].cardio=d.cardio;};})();
@@ -5602,7 +5605,7 @@ function cgMet(S){return S.map(function(s){var ser=0,ton=0,dias=0,rs=[];
  return {sem:s.sem,hoy:!!s.hoy,dias:dias,series:ser,ton:Math.round(ton),rir:rs.length?rs.reduce(function(a,b){return a+b;},0)/rs.length:null};});}
 /* claveEj (un ejercicio escrito de dos maneras es el mismo) */
 var CG_VAC=['con','en','de','del','a','al','el','la','los','las','un','una','unos','unas','y','por','para','sobre'],
- CG_CSIN={'curl femoral camilla':'curl femoral acostado','extension rodilla':'extension cuadricep','pantorrilla pie':'pantorrilla','gemelo pie':'pantorrilla'},
+ CG_CSIN={'curl femoral camilla':'curl femoral acostado','extension rodilla':'extension cuadricep','pantorrilla pie':'pantorrilla','gemelo pie':'pantorrilla','patada gluteo cuatro apoyo':'patada gluteo tobillera','patada gluteo cuatro apoyo tobillera':'patada gluteo tobillera','patada gluteo tobillera cuatro apoyo':'patada gluteo tobillera'},   /* = CLAVE_SIN_EJ del Monitor (21 dic 2026: la patada sin polea) */
  CG_SINON=[{claves:['apertura','aperturas'],canon:'Apertura'},{claves:['camilla femoral','curl femoral'],canon:'Curl femoral'}],CG_KM={};
 function cgSing(p){if(p.length<=3)return p;if(/[^aeiou]es$/.test(p)&&p.length>=5)return p.slice(0,-2);if(/s$/.test(p))return p.slice(0,-1);return p;}
 function cgClave(nm){var t=String(nm||'');if(CG_KM[t]!=null)return CG_KM[t];var li=t.replace(/\([^)]*\)?/g,' ').replace(/\s+/g,' ').trim()||t,n0=cgN(li),can=li.trim();
