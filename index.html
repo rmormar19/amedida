@@ -11311,6 +11311,7 @@ window.CC_APP={cola:function(){return leer();},avisos:function(){return leer(KS)
    · limpiar(dia|serie)         saca hc, pp y hechoPor (para la semana nueva). No repone pesos: eso es reponerPauta y VISTA_RICKY.
    · rige(ctx)                  ¿la regla nueva rige para la semana ctx.lun? (ctx.reglaHecho o ctx.raw.reglaHecho)
    · cuenta(dia, ctx)           ¿el día cuenta para progreso?
+   · noVino(dia, ctx)           con la regla: ¿tiene «No viene» y no está hecho? (no cuenta, aunque queden tildes)
    · serieCuenta(serie, dia, ctx)
    · ejSemana(ej, dia, ctx)     series que cuentan de un ejercicio (peso, reps, rir real, kg, volumen).
    · semanas(cliente, ctx)      historial por ejercicio (clave: nombre normalizado), una sesión por día y semana, sólo con
@@ -11443,7 +11444,13 @@ function seriesDe(e){ return esObj(e)&&Array.isArray(e.series)?e.series:[]; }
 function algunaHc(d){ return esObj(d)&&(Array.isArray(d.ejercicios)?d.ejercicios:[]).some(function(e){ return seriesDe(e).some(function(s){ return esObj(s)&&s.hc; }); }); }
 /* quién lo dio por hecho: 'ent' gana; sin marca, con series tildadas = 'app', si no 'ent' */
 function porDe(d){ if(!esObj(d)) return ''; if(d.hechoPor==='ent') return 'ent'; if(d.hechoPor==='app') return 'app'; return algunaHc(d)?'app':'ent'; }
+/* 22 dic 2026 · «No viene» (libre) puesto sobre un día con algo hecho: mientras siga la marca, el día no cuenta (manda la marca, aunque queden
+   hechoPor o series tildadas). Lo hecho no se borra: al sacar la marca vuelve a contar solo; si el cliente termina la sesión, el servidor saca
+   la marca y deja el día verde. Vale desde la semana del 21 dic 2026: las anteriores siguen contando como siempre. = no_vino de programar.py */
+var NO_VINO_DESDE='2026-12-21';
+function noVino(dia,ctx){ if(!esObj(dia)||!dia.libre||hechoDia(dia)||!rige(ctx)) return false; var L=String((ctx&&ctx.lun)||'').slice(0,10); return !L||L>=NO_VINO_DESDE; }
 function cuenta(dia,ctx){ if(!esObj(dia)||faltoDia(dia)) return false; if(!rige(ctx)) return hechoDia(dia);
+  if(noVino(dia,ctx)) return false;
   return hechoDia(dia)||dia.hechoPor==='ent'||dia.hechoPor==='app'||algunaHc(dia); }
 function serieCuenta(serie,dia,ctx){ if(!esObj(serie)||!cuenta(dia,ctx)) return false; if(!rige(ctx)) return true; return porDe(dia)==='ent'||!!serie.hc; }
 /* 7 dic 2026 · SÓLO LO HECHO en las listas de progreso. Ricky: «los ejercicios que el cliente no haya hecho no quiero que aparezcan en el
@@ -11660,7 +11667,7 @@ function conGrupo(H,nombre,grupo){ return (Array.isArray(H)?H:[]).map(function(x
   return y; }); }
 function blanquearRir(x){ if(Array.isArray(x)) return x.map(blanquearRir); if(esObj(x)){ var o={}; Object.keys(x).forEach(function(k){ o[k]=k==='rir'?'':blanquearRir(x[k]); }); return o; } return copia(x); }
 
-return {marcar:marcar, desmarcar:desmarcar, marcarDia:marcarDia, ponerPor:ponerPor, reponerPauta:reponerPauta, soloLoQueCuenta:soloLoQueCuenta, limpiar:limpiar, rige:rige, cuenta:cuenta, serieCuenta:serieCuenta,
+return {marcar:marcar, desmarcar:desmarcar, marcarDia:marcarDia, ponerPor:ponerPor, reponerPauta:reponerPauta, soloLoQueCuenta:soloLoQueCuenta, limpiar:limpiar, rige:rige, cuenta:cuenta, noVino:noVino, serieCuenta:serieCuenta,
   serieHecha:serieHecha, ejHecho:ejHecho, hechos:hechos,
   ejSemana:ejSemana, semanas:semanas, comparar:comparar, rindeMenos:rindeMenos, proxima:proxima,
   porSemana:porSemana, pasoMancuerna:pasoMancuerna, lunOp:lunOp, leerPeso:leerPeso, leerReps:leerReps, textoPeso:textoPeso,
@@ -11808,10 +11815,12 @@ if(typeof window!=='undefined'&&typeof document!=='undefined'&&window.addEventLi
     var F=filaDeClic(b.dataset.v); if(!F||!F.x||F.x.na) return;
     /* salvo que el cliente la haya tildado después con OTRO peso o reps y ese tilde todavía no llegó (= hcV del servidor: lo baja a hc 1 y
        el des se aplica); un tilde igual a la corrección la deja en hc 2 y allá el des no se aplica. Un drop o una pausa van con su serie */
-    var s=F.r&&!F.r.sub?F.r.raw:null, xp=null, rompe=0; try{ xp=esObj(s)&&s.hc===2&&typeof DIA_SES!=='undefined'?pend(DIA_SES,F.e.n,nL(F.e,F.i,F.r)):null; }catch(e){}
+    /* 22 dic 2026 · también un drop o una pausa (sb): se mira el suyo, no el de la serie. Antes salía el des, el servidor no lo aplicaba y volvía tildado */
+    var sb=F.r&&F.r.sub||null, Ls=sb&&esObj(F.r.raw)?(sb.k==='drop'?F.r.raw.drops:F.r.raw.rp):null, s=F.r?(sb?(Array.isArray(Ls)?Ls[+sb.j||0]:null):F.r.raw):null;
+    var xp=null, rompe=0; try{ xp=esObj(s)&&s.hc===2&&typeof DIA_SES!=='undefined'?pend(DIA_SES,F.e.n,nL(F.e,F.i,F.r),sb):null; }catch(e){}
     if(esObj(s)&&s.hc===2){ var q=xp&&!xp.des?(serDe(xp.uid)||(xp.p!=null||xp.r!=null?{p:xp.p,r:xp.r}:null)):null, tx=function(v){ return String(v==null?'':v).trim(); };
-      rompe=q&&((tx(q.p)!==''&&tx(q.p)!==tx(s.peso))||(tx(q.r)!==''&&tx(q.r)!==tx(s.reps)))?1:0;
-      if(!rompe){ ev.stopImmediatePropagation(); ev.preventDefault(); try{ toast('Esta serie la corrigió tu entrenador: queda como hecha.'); }catch(e){} return; } }
+      rompe=q&&((!(sb&&sb.k==='rp')&&tx(q.p)!==''&&tx(q.p)!==tx(s.peso))||(tx(q.r)!==''&&tx(q.r)!==tx(s.reps)))?1:0;
+      if(!rompe){ ev.stopImmediatePropagation(); ev.preventDefault(); try{ toast((sb?(sb.k==='drop'?'Este drop lo':'Esta pausa la'):'Esta serie la')+' corrigió tu entrenador: queda como '+(sb&&sb.k==='drop'?'hecho.':'hecha.')); }catch(e){} return; } }
     /* el entrenador dio el día por hecho: no se destilda (el servidor tampoco lo aplicaría) */
     if(entDe(sesActual())){ ev.stopImmediatePropagation(); ev.preventDefault(); try{ toast('Tu entrenador dio este día por hecho: las series quedan hechas.'); }catch(e){} return; }
     PRE={b:F.b,i:F.i,k:F.k,rompe:rompe}; },true);
