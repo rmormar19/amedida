@@ -3303,7 +3303,10 @@ function semana(cx,r,lun){ if(!Array.isArray(r)||!rige(cx,lun)) return r; return
 /* el nombre visible de un ejercicio: TODAS las pantallas de progreso lo sacan de acá */
 /* 20 dic 2026 · revisión diaria: «Aductores en maquina» (así viene de la Base) se muestra «Aductores en máquina». Sólo al mostrar:
    las búsquedas y las claves siguen con el nombre guardado (nrm ya ignora las tildes). */
-function tildesEj(n){ if(n==null) return n; return String(n).replace(/(^|[^A-Za-z\u00C0-\u017F])([Mm])aquina(s?)(?![A-Za-z\u00C0-\u017F])/g,function(x,a,m,s){ return a+m+'\u00e1quina'+s; }); }
+/* 22 dic 2026 · revisión diaria: también «Extension de triceps» → «Extensión de tríceps» y las demás palabras de esta lista. Respeta la mayúscula. */
+var TILDES={}; 'máquina máquinas extensión hiperextensión flexión elevación rotación aducción abducción tracción inclinación tríceps bíceps cuádriceps glúteo glúteos isométrica isométrico isométricas isométricos búlgara búlgaro búlgaras búlgaros francés jalón cajón talón pájaro pájaros'.split(' ').forEach(function(p){ TILDES[p.normalize('NFD').replace(/[\u0300-\u036f]/g,'')]=p; });
+function tildesEj(n){ if(n==null) return n; return String(n).replace(/[A-Za-z\u00C0-\u017F]+/g,function(x){ var l=x.toLowerCase(),p=Object.prototype.hasOwnProperty.call(TILDES,l)?TILDES[l]:'';
+  return !p?x:x===l?p:x===x.toUpperCase()?p.toUpperCase():p.charAt(0).toUpperCase()+p.slice(1); }); }
 function nombreEj(n){ return tildesEj(n); }
 /* 22 dic 2026 · la clave de un ejercicio = claveEj del Monitor (mismas tablas; unit/fuerza_monitor.test.js las compara): sin lo que va entre
    paréntesis, sin «con, en, de…» y en singular. Sólo junta; el nombre que se ve es el más nuevo (nomJ: si las dos formas se leen igual, queda). */
@@ -3530,6 +3533,9 @@ function diaInfo(cx,d){ var k=kd(d),m=cx.movs[k],t=+d,h=+cx.hoy,dd=diaDeFecha(cx
   else if(t>h) e=dd.estado==='rojo'?'fa':'pl';
   else{ Q=cuentaDia(cx,dd,d); e=dd.estado==='rojo'?'fa':(Q.r?(Q.c?'ok':'sm'):(dd.estado==='verde'||!Object.prototype.hasOwnProperty.call(dd,'estado')?'ok':'sm')); }
   return {g:g,e:e,o:e==='fa'?'Faltó':e==='sm'?'Sin registrar':'',desc:false,mov:null}; }
+/* 22 dic 2026 · revisión diaria: los días de esa semana que el calendario marca como falta. La lista de Progreso los contaba en c.motivos, que
+   queda guardado de antes: un día que pasó de falta a hecho seguía contando («Faltó a 3 sesiones» con una sola en el calendario). */
+function faltasSem(cx,m){ var DI=cx.diaInfo||function(d){ return diaInfo(cx,d); }; return semDias(lunes(new Date(m))).filter(function(d){ var x=DI(d); return !!(x&&x.g&&x.e==='fa'); }); }
 /* esfuerzo en 5 tonos: del RIR que anotó (lo que le sobraba); si no anotó RIR, de cómo sintió la sesión */
 var LV5=['','muy liviano','liviano','moderado','fuerte','muy fuerte'],ESF5={liviano:2,moderado:3,duro:4};
 function lvRir(r){ return r>=4?1:r>=3?2:r>=2?3:r>=1?4:5; }
@@ -3857,7 +3863,7 @@ return {ctx:ctx, movsDe:movsDe, rige:rige, vista:vista, semana:semana, semanasCr
   mejorSem:mejorSem, cmp:cmp, histFuerza:histFuerza, chip:chip, hechosEj:hechosEj, fuerzaLista:fuerzaLista, fuerzaEj:fuerzaEj, subidas:subidas,
   musculos:musculos, musculosHTML:musculosHTML, musculoEj:musculoEj, musculoEjHTML:musculoEjHTML, musculoEjSem:musculoEjSem,
   diaDeFecha:diaDeFecha, diaInfo:diaInfo, tieneDia:tieneDia, soloCardio:soloCardio, grupoDia:grupoDia, grupoEjDia:grupoEjDia, grupoDiaCx:grupoDiaCx, gKey:gKey,
-  LV5:LV5, ESF5:ESF5, lvRir:lvRir, lvDia:lvDia, diasAnio:diasAnio, semanasAnio:semanasAnio, rachasAnio:rachasAnio, resumenAnio:resumenAnio, cuentaDias:cuentaDias, corteSem:corteSem, minDia:minDia, horasAnio:horasAnio,
+  LV5:LV5, ESF5:ESF5, lvRir:lvRir, lvDia:lvDia, diasAnio:diasAnio, semanasAnio:semanasAnio, faltasSem:faltasSem, rachasAnio:rachasAnio, resumenAnio:resumenAnio, cuentaDias:cuentaDias, corteSem:corteSem, minDia:minDia, horasAnio:horasAnio,
   constancia:constancia, constanciaHTML:constanciaHTML,
   ZCAR:ZCAR, COL_PICO:COL_PICO, edad:edad, beta:beta, zonas:zonas, zonaFC:zonaFC, zIdx:zIdx, colT:colT, cap1:cap1, cardio:cardio, cardioHTML:cardioHTML,
   kd:kd, lunes:lunes, lun0:lun0, semDias:semDias, lunFoto:lunFoto, nrm:nrm, num:num, uni:uni, co:co, iso:iso, barEj:barEj, pesoV:pesoV,
@@ -4214,11 +4220,14 @@ function medP(m){var PL6P=[/^triceps/,/^subescapular/,/^supraespinal/,/^abdomina
  TOMAS=idx.map(function(i){return fCorta(m.fechas[i]);});
  SERIE={s6:sum,peso:ser(fila(/^masa corporal|^peso/)),cint:ser(fila(/^cintura/)),brazo:ser(fila(/^brazo relajado|^brazo$/))};
  /* 21 dic 2026 · la próxima toma cuenta desde la última toma con pliegues, no desde un «Anotar mi peso» (igual en Hoy, Medidas, Mi panel y el Monitor) */
- var ultT=idx[idx.length-1];for(var q=idx.length-1;q>=0;q--){if(F.some(function(f){return f.u==='mm'&&f.v[idx[q]]!=null;})){ultT=idx[q];break;}}
- MED_ULT=fCorta(m.fechas[ultT]);
+ /* 22 dic 2026 · revisión diaria: con sólo pesadas no hay toma ni próxima fecha (cada peso la corría). Toma = fecha con algo más que el peso */
+ var tom=idx.filter(function(i){return F.some(function(f){return f.v[i]!=null&&!/^(masa corporal|peso)/.test(nrmP(f.n||''));});}),ultT=tom.length?tom[tom.length-1]:null;
+ for(var q=tom.length-1;q>=0;q--){if(F.some(function(f){return f.u==='mm'&&f.v[tom[q]]!=null;})){ultT=tom[q];break;}}
+ MED_ULT=ultT==null?'':fCorta(m.fechas[ultT]);
  var ult=idx[idx.length-1];SITIOS.forEach(function(s){var f=F.filter(function(x){return nrmP(x.n)===nrmP(s.n);})[0];if(f&&f.v[ult]!=null)s.prev=f.v[ult];});
- var prox=new Date(String(m.fechas[ultT]).slice(0,10)+'T12:00:00');prox.setDate(prox.getDate()+28);
- MEDT={F:F,idx:idx,fechas:m.fechas,sum:sum,nPl:mm.length,S6:mm.map(function(f){return f.n;}),prox:fCorta(prox.toISOString()),proxD:prox,ultT:ultT,n:idx.length};}
+ /* una fecha rota corta acá (toISOString), también con sólo pesadas: quien llama la saca y vuelve a armar */
+ var prox=new Date(String(m.fechas[ultT!=null?ultT:idx[idx.length-1]]).slice(0,10)+'T12:00:00');prox.setDate(prox.getDate()+28);prox.toISOString();if(ultT==null)prox=null;
+ MEDT={F:F,idx:idx,fechas:m.fechas,sum:sum,nPl:mm.length,S6:mm.map(function(f){return f.n;}),prox:prox?fCorta(prox.toISOString()):'',proxD:prox,ultT:ultT,n:idx.length,nT:tom.length,nP:idx.length-tom.length};}
 function sumaPrev(){if(!MEDT)return '—';for(var j=MEDT.sum.length-1;j>=0;j--)if(MEDT.sum[j]!=null)return MEDT.sum[j];return '—';}   /* 19 dic 2026 · revisión (error 2): sin medidas, «—» (antes 90,5 de ejemplo hasta que cargaban) */
 
 /* ---------- Hoy con los datos del panel ---------- */
@@ -4380,9 +4389,9 @@ vHoy=function(){if(!PANEL)return vHoy0();
   seriesTile()+
   (pesoS.length?'<button type="button" class="tile" data-a="tab" data-v="med"><span class="lbl">Peso</span><div class="big">'+co(pesoS[pesoS.length-1])+'<small>kg</small></div><div class="s">'+dlt(pesoS,'kg')+'</div>'+(pesoS.length>1?spark(pesoS,'var(--vio)',130,30):'')+'</button>':'')+
   (cinS.length&&!pesoS.length?'<button type="button" class="tile" data-a="tab" data-v="med"><span class="lbl">Cintura</span><div class="big">'+co(cinS[cinS.length-1])+'<small>cm</small></div><div class="s">'+dlt(cinS,'cm')+'</div>'+(cinS.length>1?spark(cinS,'var(--cya)',130,30):'')+'</button>':'')+tuDiaMas()+'</div>';
- if(PANEL.macros||MEDT)s+='<div class="sh"><h2>Para hoy</h2></div><section class="card lista" style="padding:2px 16px">'+
+ var hayT=!!(MEDT&&MEDT.proxD);if(PANEL.macros||hayT)s+='<div class="sh"><h2>Para hoy</h2></div><section class="card lista" style="padding:2px 16px">'+
   (PANEL.macros?aviso('gota','cy','Proteína: te faltan '+fal.p+' g','Llevás '+t.p+' de '+NUT.obj.p+' g.','mac'):'')+
-  (MEDT?(+MEDT.proxD<+HOYC?aviso('regla','ok','Te toca tomarte las medidas','Tocaba el '+MEDT.prox+' (cada 4 semanas). La última fue el '+MED_ULT+'.','med'):aviso('regla','ok','Próxima toma de medidas: '+MEDT.prox,'Cada 4 semanas. La última fue el '+MED_ULT+'.','med')):'')+'</section>';
+  (hayT?(+MEDT.proxD<+HOYC?aviso('regla','ok','Te toca tomarte las medidas','Tocaba el '+MEDT.prox+' (cada 4 semanas). La última fue el '+MED_ULT+'.','med'):aviso('regla','ok','Próxima toma de medidas: '+MEDT.prox,'Cada 4 semanas. La última fue el '+MED_ULT+'.','med')):'')+'</section>';
  s+=(window.instalarCard?instalarCard():'')+(window.pushCard?pushCard():'');
  return s;};
 
@@ -4404,14 +4413,16 @@ function proximoP(){for(var k=1;k<=7;k++){var f=new Date(HOYC);f.setDate(f.getDa
    (PROGCLI.rachasAnio). «Tu mejor» sigue siendo la del año. */
 function rachaHoyP(Y){var R=rachasAnio(Y);if(!R||!R.S||(R.actual?R.actual.a>0:R.S.some(function(s){return s.cerrada;})))return R;
  try{var S0=semanasAnio(Y-1),S1=R.S;if(S0.length&&S1.length&&+S0[S0.length-1].m===+S1[0].m)S0=S0.slice(0,-1);
-  var C=PROGCLI.rachasAnio(null,Y,S0.concat(S1));return {S:R.S,seg:R.seg,best:R.best,actual:C.actual};}catch(e){return R;}}
+  var C=PROGCLI.rachasAnio(null,Y,S0.concat(S1));return {S:R.S,SR:C.S,seg:R.seg,best:R.best,actual:C.actual};}catch(e){return R;}}
 function tuDiaMas(){var t='',R=null;try{R=rachaHoyP(HOYC.getFullYear());}catch(e){}
- var ra=R&&R.actual?R.actual.b-R.actual.a+1:0,be=R&&R.best?R.best.b-R.best.a+1:0;
- t+='<button type="button" class="tile td2" data-a="tab" data-v="pro"><span class="lbl">Racha</span><div class="big tdra">'+IC_FUEGO+ra+'<small>'+(ra===1?'semana':'semanas')+'</small></div><div class="tdrd">'+Array.apply(null,{length:Math.min(ra,5)}).map(function(){return '<i></i>';}).join('')+'<i class="hoy"></i></div><div class="s">'+(ra?(ra===1?'completa':'completas seguidas')+(be>ra?' · tu mejor: '+be:''):'completá esta semana para empezar una')+'</div></button>';
+ var ra=R&&R.actual?R.actual.b-R.actual.a+1:0,be=R&&R.best?R.best.b-R.best.a+1:0,
+  /* 22 dic 2026 · revisión diaria: decía «completas seguidas» y abajo esas semanas salían incompletas (la racha pide 3, o todos si había menos) */
+  de3=!!ra&&(R.SR||R.S).slice(R.actual.a,R.actual.b+1).every(function(w){return w.he>=3;}),raT=de3?(ra===1?'':'seguidas ')+'con 3 entrenamientos o más':ra===1?'cumplida':'cumplidas seguidas';
+ t+='<button type="button" class="tile td2" data-a="tab" data-v="pro"><span class="lbl">Racha</span><div class="big tdra">'+IC_FUEGO+ra+'<small>'+(ra===1?'semana':'semanas')+'</small></div><div class="tdrd">'+Array.apply(null,{length:Math.min(ra,5)}).map(function(){return '<i></i>';}).join('')+'<i class="hoy"></i></div><div class="s">'+(ra?raT+(be>ra?' · tu mejor: '+be:''):'cumplí esta semana para empezar una')+'</div></button>';
  var P=proximoP();
  t+='<button type="button" class="tile td2" data-a="tab" data-v="cal"><span class="lbl">Próximo entreno</span>'+(P?'<div class="tdb">'+DIA_LG[P.f.getDay()]+' '+P.f.getDate()+'</div><span class="tdg">'+escP(P.g)+'</span><div class="s">'+(P.n?P.n+' ejercicio'+(P.n===1?'':'s'):'')+(P.h?(P.n?' · ':'')+P.h:'')+'</div>':(bloqueNuevoP()?'<div class="tdb tdbn">Bloque nuevo</div><div class="s">Terminaste las 6 semanas. Tu entrenador está armando tu bloque nuevo.</div>':'<div class="tdb">—</div><div class="s">Aparece cuando tu entrenador cargue la semana que viene.</div>'))+'</button>';
  var Rc=ultimoRecordP();
- t+='<button type="button" class="tile td2" data-a="tab" data-v="pro"><span class="lbl">Último récord</span><span class="tdtro">'+(I.trofeo||'★')+'</span>'+(Rc?'<div class="tdb">'+escP(Rc.n)+'</div><div class="s"><b class="tdbe">'+co(Rc.v)+' '+(Rc.u==='pl'?'placas':Rc.u)+(Rc.r?' × '+Rc.r:'')+'</b><br>'+DIA_LG[Rc.f.getDay()].toLowerCase()+' '+Rc.f.getDate()+'</div>':'<div class="s" style="margin-top:6px">Aparece cuando levantes más que tu mejor marca en un ejercicio.</div>')+'</button>';
+ t+='<button type="button" class="tile td2" data-a="tab" data-v="pro"><span class="lbl">Último récord</span><span class="tdtro">'+(I.trofeo||'★')+'</span>'+(Rc?'<div class="tdb">'+escP(PROGCLI.nombreEj(Rc.n))+'</div><div class="s"><b class="tdbe">'+co(Rc.v)+' '+(Rc.u==='pl'?'placas':Rc.u)+(Rc.r?' × '+Rc.r:'')+'</b><br>'+DIA_LG[Rc.f.getDay()].toLowerCase()+' '+Rc.f.getDate()+'</div>':'<div class="s" style="margin-top:6px">Aparece cuando levantes más que tu mejor marca en un ejercicio.</div>')+'</button>';
  t+=kilosTileP();
  var S=semanasP(),w=S.filter(function(x){return x.hoy;})[0],car=w?w.car:[],min=0;car.forEach(function(z){min+=z.min||0;});
  t+='<button type="button" class="tile td2" data-a="tab" data-v="pro"><span class="lbl">Cardio esta semana</span>'+(car.length?'<div class="big">'+Math.round(min)+'<small>min</small></div><div class="tdpb"><i style="width:'+Math.min(100,min/150*100)+'%"></i></div><div class="s">'+car.length+' sesi'+(car.length===1?'ón':'ones')+'</div>':'<div class="big">0<small>min</small></div><div class="s">Sin cardio anotado esta semana.</div>')+'</button>';
@@ -5320,8 +5331,9 @@ var ESFC={liviano:'var(--grn)',moderado:'var(--yel)',duro:'var(--red)'};
 var MOTIV={descarga:['Semana de descarga','ac'],viaje:['De viaje','ac'],ausencia:['No entrenó esa semana',''],reentrada:['Reentrada','ac'],falta:['Faltó a la sesión','no'],enfermedad:['Falta por enfermedad','wa'],lesion:['Lesión','no'],molestia:['Molestia al hacer el ejercicio','wa']};
 var isoL=function(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);};
 function motivosSem(m,nom){var k=isoL(m),L=((PANEL&&PANEL.c&&PANEL.c.motivos)||[]).filter(function(x){return x.l===k&&(x.t!=='molestia'||(nom&&PROGCLI.clave(x.ej)===PROGCLI.clave(nom)));}),ya={},out=[];
- L.forEach(function(x){if(nom==null&&x.t==='molestia')return;var t=x.t==='falta'&&L.some(function(z){return z.t==='enfermedad';})?null:x.t;if(!t||ya[t])return;ya[t]=1;out.push(t);});
- if(ya.falta){var nf=L.filter(function(x){return x.t==='falta';}).length;if(nf>1)out[out.indexOf('falta')]='falta:'+nf;}return out;}
+ L.forEach(function(x){if(x.t==='falta'||(nom==null&&x.t==='molestia')||ya[x.t])return;ya[x.t]=1;out.push(x.t);});
+ /* 22 dic 2026 · las faltas, de los días del calendario (PROGCLI.faltasSem), no de c.motivos */
+ if(nom==null&&!ya.enfermedad){var nf=PROGCLI.faltasSem(cxP(),m).length;if(nf)out.push(nf>1?'falta:'+nf:'falta');}return out;}
 function chipsMot(ts){return ts.map(function(t){var p=t.split(':'),m=MOTIV[p[0]];if(!m)return '';return '<span class="chip mot '+m[1]+'">'+(p[1]?'Faltó a '+p[1]+' sesiones':m[0])+'</span>';}).join('');}
 function ppTabs(){return '<div class="seg" role="tablist" style="margin:2px 0 14px">'+[['carga','Constancia'],['ej','Ejercicios'],['grp','Músculos'],['cz','Cardio']].map(function(t){return '<button type="button" role="tab" data-pp="tab:'+t[0]+'" aria-pressed="'+(PP.tab===t[0])+'">'+t[1]+'</button>';}).join('')+'</div>';}
 /* ---------- 7 dic 2026 · Fuerza, «Tus ejercicios» por grupo (Ricky eligió «La 6, por grupos»): buscador + una fila por grupo
@@ -5411,7 +5423,7 @@ vPro=function(){if(!PANEL)return vPro0();var S=semanasP(),RS=PROGCLI.resumen(S,c
   return hdP('Todavía no hay entrenamientos anotados.')+'<section class="card ppvac"><div class="fila" style="padding:0"><span class="ico">'+(I.info||'')+'</span><span><b>Tu progreso empieza con tu primer entrenamiento</b><span class="s">'+
    (sm?'Tenés '+smTxt()+'. ':'')+'Cuando marques un entrenamiento como hecho, acá vas a ver tu constancia, tu carga de trabajo y cómo subís de peso y de repeticiones.</span></span><span></span></div></section>';}
  var wHoy=S.filter(function(x){return x.hoy;})[0],heHoy=wHoy?wHoy.he:0,
-  hdT=(cer.length&&pl?he+' de '+pl+' entrenamientos hechos en '+cer.length+' semana'+(cer.length===1?' completa':'s completas'):
+  hdT=(cer.length&&pl?he+' de '+pl+' entrenamientos hechos en '+cer.length+' semana'+(cer.length===1?' terminada':'s terminadas'):
    heHoy?'Esta semana llevás '+heHoy+' entrenamiento'+(heHoy===1?'':'s')+' hecho'+(heHoy===1?'':'s'):S.some(function(w){return w.car&&w.car.length;})?'Por ahora tenés cardio anotado; la fuerza aparece cuando anotes tu primer entrenamiento':'Tu progreso aparece acá a medida que anotes tus entrenamientos')+
    (sm?'. Hay '+smTxt()+'.':'.');
  var s=hdP(hdT)+ppTabs()+
@@ -5584,8 +5596,8 @@ vMed=function(){
  var bot='<div class="bajo" style="margin:0 0 14px"><button type="button" class="pri" data-a="pesoHoy">'+I.mas+'Anotar mi peso</button></div>';
  var T=MEDT||(typeof PANEL==='undefined'||!PANEL?mdaDemoT():null);PMI.T=null;PMI.S=null;
  if(!T||!T.idx||!T.idx.length)return cab+'</div>'+bot+'<section class="card"><p class="sub">Todavía no hay medidas cargadas. Cuando tu entrenador te tome las medidas, vas a ver acá cada una con su gráfico.</p></section>';
- var N=T.idx.length,ulT=T.ultT!=null?T.ultT:T.idx[N-1],prox=T.proxD||new Date(String(T.fechas[ulT]).slice(0,10)+'T12:00:00');if(!T.proxD)prox.setDate(prox.getDate()+28);   /* 21 dic 2026 · la misma fecha que el aviso de Hoy (MEDT.proxD) */
- var s=cab+'<p>'+N+' toma'+(N===1?'':'s')+' · última el '+fCorta(T.fechas[ulT])+' · próxima el '+fCorta(prox.toISOString())+'</p></div>'+bot;
+ var N=T.idx.length,nT=T.nT!=null?T.nT:N,nP=T.nP||0,ulT=T.ultT!=null?T.ultT:T.idx[N-1],prox=T.proxD||new Date(String(T.fechas[ulT]).slice(0,10)+'T12:00:00');if(!T.proxD)prox.setDate(prox.getDate()+28);   /* 21 dic 2026 · la misma fecha que el aviso de Hoy (MEDT.proxD) */
+ var s=cab+'<p>'+(nT?nT+' toma'+(nT===1?'':'s')+' · última el '+fCorta(T.fechas[ulT])+' · próxima el '+fCorta(prox.toISOString()):'Todavía sin toma de medidas')+(nP?' · '+nP+' pesada'+(nP===1?'':'s')+(nT?'':', la última el '+fCorta(T.fechas[T.idx[N-1]])):'')+'</p></div>'+bot;
  /* 20 dic 2026 · Ricky: «quiero que el despliegue de las medidas sea como en la app del panel de entrenador… así como en la imagen».
     Dentro de «Protocolo ISAK»: las pestañas arriba; la medida elegida con su cambio desde la primera, el número grande y el gráfico;
     debajo los cuadritos de esa pestaña («Cada pliegue · desde la primera»), que eligen la medida. = medVista de Mi panel */
@@ -5600,10 +5612,10 @@ vMed=function(){
  var h='<div class="seg mda-tabs mpa-zs" role="tablist" aria-label="Qué medidas ver">'+tabs.map(function(x){return '<button type="button" role="tab" data-mdtab="'+x[0]+'" aria-pressed="'+(x[0]===PMA.tab)+'" aria-selected="'+(x[0]===PMA.tab)+'">'+x[1]+'</button>';}).join('')+'</div>';
  var xpM=!!sel.sum&&xpOnP(),xpT=sel.sum?'<p class="sub">La suma de los pliegues sigue la grasa debajo de la piel. Suma 6 pliegues: '+(T.S6&&T.S6.length?T.S6.join(', '):'tríceps, subescapular, supraespinal, abdominal, muslo y pantorrilla')+'. Las tomas que no tienen los 6 quedan sin suma.</p>':'';
  h+='<div class="mda-tit">'+(xpM?'<div class="ixt"><h3>'+mdaEsc(sel.n)+'</h3>'+infoBtn('medsum',sel.n)+'</div>':'<h3>'+mdaEsc(sel.n)+'</h3>')+(bs?'<span class="chip '+mdaCls(sel,d0)+'">'+mdaDt(d0)+(d0?un:'')+cuando+'</span>':'')+'</div>';
- if(bs)h+='<p class="mda-cmp">Primera toma ('+mdaMes(T,bs.a)+'): '+mdaCo(sel.v[bs.a])+' → <b>'+mdaCo(sel.v[bs.b])+un+'</b> '+mdaCuando(T,bs.b)+'</p>';
+ if(bs)h+='<p class="mda-cmp">'+(/^(masa corporal|peso)/.test(nrmP(sel.n||''))?'Primer peso':'Primera toma')+' ('+mdaMes(T,bs.a)+'): '+mdaCo(sel.v[bs.a])+' → <b>'+mdaCo(sel.v[bs.b])+un+'</b> '+mdaCuando(T,bs.b)+'</p>';
  if(xpM)h+=infoTxt('medsum',xpT);
  var d1=mdaR(sel.v[i]-sel.v[nn[0]]);
- h+='<div class="mda-big" data-cu="'+sel.v[i]+'">'+mdaCo(sel.v[i])+(u?' <span>'+mdaEsc(u)+'</span>':'')+'</div><p class="mda-sub">'+(i===nn[nn.length-1]?'Última toma':'Toma')+' · '+lab[i]+(i===nn[0]?' · la primera':i===nn[nn.length-1]?'':' · '+mdaDt(d1)+(d1?un:'')+' desde la primera')+'</p>';
+ h+='<div class="mda-big" data-cu="'+sel.v[i]+'">'+mdaCo(sel.v[i])+(u?' <span>'+mdaEsc(u)+'</span>':'')+'</div><p class="mda-sub">'+(/^(masa corporal|peso)/.test(nrmP(sel.n||''))?(i===nn[nn.length-1]?'Último peso':'Peso'):(i===nn[nn.length-1]?'Última toma':'Toma'))+' · '+lab[i]+(i===nn[0]?' · la primera':i===nn[nn.length-1]?'':' · '+mdaDt(d1)+(d1?un:'')+' desde la primera')+'</p>';
  h+=nn.length>1?mdaGraf(sel,lab,{sel:i,fx:fx,glo:PMA.glo===PMA.sel+'|'+i}):'<p class="sub" style="margin:10px 0">Una sola toma: el gráfico aparece desde la segunda.</p>';
  /* los cuadritos: en Pliegues sin la suma, y los 8 pliegues ISAK siempre (el que no se midió, «sin medir»); en Perímetros primero
     muslo, pantorrilla, brazo relajado y brazo contraído */
@@ -6029,8 +6041,8 @@ function pgcCarga(P){try{var c=P.cx.c,cid=c.id,Z=P._cg||(P._cg=cgZ(c)),K=P._gbK|
   else if(r.no&&(r.no.aus||/^(falta|viaje|lesion|enfermedad)$/.test(r.no.k)||r.no.fuente!=='datos'))r.cae={pct:null,col:r.no.col};});   /* 17 dic 2026 · falta parcial, viaje, lesión y enfermedad, aunque haya entrenado */
  R.forEach(function(r,i){if(K2&&r.sem===K2.m.sem)iC=i;
   if(cv==='series'){r.v=r.s?r.s+(r.s===1?' serie efectiva':' series efectivas'):(r.aus?'Sin entrenamiento registrado':'Sin series');r.l=r.s?'Días entrenados|'+r.dias:'';}
-  else if(cv==='volint'){r.v=r.aus||!r.ton||!(r.s>0)?'Sin volumen':PROGCLI.miles(r.ton)+' kg'+(r.dv!=null?' ('+(r.dv>0?'+':r.dv<0?'−':'')+Math.abs(r.dv)+' %)':'');
-   r.l='Intensidad|'+(r.int==null?'—':cgF1(r.int)+' %')+'|var(--grn)\nSeries|'+r.s+(r.hoy?'\nEn curso|todavía no cerró':'')+(r.cae&&r.cae.sin?'\nSin motivo anotado|bajó 10 % o más':'');}
+  else if(cv==='volint'){r.v=r.aus||!r.ton||!(r.s>0)?'Sin volumen':PROGCLI.miles(r.ton)+' kg';
+   r.l=(r.dv!=null&&r.s>0?'Contra la semana anterior|'+(r.dv>0?'+':r.dv<0?'−':'')+Math.abs(r.dv)+' %\n':'')+'Intensidad|'+(r.int==null?'—':cgF1(r.int)+' %')+'|var(--grn)\nSeries|'+r.s+(r.hoy?'\nEn curso|todavía no cerró':'')+(r.cae&&r.cae.sin?'\nSin motivo anotado|bajó 10 % o más':'');}
   else{var d=r.d;r.v=!(r.s>0)?(r.aus?'Sin entrenamiento registrado':'Sin series'):'RIR '+cgF1(r.rir);
    r.l=r.s>0?((Z.tope!=null?'Techo clínico|RIR '+cgF1(Z.tope):(r.b?'Previsto|'+r.b.txt:'Previsto|ventana de descarga'))+(r.est?'\nLectura|'+(r.est==='ok'?'dentro de lo previsto':r.est==='warn'?'algo fuera':'más cerca del fallo')+'|'+(r.est==='ok'?'var(--grn)':r.est==='warn'?'var(--yel)':'var(--red)'):'')+
     (d?'\nSeries con RIR|'+d.conRir+' de '+d.n+(d.conRir?'\nRIR 0-1 · 2 · 3+|'+Math.round(d.b01/d.conRir*100)+' · '+Math.round(d.b2/d.conRir*100)+' · '+Math.round(d.b3/d.conRir*100)+' %':''):'')):'';}
@@ -6047,8 +6059,8 @@ function pgcCarga(P){try{var c=P.cx.c,cid=c.id,Z=P._cg||(P._cg=cgZ(c)),K=P._gbK|
   else{var rw=K2.row||{},e=rw.est;res='<div class="cgk"><b>'+cgF1(m.rir)+'</b><span>RIR promedio</span>'+(Z.tope!=null?'<span class="chip">techo RIR '+cgF1(Z.tope)+'</span>':rw.b?'<span class="chip">previsto '+esc(rw.b.txt)+'</span>':'')+
    (e?'<span class="chip '+(e==='ok'?'ok':e==='warn'?'wa':'no')+'">'+(e==='ok'?'dentro de lo previsto':e==='warn'?'algo fuera':'más cerca del fallo')+'</span>':'')+'</div>';}
   res='<div class="cgr"><small>'+esc(cap)+'</small><div class="cgkk">'+res+'</div></div>';}
- var lock=(falta&&cv!=='esfuerzo')?'<p class="mu cglock">Para comparar hacen falta 2 semanas completas con entrenamientos anotados'+(cer?' (llevás '+cer+')':'')+'.</p>':'',
-  leg=cv==='volint'?'<p class="cgleg"><span><i class="cgl-v"></i>Volumen total</span><span><i class="cgl-i"></i>Intensidad</span><span><i class="cgl-h"></i>En curso</span></p>':
+ var lock=(falta&&cv!=='esfuerzo')?'<p class="mu cglock">Para comparar hacen falta 2 semanas terminadas con entrenamientos anotados'+(cer?' (llevás '+cer+')':'')+'.</p>':'',
+  leg=cv==='volint'?'<p class="cgleg"><span><i class="cgl-v"></i>Volumen total</span><span><i class="cgl-i"></i>Intensidad</span><span><i class="cgl-h"></i>En curso</span>'+(R.length<=12&&R.some(function(r){return r.s>0&&r.cae&&r.cae.pct!=null;})?'<span>−% en la barra: contra la semana anterior</span>':'')+'</p>':
    cv==='esfuerzo'?'<p class="cgleg"><span><i class="cgl-z"></i>Zona prevista</span>'+(Z.tope!=null?'<span><i class="cgl-t"></i>Techo clínico</span>':'')+'<span><i class="cgl-p"></i>Arriba = más cerca del fallo</span></p>':
    '<p class="cgleg"><span><i class="cgl-v"></i>Series efectivas</span><span><i class="cgl-h"></i>En curso</span>'+(R.some(function(r){return r.no;})?'<span><i class="cgl-s"></i>Con motivo</span>':'')+'</p>',
   ik='mp-cg-'+cv+'-'+cid,bid='cgb-'+String(cid).replace(/[^\w-]/g,'_');
@@ -6197,7 +6209,7 @@ var TDIR=(function(){
   'Series esta semana':{tab:'pro',pp:'carga',cg:'series',a:'Progreso, Carga de trabajo, series efectivas de esta semana'},
   'Kilos levantados':{tab:'pro',pp:'carga',cg:'volint',a:'Progreso, Carga de trabajo, volumen por intensidad de esta semana'},
   'Esfuerzo':{tab:'pro',pp:'carga',cg:'esfuerzo',a:'Progreso, Carga de trabajo, esfuerzo de esta semana'},
-  'Racha':{tab:'pro',pp:'carga',sel:'#view section.hm',a:'Progreso, Constancia, tus semanas completas'},
+  'Racha':{tab:'pro',pp:'carga',sel:'#view section.hm',a:'Progreso, Constancia, tu racha de semanas'},
   'Último récord':{tab:'pro',pp:'ej',rec:1,a:'Progreso, Ejercicios, el gráfico del ejercicio del récord'},
   'Cardio esta semana':{tab:'pro',pp:'cz',h3:'Minutos por semana',a:'Progreso, Cardio, minutos por semana'},
   'Peso':{tab:'med',md:'masa',mds:'Masa corporal',a:'Medidas, masa corporal'},
