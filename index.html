@@ -1474,6 +1474,41 @@ html.claro #timer,html.claro #mini,html.claro input{font-variant-numeric:tabular
 @media (display-mode: standalone){html.claro body::before{background:#0e1a2b}}
 </style></head><body>
 <div class="splash" id="splash" aria-hidden="true"><div class="in"><div class="sp-tile"><svg viewBox="0 0 100 100"><defs><linearGradient id="gSp" x1="0" y1="1" x2="1" y2="0"><stop offset="0" style="stop-color:var(--a1)"/><stop offset="1" style="stop-color:var(--cya)"/></linearGradient></defs><path class="sp-draw" d="M19.2 82 L50 20 L80.8 82 M19.2 82 L25.3 23.2 L50 82 L74.7 23.2 L80.8 82" pathLength="240" fill="none" stroke="url(#gSp)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="sp-wm"><b>A medida</b><span>ENTRENAMIENTO INTEGRAL</span></div></div></div><script>
+/* 21 dic 2026 · salida de seguridad del arranque. La presentación la saca el código principal; si ese código falla al arrancar, la
+   presentación quedaba fija encima (o, con el plan de un cliente, la pantalla en blanco) y no se podía tocar nada.
+   Este bloque va solo y ANTES del código principal, y no usa nada de él. Mira una vez por segundo y cuenta recién cuando la página
+   terminó de llegar y con la app a la vista: un teléfono lento, sin señal o con la app en segundo plano no gasta los 7 segundos
+   (la salida normal de la presentación tarda 6 como mucho).
+   · Hay algo dibujado: si la presentación sigue puesta, la saca y termina.
+   · No hay nada dibujado: «No pudimos abrir la app» con «Reintentar». Si la app llega a dibujarse después, el aviso se va solo.
+   · «Cargando tu plan…» sin la presentación encima es una espera normal (tiene su propio aviso): se sigue mirando sin mostrar nada.
+   Reintentar sólo recarga cuando lo tocan, y no toca nada de lo guardado. Va con ?reint=<hora> para que la copia del navegador no
+   devuelva la misma versión con el error: el service worker pide la app a la red y, sin internet, abre la guardada igual que siempre. */
+(function(){
+ var n=0,vacia=0,av=null,otra=false,rel;
+ try{if(/[?&]reint=\d+/.test(location.search)){otra=true;history.replaceState(history.state,'',location.pathname+location.search.replace(/[?&]reint=\d+/g,'').replace(/^&/,'?')+location.hash);}}catch(e){}
+ function el(id){return document.getElementById(id);}
+ function dibujada(){var v=el('view'),c=document.querySelectorAll('.conx'),i;if(v&&v.firstElementChild)return true;
+  for(i=0;i<c.length;i++)if(c[i].id!=='cargaX'&&c[i].id!=='arrX')return true;return false;}
+ function reintentar(){var b=el('arrB'),t=el('arrT');
+  if(navigator.onLine===false&&!(navigator.serviceWorker&&navigator.serviceWorker.controller)){t.textContent='No hay internet. Conectate y tocá «Reintentar».';return;}
+  b.disabled=true;b.textContent='Abriendo…';setTimeout(function(){b.disabled=false;b.textContent='Reintentar';},10000);
+  var s=location.search.replace(/[?&]reint=\d+/g,'').replace(/^&/,'?');location.replace(location.pathname+s+(s?'&':'?')+'reint='+Date.now()+location.hash);}
+ function avisar(){if(av)return;av=document.createElement('div');av.id='arrX';av.className='conx';av.style.zIndex='10000';
+  av.setAttribute('role','alertdialog');av.setAttribute('aria-modal','true');av.setAttribute('aria-labelledby','arrH');av.setAttribute('aria-describedby','arrT');
+  av.innerHTML='<div class="conx-in"><span class="conx-lg"><b>A medida</b><small>Entrenamiento integral</small></span><h1 id="arrH" tabindex="-1" style="outline:none">No pudimos abrir la app</h1>'+
+   '<p id="arrT" role="status">Lo que anotaste sigue guardado en este celular. '+(otra?'Si vuelve a pasar, avisale a tu entrenador.':'Tocá «Reintentar» para abrirla de nuevo.')+'</p><button type="button" class="pri full" id="arrB">Reintentar</button></div>';
+  document.body.appendChild(av);el('arrB').addEventListener('click',reintentar);try{el('arrH').focus({preventScroll:true});}catch(e){}}
+ function mirar(){if(document.readyState==='loading'||document.hidden)return;n++;
+  var sp=el('splash'),puesta=!!sp&&!sp.classList.contains('out');
+  if(dibujada()){if(puesta&&n<7)return;if(puesta)sp.classList.add('out');if(av&&av.parentNode)av.parentNode.removeChild(av);clearInterval(rel);return;}
+  if(n<7||av)return;
+  if(puesta){avisar();return;}
+  if(el('cargaX')){vacia=0;return;}
+  if(++vacia>=3)avisar();}
+ rel=setInterval(mirar,1000);
+})();
+</script><script>
 /* Presentación «Pulso de luz» (elegida por Ricky el 20 dic 2026): una línea de electrocardiograma cruza la pantalla con una
    chispa de luz en la punta y dibuja el logo; sale una onda del ícono y el nombre aparece letra por letra.
    Uso: plPresentar(raiz, {tile, wm, marca:'am'|'flecha', vars:{c1,c2,rgb,t1,t2,bd,tx,f}}).
@@ -4364,7 +4399,7 @@ vMed=function(){if(!MEDT)return vMed0();var m=U.med,s='<div class="hd"><div clas
  var nom={s6:'Pliegues (suma de '+((MEDT&&MEDT.nPl)||8)+')',peso:'Peso',cint:'Cintura',brazo:'Brazo'}[m.graf],u={s6:'mm',peso:'kg',cint:'cm',brazo:'cm'}[m.graf];
  s+='<div class="sh"><h2>Evolución</h2></div><section class="card"><h3>'+nom+'</h3><p class="sub">Toma a toma, en '+u+'.</p><div style="margin-top:8px">'+linea(SERIE[m.graf],TOMAS,{col:m.graf==='s6'?'var(--cya)':'var(--a1)',aria:'Evolución de '+nom})+'</div>'+(m.graf==='s6'?'<p class="sub">Los pliegues miden la grasa debajo de la piel. Los toma tu entrenador.</p>':'')+'</section>';
  s+='<div class="sh"><h2>Todas las medidas</h2><button type="button" data-a="medT">'+(m.tabla?'Ocultar':'Ver tabla')+'</button></div>';
- if(m.tabla){var ix=MEDT.idx.slice(-3),cols=ix.map(function(i){return fCorta(MEDT.fechas[i]);}),G=[['Básicas',function(f){return /^(masa corporal|peso|talla)/.test(nrmP(f.n));}],['Pliegues (mm)',function(f){return f.u==='mm';}],['Perímetros (cm)',function(f){return f.u==='cm'&&!/humero|biestiloideo|femur|talla/.test(nrmP(f.n));}],['Diámetros (cm)',function(f){return /humero|biestiloideo|femur/.test(nrmP(f.n));}]];
+ if(m.tabla){var ix=MEDT.idx.slice(-3),cols=ix.map(function(i){return fCorta(MEDT.fechas[i]);}),G=[['Básicas',function(f){return /^(masa corporal|peso|talla|envergadura)/.test(nrmP(f.n));}],['Pliegues (mm)',function(f){return f.u==='mm';}],['Perímetros (cm)',function(f){return f.u==='cm'&&!/humero|biestiloideo|femur|talla/.test(nrmP(f.n));}],['Diámetros (cm)',function(f){return /humero|biestiloideo|femur/.test(nrmP(f.n));}]];
   var usados={},filas='';G.forEach(function(g){var L=MEDT.F.filter(function(f){return !usados[f.n]&&g[1](f);});if(!L.length)return;filas+='<tr class="g"><td colspan="'+(cols.length+1)+'">'+g[0]+'</td></tr>';
    L.forEach(function(f){usados[f.n]=1;filas+='<tr><td>'+f.n+'</td>'+ix.map(function(i){return '<td>'+(f.v[i]==null?'—':co(f.v[i]))+'</td>';}).join('')+'</tr>';});
    if(g[0]==='Pliegues (mm)')filas+='<tr class="t"><td>Σ '+(MEDT.nPl||'')+'</td>'+ix.map(function(i){return '<td>'+(MEDT.sum[MEDT.idx.indexOf(i)]==null?'—':co(MEDT.sum[MEDT.idx.indexOf(i)]))+'</td>';}).join('')+'</tr>';});
@@ -5112,10 +5147,10 @@ vPro=function(){if(!PANEL)return vPro0();var S=semanasP(),RS=PROGCLI.resumen(S,c
    Efectos sólo al entrar a una pestaña o a una medida; tocar una toma no anima; quieto con movimiento reducido.
    Usa MEDT (medP de panel.js), medBaja, co, fCorta, MESC, nrmP. Sin comentarios de doble barra. */
 function medBaja(f){return !!f&&(f.u==='mm'||f.sum||/cintura|cadera|abdom/.test(nrmP(f.n)));}
-var GMED=[['Básicas',function(f){return /^(masa corporal|peso|talla)/.test(nrmP(f.n));}],['Pliegues (mm)',function(f){return f.u==='mm';}],['Perímetros (cm)',function(f){return f.u==='cm'&&!/humero|biestiloideo|femur|talla/.test(nrmP(f.n));}],['Diámetros (cm)',function(f){return /humero|biestiloideo|femur/.test(nrmP(f.n));}],['Otras',function(){return true;}]];
+var GMED=[['Básicas',function(f){return /^(masa corporal|peso|talla|envergadura)/.test(nrmP(f.n));}],['Pliegues (mm)',function(f){return f.u==='mm';}],['Perímetros (cm)',function(f){return f.u==='cm'&&!/humero|biestiloideo|femur|talla/.test(nrmP(f.n));}],['Diámetros (cm)',function(f){return /humero|biestiloideo|femur/.test(nrmP(f.n));}],['Otras',function(){return true;}]];
 var PMA={tab:null,sel:null,t:null,base:'pri',fx:true,sube:false,glo:'',kt:0};   /* glo y kt: el globito y el foco del gráfico (= ST de Mi panel) */
 var MDA_TABS=[['masa','Masa corporal'],['plieg','Pliegues'],['peri','Perímetros'],['dia','Diámetros'],['otras','Otras']];
-function mdaTab(f){var n=nrmP(f.n);if(f.sum||f.u==='mm')return 'plieg';if(/^(masa corporal|peso|talla)/.test(n))return 'masa';if(/humero|biestiloideo|femur/.test(n))return 'dia';if(f.u==='cm')return 'peri';return 'otras';}
+function mdaTab(f){var n=nrmP(f.n);if(f.sum||f.u==='mm')return 'plieg';if(/^(masa corporal|peso|talla|envergadura)/.test(n))return 'masa';if(/humero|biestiloideo|femur/.test(n))return 'dia';if(f.u==='cm')return 'peri';return 'otras';}
 function mdaR(v){return Math.round(v*10)/10;}
 function mdaCo(v){return co(mdaR(v));}
 function mdaEsc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
