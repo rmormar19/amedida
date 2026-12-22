@@ -4344,7 +4344,7 @@ function hoy6(ses,h){var S=stat6(ses),tit=titDia(ses.grupo)||(S.sc?'Cardio':'Ent
   return sec('ok',cab6(I.chk,'ok',tit,nm+' · hiciste solo cardio',OK6())+
    est6('',I.chk,'Hoy hiciste solo cardio','Cuenta como entrenado.'+(so.g?(so.a?' '+so.g+' pasó al '+String(so.a).toLowerCase()+'.':' '+so.g+' no se recupera esta semana.'):''))+chips6(S)+mod6(ses,S,{tag:TAGOK6()}));}
  /* 14 nov 2026 · ya hecha (la terminó el cliente o la marcó el entrenador): «Hecho», sin desplegable ni minutos estimados */
- if(hecho)return sec('ok hecho',cab6(I.chk,'ok',tit,nm+' · '+(U.ses.fin?(U.esf?'esfuerzo '+U.esf+' de 10':'terminada'):'la anotó tu entrenador'),OK6())+
+ if(hecho)return sec('ok hecho',cab6(I.chk,'ok',tit,nm+' · '+(U.ses.fin?(U.esf?'esfuerzo '+U.esf:'terminada'):'la anotó tu entrenador'),OK6())+
   est6('',I.chk,U.ses.fin?'Terminaste la sesión':'Registrada por tu entrenador','Ya cuenta en tu semana y en tu progreso')+chips6(S)+mod6(ses,S,{tag:TAGOK6()})+
   acc6((U.ses.fin?hdb6('resumen','','Ver tu resumen','Récords y comparación con la semana pasada'):'')+(S.nej?hdb6('sesion','','Ver la sesión',sDe6(S)+' con lo anotado'):'')));
  /* la marcó como falta */
