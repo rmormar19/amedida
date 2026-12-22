@@ -1409,6 +1409,9 @@ html.claro .hs{box-shadow:0 1px 2px rgba(14,26,43,.06)}html.claro .hs.sel{box-sh
 .ib.syp{width:auto;padding:0 10px 0 8px;gap:5px;display:inline-flex;align-items:center;border-radius:99px}
 .ib.syp .syt{font-size:11.5px;font-weight:700;color:var(--tx3);white-space:nowrap}
 .ib.syp.pend .syt{color:var(--yel,#ef8d45)}
+/* 22 dic 2026 · con «Sin enviar (N)» o «Sin guardar (N)» no entraba: se esconde el subtítulo y el círculo no se aplasta */
+.logo.corto .lg2 small{display:none}.logo.corto .lg2 b{white-space:nowrap}.logo.corto,.logo.corto i,.ib.syp.pend,.ib.syp.pend~.ib,.ib.syp.pend~.yo{flex:none}
+@media (max-width:374px){.ib.syp.pend{padding:0 10px}.ib.syp.pend svg{display:none}}@media (max-width:340px){.logo.corto .lg2{display:none}}
 .tile .gfal,.tile .gok{line-height:1.35}
 .ej .ob.ind{display:block;margin-top:4px;color:var(--a1);font-weight:600}
 .hoyl .sx b{white-space:normal;text-align:right;line-height:1.3;overflow-wrap:anywhere}
@@ -2097,7 +2100,9 @@ function vRnueva(){var n=NOTIFS[U.rn]||NOTIFS[0];if(!n)return '<p class="sub">Si
   n.ejercicios.map(function(e,i){var lf=lamDe(e.n),nk=NOTIFS.indexOf(n);return '<'+(lf?'button type="button" data-a="ficha" data-v="'+lf+'|n'+nk+'-'+i+'"':'div')+' class="rnx'+(lf?' tq':'')+'" style="animation-delay:'+(i*70)+'ms">'+(lf?'<span class="rnl">'+lamina(lf,e.n)+(esAnim(lf)?'<i>'+ICPLAY+'</i>':'')+'</span>':'<span class="rnn">'+(i+1)+'</span>')+'<span><b>'+e.n+'</b><span class="s">'+(txtEj(e)||(e.s+' × '+e.r+' · '+co(e.kg)+' '+(e.u||'kg')+' · RIR '+e.rir))+'</span></span>'+(lf?I.der:'')+'</'+(lf?'button':'div')+'>';}).join('')+'</div></section>'+
   (n.cardio&&n.cardio.length?'<section class="card"><div class="ct"><h3>Cardio</h3></div>'+n.cardio.map(function(c){return '<div class="rnx"><span class="rnn">♥</span><span><b>'+c.tipo+' · '+c.cant+(c.modo==='km'?' km':' min')+'</b><span class="s">'+(PANEL?zonaTxt(c.zona):'Zona '+c.zona)+(c.cuando?' · '+(CUANDO_TXT[c.cuando]||c.cuando):'')+(c.inclinacion?' · inclinación '+c.inclinacion:'')+'</span></span></div>';}).join('')+'</section>':'')+'<p class="mu" style="font-size:12.5px;margin:10px 2px 0">Tocá un ejercicio para ver cómo se hace. Ya quedó cargada en tu calendario. El día que te toca aparece en Hoy con el botón para empezar.</p><div class="bajo"><button type="button" class="sec" data-a="tab" data-v="hoy">Más tarde</button><button type="button" class="pri" data-a="rnOk">Entendido</button></div>';}
 var HOJAS_EXTRA=function(h){var s='';
- if(h.t==='cola')s='<h2>Envíos a tu entrenador</h2><p class="sub">'+(COLA.length?'Lo que anotaste en la app se manda solo a tu entrenador apenas haya internet.':'Lo que anotás en la app (series, comidas, medidas) le llega solo a tu entrenador.')+'</p><div class="lista" style="margin-top:8px">'+(COLA.length?COLA.slice(0,30).map(function(c){return '<div class="sx"><span>'+c.txt+'</span><b class="mu" style="font-weight:500">'+hhmm(c.t)+'</b><span></span></div>';}).join(''):'<p class="sub" style="padding:12px 0">✓ Todo enviado: no queda nada por mandar.</p>')+'</div><button type="button" class="pri full" style="margin-top:12px" data-a="cerrar">Listo</button>';
+ /* 22 dic 2026 · con algo rechazado (real.js) dice arriba lo mismo que la tarjeta de Hoy, y eso no figura entre lo que se manda solo */
+ var rz=h.t==='cola'&&typeof rechCard==='function'&&typeof RECHAZADO!=='undefined'?rechCard(true):'',cl=h.t==='cola'?COLA.filter(function(c){return !(c&&c.rech);}):[],falta=typeof ENV!=='undefined'&&ENV&&ENV.length>0;
+ if(h.t==='cola')s='<h2>Envíos a tu entrenador</h2>'+(rz?'<div style="margin-top:10px">'+rz+'</div>':'')+(rz&&!cl.length?'':'<p class="sub"'+(rz?' style="margin-top:14px"':'')+'>'+(rz?(falta?'Lo demás que anotaste se manda solo a tu entrenador apenas haya internet.':'Lo demás que anotaste:'):cl.length?'Lo que anotaste en la app se manda solo a tu entrenador apenas haya internet.':'Lo que anotás en la app (series, comidas, medidas) le llega solo a tu entrenador.')+'</p>')+'<div class="lista" style="margin-top:8px">'+(rz&&!cl.length?'':cl.length?cl.slice(0,30).map(function(c){return '<div class="sx"><span>'+c.txt+'</span><b class="mu" style="font-weight:500">'+hhmm(c.t)+'</b><span></span></div>';}).join(''):'<p class="sub" style="padding:12px 0">✓ Todo enviado: no queda nada por mandar.</p>')+'</div><button type="button" class="pri full" style="margin-top:12px" data-a="cerrar">Listo</button>';
  if(h.t==='notifs')s='<h2>Notificaciones</h2><div class="lista" style="margin-top:8px">'+(NOTIFS.length?NOTIFS.map(function(n,i){return '<button type="button" class="fila" data-a="abrirNotif" data-v="'+i+'"><span class="ico">'+I.campana+'</span><span><b>'+n.titulo+'</b><span class="s">'+n.cuerpo+' · '+hhmm(n.t)+'</span></span>'+(n.leida?'<span></span>':'<span class="ndot"></span>')+'</button>';}).join(''):'<p class="sub" style="padding:12px 0">Todavía no tenés notificaciones. Cuando tu entrenador te cargue una rutina, te llega acá.</p>')+'</div><button type="button" class="pri full" style="margin-top:12px" data-a="cerrar">Listo</button>';
  return s;};
 /* lo que se anota en la cola: corre después del manejador principal */
@@ -2438,9 +2443,11 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
   reg.addEventListener('updatefound',function(){var w=reg.installing;if(!w)return;w.addEventListener('statechange',function(){if(w.state==='installed'&&navigator.serviceWorker.controller)esperando(w);});});
   setInterval(function(){reg.update().catch(function(){});},60*60*1000);
  }).catch(function(){});
- var recargado=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(recargado)return;recargado=true;location.reload();});
+ var recargado=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(recargado)return;recargado=true;
+  /* 21 dic 2026 · con cosas sin mandar que no entraron en el celular (real.js) la recarga queda pendiente: se hace apenas se liberan y no se está anotando */
+  var espero=false;(function recarga(){var ae=document.activeElement;if(window.__AM_NORECARGAR||(espero&&((typeof U!=='undefined'&&U.ses&&U.ses.on)||(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))))){espero=true;setTimeout(recarga,4000);return;}location.reload();})();});
  /* 19 nov 2026 · la versión nueva pregunta si hay una sesión en curso (o se está escribiendo): si nadie contesta (página vieja) se pone sola */
- navigator.serviceWorker.addEventListener('message',function(e){if(e.data!=='am-ocupado?'||!e.ports||!e.ports[0]||window.__amNoResponder)return;var ae=document.activeElement;e.ports[0].postMessage({ocupado:!!((typeof U!=='undefined'&&U.ses&&U.ses.on)||(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))});});});
+ navigator.serviceWorker.addEventListener('message',function(e){if(e.data!=='am-ocupado?'||!e.ports||!e.ports[0]||window.__amNoResponder)return;var ae=document.activeElement;e.ports[0].postMessage({ocupado:!!(window.__AM_NORECARGAR||(typeof U!=='undefined'&&U.ses&&U.ses.on)||(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))});});});
 }
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();PWA.evt=e;if(U.tab==='hoy'&&!U.pila.length)render();});
 window.addEventListener('appinstalled',function(){PWA.evt=null;PWA.sola=true;toast('A medida quedó instalada');render();});
@@ -2449,9 +2456,9 @@ function avisoVersion(){if(document.getElementById('nver'))return;document.body.
  /* 18 nov 2026 · Ricky: que se actualice sola de verdad (antes decía «en un segundo» pero esperaba el toque). Salvo en medio
     de una sesión o escribiendo: ahí espera a que termine, para no recargarle la pantalla mientras anota. */
  var t=document.getElementById('nverTx');
- (function intentar(){if(!PWA.nueva)return;var ae=document.activeElement,ocup=(typeof U!=='undefined'&&U.ses&&U.ses.on)||(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName));
+ (function intentar(){if(!PWA.nueva)return;var ae=document.activeElement,ocup=window.__AM_NORECARGAR||(typeof U!=='undefined'&&U.ses&&U.ses.on)||(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName));
   if(ocup){if(t)t.textContent=(typeof U!=='undefined'&&U.ses&&U.ses.on)?'Se actualiza cuando termines la sesión.':'Se actualiza en un momento.';setTimeout(intentar,4000);return;}
-  if(t)t.textContent='Se actualiza en un segundo.';setTimeout(function(){var ae2=document.activeElement;if(PWA.nueva&&!(typeof U!=='undefined'&&U.ses&&U.ses.on)&&!(ae2&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae2.tagName)))PWA.nueva.postMessage('saltar');else intentar();},1200);})();}
+  if(t)t.textContent='Se actualiza en un segundo.';setTimeout(function(){var ae2=document.activeElement;if(PWA.nueva&&!window.__AM_NORECARGAR&&!(typeof U!=='undefined'&&U.ses&&U.ses.on)&&!(ae2&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae2.tagName)))PWA.nueva.postMessage('saltar');else intentar();},1200);})();}
 /* tarjeta en Hoy: sólo si todavía no está instalada */
 function instalarCard(){if(PWA.sola||noInst())return '';if(!PWA.evt&&!PWA.ios)return '';
  return '<div class="inst"><span class="ii">'+LOGO+'</span><span><b>Instalá A medida en tu celular</b><span class="s">Queda con su ícono en el inicio, se abre a pantalla completa y funciona sin internet.</span></span><div class="ib2"><button type="button" class="pri" data-a="instalar">Instalar</button><button type="button" class="sec" data-a="instNo">Ahora no</button></div></div>';}
@@ -2843,7 +2850,7 @@ function pintarTimer(){var el=document.getElementById('timer'),push=U.pila[U.pil
  el.innerHTML='<svg viewBox="0 0 52 52" width="52" height="52" aria-hidden="true"><circle cx="26" cy="26" r="22" fill="none" stroke="var(--line2)" stroke-width="5"/><circle cx="26" cy="26" r="22" fill="none" stroke="var(--a1)" stroke-width="5" stroke-linecap="round" transform="rotate(-90 26 26)" stroke-dasharray="'+(C*U.t.s/U.t.T).toFixed(1)+' '+C+'"/><text x="26" y="30.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--tx)">'+mmss(U.t.s)+'</text></svg><div><b>Descanso</b><span class="s">'+U.t.txt+'</span></div><button type="button" class="bt" data-a="mas15">+15 s</button><button type="button" class="bt" data-a="saltar">Saltar</button>';}
 
 /* ---------- acciones ---------- */
-function toast(t){var d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove();},1800);}
+function toast(t,ms){var d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove();},ms||1800);}
 function irArriba(){window.scrollTo(0,0);}
 document.addEventListener('click',function(ev){var b=ev.target.closest('[data-a]');if(!b)return;var a=b.dataset.a,v=b.dataset.v;
  if(b.id==='tMod')return;
@@ -4078,7 +4085,7 @@ window.AM_PANEL=function(c,opt){opt=opt||{};if(!c)return;aTotalRutP(c);var prime
  try{setModelo((c.datos&&c.datos.sexo)||(window.REAL&&REAL.g)||'');}catch(e){}
  if(primera&&U.cal){U.cal.sel=kd(HOYC);U.cal.mes=calIdx(HOYC);U.cal.mx=Math.max(U.cal.mx||0,calIdx(HOYC));}   /* 3 dic 2026: mes continuo desde enero de 2026 (cal_nuevo.js) */
  /* medidas */
- MED_RAW=c.medidas;medP(medConPend(c.medidas));
+ medPon(c.medidas);   /* 21 dic 2026 · una medida rota no corta lo que sigue */
  /* aviso de rutina cambiada (no en la primera carga ni en días que ya pasaron) */
  if(!primera&&!opt.silencio){dias.forEach(function(d){var k=nrmP(d.dia),i=iDia(d.dia);if(antes[k]===firmas[k])return;
   var f=fechaDia(d,lunH);if(+f<+HOYC||d.estado==='verde')return;
@@ -4094,6 +4101,14 @@ var MED_RAW=null,PESO_PEND='amedida-peso-pend';
 function pesoPendL(){try{var L=JSON.parse(localStorage.getItem(PESO_PEND)||'[]');return Array.isArray(L)?L:[];}catch(e){return [];}}
 function pesoPend(v){var f=hoyISO(),L=pesoPendL().filter(function(p){return p.f!==f;});L.push({f:f,v:v,t:Date.now()});try{localStorage.setItem(PESO_PEND,JSON.stringify(L));}catch(e){}
  if(PANEL)medP(medConPend(MED_RAW));}
+/* 21 dic 2026 · las medidas tal como vienen. Sólo si así no se pueden armar se saca lo roto: primero las filas vacías y después, de la última para
+   atrás y de a una, las tomas con la fecha mal escrita, hasta que se arma */
+function medPon(m){var va=function(x){MED_RAW=x;try{medP(medConPend(x));return true;}catch(e){return false;}};if(va(m))return;
+ if(!m||!Array.isArray(m.fechas)||!Array.isArray(m.filas)){MED_RAW=null;medP(null);return;}
+ m=Object.assign({},m,{filas:m.filas.filter(function(f){return f&&typeof f==='object';}).map(function(f){return Object.assign({},f,{valores:Array.isArray(f.valores)?f.valores:[]});})});
+ while(!va(m)){var k=m.fechas.length-1;while(k>=0&&medFechaOk(m.fechas[k]))k--;if(k<0){MED_RAW=null;medP(null);return;}
+  var sin=function(_,i){return i!==k;};m=Object.assign({},m,{fechas:m.fechas.filter(sin),filas:m.filas.map(function(f){return Object.assign({},f,{valores:f.valores.filter(sin)});})});}}
+function medFechaOk(f){var s=String(f||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(new Date(s+'T12:00:00'));}
 function medConPend(m){var L=pesoPendL();if(!L.length)return m;var esP=function(f){return /^(masa corporal|peso)/.test(nrmP(f.nombre||''));};
  var M={fechas:((m&&m.fechas)||[]).slice(),filas:((m&&m.filas)||[]).map(function(f){return {nombre:f.nombre,unidad:f.unidad,valores:(f.valores||[]).slice()};})};
  var fp=M.filas.filter(esP)[0],quedan=[];
@@ -6147,12 +6162,12 @@ var TDIR=(function(){
 var REAL=null,CLAVE_REAL='amedida-real',CLAVE_ENV='amedida-envios',CLAVE_RC='amedida-real-c';
 (function(){var q=new URLSearchParams(location.search),c=q.get('c'),p=q.get('p'),g=(q.get('g')||'').toLowerCase();
  /* app de prueba de Ricky (7 nov 2026): ?prueba=1 saca el link de cliente guardado en este celular y deja la app con su rutina; abrir un link de cliente la saca del modo prueba */
- try{if(q.get('prueba')==='1'){localStorage.setItem('amedida-prueba','1');[CLAVE_REAL,CLAVE_RC,CLAVE_ENV,'amedida-panel-h','amedida-ses-v1','amedida-notas-v1','amedida-baja','amedida-antropo','amedida-mol-loc','amedida-mol-ses','amedida-pas-v1','amedida-pas-hecho','amedida-agr-v1','amedida-cam-v1','amedida-cam-sin','amedida-des-v1','amedida-falta','amedida-falta-ent' /* 6 dic 2026 · falta del cliente */,'amedida-solo','amedida-movs','amedida-peso-pend','amedida-enviado','amedida-real-v' /* 12 dic 2026 · revisión: también son de cada cliente */].forEach(function(k){localStorage.removeItem(k);});}
+ try{if(q.get('prueba')==='1'){localStorage.setItem('amedida-prueba','1');[CLAVE_REAL,CLAVE_RC,CLAVE_ENV,'amedida-rechazado','amedida-envios-mal','amedida-panel-h','amedida-ses-v1','amedida-notas-v1','amedida-baja','amedida-antropo','amedida-mol-loc','amedida-mol-ses','amedida-pas-v1','amedida-pas-hecho','amedida-agr-v1','amedida-cam-v1','amedida-cam-sin','amedida-des-v1','amedida-falta','amedida-falta-ent' /* 6 dic 2026 · falta del cliente */,'amedida-solo','amedida-movs','amedida-peso-pend','amedida-enviado','amedida-real-v' /* 12 dic 2026 · revisión: también son de cada cliente */].forEach(function(k){localStorage.removeItem(k);});}
   if(c&&p)localStorage.removeItem('amedida-prueba');
   if(localStorage.getItem('amedida-prueba')==='1')return;}catch(e){}
  try{var prev=JSON.parse(localStorage.getItem(CLAVE_REAL)||'null');
   if(c&&p&&/^[\w-]{20,}$/.test(c)&&/^[\w-]{20,}$/.test(p)){
-   if(!prev||prev.token!==c){['amedida-nueva-v1','amedida-notas-v1','amedida-ses-v1','amedida-cardio-v1','amedida-panel-h',CLAVE_ENV,CLAVE_RC,'amedida-baja','amedida-antropo','amedida-mol-loc','amedida-mol-ses','amedida-pas-v1','amedida-pas-hecho','amedida-agr-v1','amedida-cam-v1','amedida-cam-sin','amedida-des-v1','amedida-falta','amedida-falta-ent' /* 6 dic 2026 · falta del cliente */,'amedida-solo','amedida-movs','amedida-peso-pend','amedida-enviado','amedida-real-v' /* 12 dic 2026 · revisión: también son de cada cliente */].forEach(function(k){localStorage.removeItem(k);});
+   if(!prev||prev.token!==c){['amedida-nueva-v1','amedida-notas-v1','amedida-ses-v1','amedida-cardio-v1','amedida-panel-h',CLAVE_ENV,'amedida-rechazado','amedida-envios-mal',CLAVE_RC,'amedida-baja','amedida-antropo','amedida-mol-loc','amedida-mol-ses','amedida-pas-v1','amedida-pas-hecho','amedida-agr-v1','amedida-cam-v1','amedida-cam-sin','amedida-des-v1','amedida-falta','amedida-falta-ent' /* 6 dic 2026 · falta del cliente */,'amedida-solo','amedida-movs','amedida-peso-pend','amedida-enviado','amedida-real-v' /* 12 dic 2026 · revisión: también son de cada cliente */].forEach(function(k){localStorage.removeItem(k);});
     localStorage.setItem(CLAVE_REAL,JSON.stringify({token:c,p:p,g:g}));window.__AM_RECARGA=1;location.reload();return;}
    if(g&&prev.g!==g){prev.g=g;localStorage.setItem(CLAVE_REAL,JSON.stringify(prev));}}
   REAL=JSON.parse(localStorage.getItem(CLAVE_REAL)||'null');}catch(e){}})();
@@ -6176,7 +6191,7 @@ function cargaPantalla(on,err){var d=document.getElementById('cargaX');
  if(!on){if(d)d.remove();return;}
  if(!d){d=document.createElement('div');d.id='cargaX';d.className='conx';d.style.zIndex='70';d.setAttribute('role','status');d.setAttribute('aria-live','polite');document.body.appendChild(d);}
  d.innerHTML='<div class="conx-in"><span class="conx-lg"><b>A medida</b><small>Entrenamiento integral</small></span>'+(err?'<h1>No pudimos traer tu plan</h1><p>'+err+'</p>'+(/link/.test(err)?'':'<button type="button" class="sec full" id="cargaRev">Reintentar</button>'):'<p>Cargando tu plan…</p>')+'</div>';
- var b=document.getElementById('cargaRev');if(b)b.onclick=function(){cargaPantalla(true);trayendo=false;reintTraer=0;traerCliente();};}
+ var b=document.getElementById('cargaRev');if(b)b.onclick=function(){cargaPantalla(true);trayendo=false;reintTraer=0;if(PLAN_MAL)PLAN_MAL.prox=0;traerCliente();};}
 function marcarBaja(on){try{if(on)localStorage.setItem(CLAVE_BAJA,'1');else localStorage.removeItem(CLAVE_BAJA);}catch(e){}bajaPantalla(on);}
 /* lo que viene del puente */
 /* 15 nov 2026 · Ricky: «que los datos se pasen una vez haya wifi y así no usar datos». La app le dice al puente qué versión
@@ -6191,20 +6206,64 @@ function fetchT(u,o,ms){o=o||{};var ac=window.AbortController?new AbortControlle
  var p=fetch(u,o).then(function(r){return r.text().then(function(x){clearTimeout(t);return {ok:r.ok,status:r.status,text:function(){return Promise.resolve(x);},json:function(){return new Promise(function(si){si(JSON.parse(x));});}};});},function(e){clearTimeout(t);throw e;});
  return Promise.race([p,lim]);}
 var trayendo=false,reintTraer=0,reintE=0;   /* reintE: errores del puente (ok:false) sin plan todavía: 2 reintentos antes del aviso */
-function traerCliente(fin){if(!REAL||trayendo)return;trayendo=true;fin=fin||function(){};
- var vv='';try{if(localStorage.getItem(CLAVE_RC))vv=localStorage.getItem(CLAVE_RV)||'';}catch(e){}
+/* 21 dic 2026 · un plan que no se pudo armar (un dato con forma rara, un error de la app) no se guarda ni cuenta como visto: queda el anterior.
+   PLAN_TX: el último que se armó bien. PLAN_MAL: {v: versión que falló, n: veces, prox: cuándo volver a pedirla entera}; mientras tanto se
+   pregunta con esa versión (el puente contesta «igual», casi sin datos) y, si el entrenador cambia algo, llega enseguida. En memoria: al abrir se prueba */
+var PLAN_TX='',PLAN_MAL=null,PLAN_TODO=false,PLAN_ESPERAS=[1,5,15,60],PLAN_ERR='Algo de tu plan no se pudo mostrar. Probá de nuevo en un rato y, si sigue igual, avisale a tu entrenador.';
+function planPoner(c,txt,opt){var p0=PANEL,n0=NOMBRE,b0=typeof BLQ!=='undefined'?BLQ.slice():null,m0=PLAN_MAL;PLAN_MAL=null;
+ try{nombreReal(c);AM_PANEL(c,opt);if(!PANEL)throw new Error('sin plan');PLAN_TX=txt;return true;}
+ catch(e){try{console.warn('A medida: no se pudo armar el plan',e);}catch(e1){}
+  /* la rutina quedó armada (PANEL es la nueva) y falló algo de lo que viene después: manda la nueva, aunque falte esa parte */
+  if(PANEL&&PANEL!==p0){var ve=false;try{render();ve=!!document.getElementById('view').firstElementChild;}catch(e4){}if(ve){PLAN_TX=txt;return true;}}
+  PLAN_MAL=m0;PANEL=p0;NOMBRE=n0;if(!p0)return false;
+  if(b0){BLQ.length=0;b0.forEach(function(b){BLQ.push(b);});}   /* lo tildado en la sesión en curso sigue */
+  try{if(PLAN_TX)AM_PANEL(JSON.parse(PLAN_TX),{silencio:true});}catch(e2){PANEL=p0;}
+  return false;}}
+function planFallo(v){var n=PLAN_MAL&&PLAN_MAL.v===(v||'')?PLAN_MAL.n+1:1;PLAN_MAL={v:v||'',n:n,prox:Date.now()+PLAN_ESPERAS[Math.min(n,PLAN_ESPERAS.length)-1]*6e4};
+ if(!PANEL)cargaPantalla(true,PLAN_ERR);else{if(document.getElementById('cargaX'))cargaPantalla(false);planRender();}}
+/* la tarjeta de Hoy mientras se ve la rutina anterior. Se redibuja cuando no molesta: con el cursor en un campo o una hoja abierta, espera */
+var planRT=null;
+function planRender(){clearTimeout(planRT);var ae=document.activeElement;
+ if((ae&&(/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)||ae.isContentEditable))||(typeof U!=='undefined'&&U.hoja)){planRT=setTimeout(planRender,1500);return;}try{render();}catch(e){}}
+function planCard(){return REAL&&PLAN_MAL&&PANEL?'<section class="card envc sin" role="status"><div class="fila" style="padding:0"><span class="ico">'+(I.reloj||'')+'</span><span><b>No se pudo actualizar tu rutina</b><span class="s">Seguís viendo la anterior. Se vuelve a intentar solo. Si sigue así, avisale a tu entrenador.</span></span><span></span></div></section>':'';}
+function traerCliente(fin){if(!REAL||trayendo)return;fin=typeof fin==='function'?fin:function(){};
+ var espera=!!PLAN_MAL&&Date.now()<PLAN_MAL.prox;if(espera&&!PLAN_MAL.v){fin();return;}trayendo=true;
+ var vv='';try{if(localStorage.getItem(CLAVE_RC))vv=localStorage.getItem(CLAVE_RV)||'';}catch(e){}if(espera)vv=PLAN_MAL.v;if(PLAN_TODO){vv='';PLAN_TODO=false;}
  fetchT(urlPuente()+'?accion=cliente&token='+encodeURIComponent(REAL.token)+(vv?'&v='+encodeURIComponent(vv):''),{cache:'no-store'}).then(function(r){return r.json();}).then(function(r){trayendo=false;reintTraer=0;fin();
   if(!r||!r.ok){if(r&&(r.error==='baja'||r.error==='cliente'))marcarBaja(true);else if(r&&r.error==='link'){linkInvalido();if(!PANEL)cargaPantalla(true,'Tu link ya no es válido. Pedile uno nuevo a tu entrenador.');}else if(!PANEL){if(reintE<2){reintE++;setTimeout(function(){traerCliente();},3000*reintE);}else{reintE=0;cargaPantalla(true,'Probá de nuevo en un rato.');}}return;}
   marcarBaja(false);
-  if(r.igual){if(!PANEL){try{localStorage.removeItem(CLAVE_RV);}catch(e){}trayendo=false;setTimeout(traerCliente,0);}return;}
+  if(r.igual){if(PLAN_MAL&&vv===PLAN_MAL.v){if(!PANEL&&!document.getElementById('cargaRev'))cargaPantalla(true,PLAN_ERR);return;}
+   if(PLAN_MAL){PLAN_MAL=null;planRender();}if(!PANEL){PLAN_TODO=true;try{localStorage.removeItem(CLAVE_RV);}catch(e){}trayendo=false;setTimeout(traerCliente,0);}return;}
   var c=r.cliente;if(c&&r.reglaHecho!=null&&c.reglaHecho==null)c.reglaHecho=r.reglaHecho;   /* 4 dic 2026 · regla «hecho»: la bandera puede venir suelta en la respuesta */
   var txt=JSON.stringify(c),ant=null;try{ant=localStorage.getItem(CLAVE_RC);}catch(e){}
-  try{localStorage.setItem(CLAVE_RC,txt);if(r.v)localStorage.setItem(CLAVE_RV,r.v);else localStorage.removeItem(CLAVE_RV);}catch(e){}
-  reintE=0;if(ant===txt&&PANEL)return;try{nombreReal(c);AM_PANEL(c,{silencio:!PANEL});}catch(e){}if(PANEL)cargaPantalla(false);}).catch(function(){trayendo=false;fin();if(!PANEL&&(reintTraer>=1||navigator.onLine===false))cargaPantalla(true,'Revisá tu conexión a internet e intentá de nuevo.');if(reintTraer<3){reintTraer++;setTimeout(function(){if(navigator.onLine!==false)traerCliente();},3000*reintTraer);}});}
+  reintE=0;
+  var igual=PLAN_TX===txt&&!!PANEL;if(!igual&&!planPoner(c,txt,{silencio:!PANEL})){planFallo(r.v);return;}
+  if(PLAN_MAL){PLAN_MAL=null;planRender();}try{localStorage.setItem(CLAVE_RC,txt);if(r.v)localStorage.setItem(CLAVE_RV,r.v);else localStorage.removeItem(CLAVE_RV);}catch(e){}   /* 21 dic 2026 · recién ahora: el plan ya se armó bien */
+  if(!igual)cargaPantalla(false);}).catch(function(){trayendo=false;fin();if(!PANEL&&(reintTraer>=1||navigator.onLine===false))cargaPantalla(true,'Revisá tu conexión a internet e intentá de nuevo.');if(reintTraer<3){reintTraer++;setTimeout(function(){if(navigator.onLine!==false)traerCliente();},3000*reintTraer);}});}
 /* lo que sale hacia el puente: se guarda y se reintenta hasta que llega */
-var ENV=[];try{ENV=JSON.parse(localStorage.getItem(CLAVE_ENV)||'[]')||[];}catch(e){}
-function guardarEnv(){try{localStorage.setItem(CLAVE_ENV,JSON.stringify(ENV));}catch(e){}}
+/* 21 dic 2026 · RECHAZADO: lo que el puente no aceptó (no le llegó al entrenador). Se avisa en Hoy hasta que tocan «Entendido» o 7 días.
+   Sólo qué era y de qué día: nunca el dato, y una molestia queda como «un dato». */
+var CLAVE_RECH='amedida-rechazado',RECHAZADO=[];try{RECHAZADO=JSON.parse(localStorage.getItem(CLAVE_RECH)||'[]');if(!Array.isArray(RECHAZADO))RECHAZADO=[];}catch(e){RECHAZADO=[];}
+function guardarRech(){var lim=Date.now()-7*864e5;RECHAZADO=RECHAZADO.filter(function(x){return x&&x.t>lim;}).slice(-20);try{localStorage.setItem(CLAVE_RECH,JSON.stringify(RECHAZADO));}catch(e){}}
+var ENV=[];(function(){var g=null;try{g=localStorage.getItem(CLAVE_ENV);ENV=JSON.parse(g||'[]')||[];}catch(e){ENV=null;}
+ if(Array.isArray(ENV)){ENV=ENV.filter(function(x){return x&&x.uid;});return;}
+ ENV=[];if(!g)return;try{localStorage.setItem('amedida-envios-mal',g);}catch(e){}RECHAZADO.push({uid:'cola',t:Date.now(),tipo:'cola'});guardarRech();})();   /* 21 dic 2026 · cola ilegible: se guarda aparte y se avisa (antes la pisaba el guardado siguiente) */
+/* 21 dic 2026 · sin lugar en el celular, la cola sigue en memoria: se avisa y, mientras tanto, la app no se recarga sola (pwa.js) */
+var ENV_SINLUGAR=false;
+function guardarEnv(){var ok=true;try{localStorage.setItem(CLAVE_ENV,JSON.stringify(ENV));}catch(e){ok=false;if(!ENV.length)try{localStorage.removeItem(CLAVE_ENV);}catch(e2){}}
+ var mal=!ok&&ENV.length>0;if(mal&&!ENV_SINLUGAR)setTimeout(function(){if(ENV_SINLUGAR)toast('No hay lugar en el celular. No cierres la app hasta que diga «Enviado».',5000);},60);
+ ENV_SINLUGAR=mal;window.__AM_NORECARGAR=mal;return ok;}
 var enviando=false;
+/* 21 dic 2026 · reintentos con espera creciente (segundos): si lo que falla es la señal, 60 s como mucho; la espera larga es sólo para cuando contesta
+   el puente. envFallas vuelve a cero con cada cosa nueva. envMotivo: por qué no salió la última vez ('' = nada o falta internet, 'link', 'puente') */
+var ENV_ESPERAS=[6,15,30,60,120,300,600],envFallas=0,envProx=0,envT=null,envMotivo='',envRT=null;
+/* redibuja cuando no molesta: con el cursor en un campo o una hoja abierta, espera a que termine */
+function envRender(){clearTimeout(envRT);var ae=document.activeElement;
+ if((ae&&(/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)||ae.isContentEditable))||(typeof U!=='undefined'&&U.hoja)){envRT=setTimeout(envRender,1500);return;}try{render();}catch(e){}}
+function envMotivoPon(m){if(envMotivo===m)return;envMotivo=m;envRender();}
+function envEspera(n,m){var ms=ENV_ESPERAS[Math.min(n,ENV_ESPERAS.length)-1]*1000;envProx=Date.now()+ms;clearTimeout(envT);envT=setTimeout(enviarPuente,ms+50);envMotivoPon(m);}
+function envFalla(m,red){envFallas++;envEspera(red?Math.min(envFallas,4):envFallas,m);}
+function envBien(){envFallas=0;envProx=0;clearTimeout(envT);}
 /* 12 dic 2026 · revisión · «Deshacer» con el lote en viaje: ENV_VUELO = los uid del pedido que está saliendo; ENV_DUDA = los de un pedido que
    no volvió (cortado a los 20 s de fetchT o sin red: el puente pudo haberlo recibido igual). Mientras tanto cuentan como YA SALIDOS (envSalio):
    quien deshace manda el cambio al revés en vez de sacarlo de la cola. Se olvidan cuando un envío que los lleva vuelve bien. Sólo en memoria. */
@@ -6212,13 +6271,50 @@ var ENV_VUELO=[],ENV_DUDA=[];
 function envSalio(u){return !!u&&(ENV_VUELO.indexOf(u)>=0||ENV_DUDA.indexOf(u)>=0);}
 function envDuda(){ENV_VUELO.forEach(function(u){if(u&&ENV_DUDA.indexOf(u)<0)ENV_DUDA.push(u);});ENV_VUELO=[];}
 function esperaWifi(){return enDatos()&&ENV.length&&ENV.every(function(x){return x.t&&Date.now()-x.t<ESPERA_WIFI;});}
-function enviarPuente(){if(!REAL||enviando||!ENV.length)return;try{if(localStorage.getItem(CLAVE_BAJA)==='1')return;}catch(e){}if(esperaWifi())return;enviando=true;var lote=[],nMol=0;ENV.forEach(function(x){if(lote.length>=50)return;if(x.d&&x.d.tipo==='molestia'){if(nMol>=10)return;nMol++;}lote.push(x);});ENV_VUELO=lote.map(function(x){return x&&x.uid;});   /* 30 nov 2026 · de a 10 molestias por pedido (el puente no acepta más) */
+/* ya: no esperar (algo nuevo, volvió internet, se abrió la app). np: veces que el puente no contestó nada de ese paquete (un tipo que no conoce):
+   va último en la fila para no frenar al resto y no se descarta */
+function enviarPuente(ya){if(ya)envFallas=0;if(!REAL||enviando||!ENV.length)return;if(!ya&&Date.now()<envProx&&envProx-Date.now()<=6e5)return;try{if(localStorage.getItem(CLAVE_BAJA)==='1')return;}catch(e){}if(esperaWifi())return;enviando=true;var lote=[],nMol=0;ENV.filter(function(x){return !(x.np>1);}).concat(ENV.filter(function(x){return x.np>1;})).forEach(function(x){if(lote.length>=50)return;if(x.d&&x.d.tipo==='molestia'){if(nMol>=10)return;nMol++;}lote.push(x);});lote=ENV.filter(function(x){return lote.indexOf(x)>=0;});ENV_VUELO=lote.map(function(x){return x&&x.uid;});   /* 30 nov 2026 · de a 10 molestias por pedido (el puente no acepta más) */
  fetchT(urlPuente(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:REAL.token,items:lote})}).then(function(r){return r.json();}).then(function(r){enviando=false;var vu=ENV_VUELO;ENV_VUELO=[];
-  if(r&&r.ok){ENV_DUDA=ENV_DUDA.filter(function(x){return vu.indexOf(x)<0;});var u=r.uids||[];if(r.rech&&r.rech.length&&window.MOL&&MOL.rech){try{MOL.rech(ENV.filter(function(x){return r.rech.indexOf(x.uid)>=0&&x.d&&x.d.tipo==='molestia';}).map(function(x){return x.d.id;}));}catch(e){}}   /* 30 nov 2026 · una molestia que el puente rechazó no queda como abierta en este celular */
-ENV.forEach(function(x){if(u.indexOf(x.uid)>=0)ENVIADO.push({uid:x.uid,t:Date.now(),txt:x.txt||''});});ENV=ENV.filter(function(x){return u.indexOf(x.uid)<0;});guardarEnv();guardarEnviado();if(ENV.length)setTimeout(enviarPuente,500);else{try{render();}catch(e){}}}
-  else if(r&&r.error==='link')linkInvalido();}).catch(function(){enviando=false;envDuda();if(navigator.onLine!==false)setTimeout(enviarPuente,6000);});}
+  if(r&&r.ok){ENV_DUDA=ENV_DUDA.filter(function(x){return vu.indexOf(x)<0;});var rc=Array.isArray(r.rech)?r.rech:[],u=(r.uids||[]).concat(rc);if(r.rech&&r.rech.length&&window.MOL&&MOL.rech){try{MOL.rech(ENV.filter(function(x){return r.rech.indexOf(x.uid)>=0&&x.d&&x.d.tipo==='molestia';}).map(function(x){return x.d.id;}));}catch(e){}}   /* 30 nov 2026 · una molestia que el puente rechazó no queda como abierta en este celular */
+/* 21 dic 2026 · lo rechazado no va a «enviados»: se avisa. Lo que quedó sin respuesta se vuelve a mandar enseguida sólo si hay algo que puede entrar */
+/* 22 dic 2026 · en el orden en que se anotó: si la misma serie entra después, su aviso se va; si la rechazan otra vez, no se cuenta dos veces */
+var tOk={},nR=[],antes=ENV.length,rAnt=RECHAZADO.length;ENV.forEach(function(x){if(u.indexOf(x.uid)<0)return;if(x.d)tOk[x.d.tipo]=1;var k=rechClave(x.d),otra=function(y){return !y||y.k!==k;};if(k){RECHAZADO=RECHAZADO.filter(otra);nR=nR.filter(otra);}
+ if(rc.indexOf(x.uid)<0)ENVIADO.push({uid:x.uid,t:Date.now(),txt:x.txt||''});else{rechCola(x.d);if(!x.d||x.d.tipo!=='falta')nR.push(rechDe(x));}});if(RECHAZADO.length!==rAnt)guardarRech();
+ENV=ENV.filter(function(x){return u.indexOf(x.uid)<0;});ENV.forEach(function(x){if(vu.indexOf(x.uid)>=0&&!tOk[x.d&&x.d.tipo])x.np=(x.np||0)+1;});guardarEnv();guardarEnviado();
+if(nR.length){RECHAZADO=RECHAZADO.concat(nR);guardarRech();toast(rechTit(nR)+'. '+rechQue(nR),5000);}
+if(!ENV.length){envBien();envMotivo='';}else if(ENV.some(function(x){return !(x.np>1);})&&(ENV.length<antes||ENV.some(function(x){return !x.np;}))){envBien();envMotivoPon('');setTimeout(enviarPuente,500);}else envEspera(Math.min.apply(null,ENV.map(function(x){return x.np||1;})),'puente');
+if(!ENV.length||nR.length||RECHAZADO.length!==rAnt)envRender();}
+  else if(r&&r.error==='link'){if(envMotivo!=='link')linkInvalido();envFalla('link');}
+  else envFalla('puente');}).catch(function(){enviando=false;envDuda();if(navigator.onLine===false)envMotivoPon('');else envFalla('puente',true);});}
+/* 21 dic 2026 · lo rechazado, en palabras */
+function rechDe(x){var d=x.d||{},L=0;try{L=JSON.stringify(d).length;}catch(e){}return {uid:x.uid,t:Date.now(),tipo:d.tipo==='molestia'?'':String(d.tipo||''),dia:d.tipo==='molestia'?'':rechDia(d.dia),largo:L>20000?1:0,k:rechClave(d),des:d.des?1:0};}
+/* 22 dic 2026 · la misma serie = misma fecha, día, ejercicio y número. Se guarda como un número (no se lee qué era). '' = no se puede saber; destildarla no cuenta */
+function rechClave(d){var e=d&&d.ejercicio,f=d&&String(d.fechaDia||d.fecha||'').slice(0,10);if(!d||d.tipo!=='serie'||d.des||!f||!e||!(e.id||e.nombre)||d.n==null)return '';
+ var s=JSON.stringify([f,String(d.dia||''),String(e.id||e.nombre),e.i==null?'':e.i,d.n,d.sub||null,d.ss||null]),a=5381,b=7,i;for(i=0;i<s.length;i++){a=(a*33+s.charCodeAt(i))%4294967291;b=(b*131+s.charCodeAt(i))%4294967279;}return a.toString(36)+'.'+b.toString(36);}
+/* 22 dic 2026 · en la lista de «Envíos a tu entrenador» (extras.js) lo rechazado no figura entre lo que se manda solo */
+function rechCola(d){if(!d||!d.ts||typeof COLA==='undefined'||!COLA)return;var hubo=0;COLA.forEach(function(c){if(c&&c.d&&c.d.ts===d.ts&&c.d.tipo===d.tipo){c.rech=1;hubo=1;}});if(hubo)try{guardar();}catch(e){}}
+function rechDia(t){var m=/^(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)$/.exec(String(t||'').trim().toLowerCase());return m?m[1].replace('mier','miér').replace('sab','sáb'):'';}
+/* tipo → uno, varios, género, si lleva el día, y cómo se vuelve a hacer (si no es «cargar») */
+var RECH_NOM={serie:['una serie','series','a',1],serieEd:['un cambio en las series','cambios en las series','o',1,'hacer'],sesion:['una sesión','sesiones','a',1],nota:['una nota','notas','a',0,'escribir'],obs:['un cambio','cambios','o',0,'hacer'],libre:['un día libre','días libres','o',0,'marcar'],medidas:['una toma de medidas','tomas de medidas','a'],cardio:['un cardio','cardios','o',1],soloCardio:['un cardio','cardios','o',1],comida:['una comida','comidas','a'],variante:['una opción de ejercicio','opciones de ejercicio','a',0,'elegir'],cambioCli:['un cambio en tu rutina','cambios en tu rutina','o',0,'hacer']};
+function rechNom(x){return RECH_NOM[x.tipo]||['un dato','datos','o'];}
+function rechDel(x){return x.dia&&rechNom(x)[3]?' del '+x.dia:'';}
+function rechTx(x){return rechNom(x)[0]+rechDel(x);}
+function rechIgual(L){return L.every(function(x){return rechTx(x)===rechTx(L[0]);});}
+function rechGen(L){return (rechIgual(L)?rechNom(L[0])[2]:'o')+(L.length>1?'s':'');}
+function rechPron(v,L){return v+'l'+rechGen(L);}
+function rechTit(L){return L.length===1?'No se pudo guardar '+rechTx(L[0]):'No se pudieron guardar '+L.length+' '+(rechIgual(L)?rechNom(L[0])[1]+rechDel(L[0]):'datos');}
+/* 22 dic 2026 · cómo resolverlo. Una serie sigue tildada en la sesión: hay que desmarcarla y volver a marcarla */
+function rechQue(L){var m=L.length>1,uno=L.every(function(x){return x.tipo===L[0].tipo;}),v=(uno&&rechNom(L[0])[4])||'cargar';if(L.every(function(x){return x.largo;}))return (m?'Son muy larg':'Es muy larg')+rechGen(L)+': volvé a '+rechPron(v,L)+' con menos texto.';
+ if(L.every(function(x){return x.tipo==='serie'&&!x.des;}))return m?'Desmarcalas y volvé a marcarlas.':'Desmarcala y volvé a marcarla.';return 'Volvé a '+rechPron(v,L)+'.';}
+/* sinBoton: adentro de la hoja «Envíos a tu entrenador» */
+function rechCard(sinBoton){var L=RECHAZADO.filter(function(x){return x&&x.tipo!=='cola';}),c=RECHAZADO.length>L.length;if(!RECHAZADO.length)return '';
+ var q=[];L.forEach(function(x){var t=rechTx(x);if(q.indexOf(t)<0)q.push(t);});var li=q.length>3?q.slice(0,3).join(', ')+' y otros':q.length>1?q.slice(0,-1).join(', ')+' y '+q[q.length-1]:q[0]||'';
+ var t=L.length?rechTit(L):'No se pudo recuperar lo que faltaba mandar',s=!L.length?'Revisá lo último que anotaste y, si falta algo, volvé a anotarlo.':(rechIgual(L)?'':li.charAt(0).toUpperCase()+li.slice(1)+'. ')+(L.every(function(x){return x.largo;})?'':(L.length>1?'No le llegaron':'No le llegó')+' a tu entrenador. ')+rechQue(L)+(c?' Revisá también lo último que anotaste.':'');
+ return '<section class="card envc sin" role="status"><div class="fila" style="padding:0"><span class="ico">'+(I.reloj||'')+'</span><span><b>'+escR(t)+'</b><span class="s">'+escR(s)+'</span></span><span></span></div>'+(sinBoton?'':'<div class="bajo" style="margin-top:10px"><button type="button" class="sec" data-rech="ok">Entendido</button></div>')+'</section>';}
+function escR(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+if(document.addEventListener)document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-rech]');if(!b)return;ev.preventDefault();RECHAZADO=[];guardarRech();render();});
 (function(){var c0=cola;cola=function(t,d){var r=c0.apply(this,arguments);
- if(REAL&&d){ENV.push({uid:Date.now().toString(36)+Math.random().toString(36).slice(2,8),t:Date.now(),d:JSON.parse(JSON.stringify(d)),txt:t||''});guardarEnv();setTimeout(enviarPuente,300);}return r;};})();
+ if(REAL&&d){ENV.push({uid:Date.now().toString(36)+Math.random().toString(36).slice(2,8),t:Date.now(),d:JSON.parse(JSON.stringify(d)),txt:t||''});guardarEnv();setTimeout(function(){enviarPuente(true);},300);}return r;};})();
 /* 6 nov 2026 · cada dato lleva el momento exacto en que pasó (el Monitor lo ubica en esa semana aunque lo vea días después) */
 (function(){var p0=paq;paq=function(t,o){var r=p0(t,o);if(r&&r.ts==null)r.ts=Date.now();return r;};})();
 /* lo que ya llegó al puente pero tu entrenador todavía no vio (el Monitor lo aplica cuando está abierto) */
@@ -6229,10 +6325,14 @@ function revisarEstado(){if(!REAL||revisandoEstado||!ENVIADO.length)return;revis
  fetchT(urlPuente()+'?accion=estado&token='+encodeURIComponent(REAL.token)+'&uids='+encodeURIComponent(ENVIADO.map(function(x){return x.uid;}).join(',')),{cache:'no-store'}).then(function(r){return r.json();}).then(function(r){revisandoEstado=false;
   if(!r||!r.ok){if(r&&r.error==='accion')ESTADO_OK=false;return;}
   var p=r.pend||[],antes=ENVIADO.length;ENVIADO=ENVIADO.filter(function(x){return p.indexOf(x.uid)>=0;});guardarEnviado();if(ENVIADO.length!==antes){try{render();}catch(e){}}}).catch(function(){revisandoEstado=false;});}
-function envioCard(){var sin,nv;if(!REAL){/* app de prueba: ?ver=enviado o ?ver=sinred muestran la tarjeta */var v=(location.search.match(/[?&]ver=([a-z]+)/)||[])[1]||'';if(v==='sinred'){sin=2;nv=0;}else if(v==='enviado'){sin=0;nv=1;}else return '';}else{sin=ENV.length;nv=ESTADO_OK?ENVIADO.length:0;}if(!sin&&!nv)return '';
+function envioCard(){return planCard()+envioCard0();}   /* 21 dic 2026 */
+function envioCard0(){var sin,nv;if(!REAL){/* app de prueba: ?ver=enviado o ?ver=sinred muestran la tarjeta */var v=(location.search.match(/[?&]ver=([a-z]+)/)||[])[1]||'';if(v==='sinred'){sin=2;nv=0;}else if(v==='enviado'){sin=0;nv=1;}else return '';}else{sin=ENV.length;nv=ESTADO_OK?ENVIADO.length:0;}var rc=REAL?rechCard():'';if(!sin&&!nv)return rc;
  var t=sin?(sin===1?'1 cambio sin mandar':sin+' cambios sin mandar'):(nv===1?'1 cambio enviado':nv+' cambios enviados');
  var uno=(sin||nv)===1, w=REAL&&esperaWifi()?'wifi':'internet', s=sin?(uno?'Se manda solo cuando tengas '+w+'. No hace falta anotarlo de nuevo.':'Se mandan solos cuando tengas '+w+'. No hace falta anotarlos de nuevo.'):(uno?'Le llegó a tu entrenador; todavía no lo vio. No hace falta anotarlo de nuevo.':'Le llegaron a tu entrenador; todavía no los vio. No hace falta anotarlos de nuevo.');
- return '<section class="card envc'+(sin?' sin':'')+'"><div class="fila" style="padding:0"><span class="ico">'+(sin?(I.reloj||''):(I.chk||''))+'</span><span><b>'+t+'</b><span class="s">'+s+'</span></span><span></span></div></section>';}
+ /* 21 dic 2026 · la causa de verdad */
+ if(sin&&REAL){if(ENV_SINLUGAR)s='No hay lugar en el celular para guardarlo. No cierres la app hasta que diga «Enviado».';else if(envMotivo==='link')s='Tu link ya no es válido. Pedile uno nuevo a tu entrenador.';
+  else if(envMotivo==='puente'&&w!=='wifi'&&navigator.onLine!==false)s='Todavía no se '+(uno?'pudo mandar. Se reintenta solo. No hace falta anotarlo de nuevo.':'pudieron mandar. Se reintentan solos. No hace falta anotarlos de nuevo.');}
+ return rc+'<section class="card envc'+(sin?' sin':'')+'"><div class="fila" style="padding:0"><span class="ico">'+(sin?(I.reloj||''):(I.chk||''))+'</span><span><b>'+t+'</b><span class="s">'+s+'</span></span><span></span></div></section>';}
 /* 20 dic 2026 · revisión diaria: con link (guardado o recargando para guardarlo) y sin plan todavía, ni un cuadro de la demo: la pantalla
    «Cargando tu plan…» también en la recarga del primer link, y la vista vacía hasta que llega PANEL (render normal desde ahí). */
 if(REAL||window.__AM_RECARGA){if(!REAL)cargaPantalla(true);
@@ -6240,10 +6340,10 @@ if(REAL||window.__AM_RECARGA){if(!REAL)cargaPantalla(true);
 if(REAL){
  try{if(localStorage.getItem(CLAVE_BAJA)==='1')setTimeout(function(){bajaPantalla(true);},0);}catch(e){}
  cargaPantalla(true);
- setTimeout(function(){var c=null;try{c=JSON.parse(localStorage.getItem(CLAVE_RC)||'null');}catch(e){}if(c){try{nombreReal(c);AM_PANEL(c,{silencio:true});}catch(e){}}if(PANEL)cargaPantalla(false);traerCliente();enviarPuente();},0);
+ setTimeout(function(){var c=null,tx='';try{tx=localStorage.getItem(CLAVE_RC)||'';c=JSON.parse(tx||'null');}catch(e){}if(c)planPoner(c,tx,{silencio:true});if(PANEL)cargaPantalla(false);traerCliente();enviarPuente();},0);
  /* 12 nov 2026 · cada minuto (antes cada 2): lo que cambia el Monitor aparece enseguida; si nada cambió el puente responde lo mismo de su memoria */
  setInterval(function(){if(document.visibilityState==='visible'){if(!enDatos()){traerCliente();revisarEstado();}enviarPuente();}},60000);
- document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){traerCliente();enviarPuente();revisarEstado();}});
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){traerCliente();enviarPuente(true);revisarEstado();}});
  setTimeout(revisarEstado,2500);
  window.addEventListener('online',enviarPuente);
  if(navigator.connection&&navigator.connection.addEventListener)navigator.connection.addEventListener('change',function(){if(!enDatos()){enviarPuente();traerCliente();revisarEstado();try{render();}catch(e){}}});
@@ -6319,7 +6419,7 @@ resVar=function(e){var v=e.v||{},o=[];if(v.banco)o.push(v.banco);if(v.agarre||v.
 (function(p0){paq=function(t,o){o=p0(t,o);if(SEM_ANT&&o&&!o.fechaDia&&/^(serie|sesion|nota|variante|cardio|soloCardio|obs)$/.test(t))o.fechaDia=hoyISO();return o;};})(paq);
 /* la nube de arriba dice qué pasa */
 (function(r0){render=function(){r0.apply(this,arguments);try{var b=document.querySelector('#top [data-a="sync"]');if(b&&!b.querySelector('.syt')){var n=(typeof ENV!=='undefined'&&ENV)?ENV.length:0;
-  b.classList.add('syp');b.classList.toggle('pend',n>0);b.insertAdjacentHTML('beforeend','<span class="syt">'+(n?'Sin enviar ('+n+')':'Enviado')+'</span>');b.setAttribute('aria-label',n?n+' cambios sin enviar: se mandan solos con internet':'Todo enviado a tu entrenador');}}catch(e){}};})(render);
+  b.classList.add('syp');/* 21 dic 2026 · con algo que no se pudo guardar no dice «Enviado» */var nr=(typeof RECHAZADO!=='undefined'&&RECHAZADO)?RECHAZADO.length:0;b.classList.toggle('pend',n>0||nr>0);var lg=document.querySelector('#top .logo');if(lg)lg.classList.toggle('corto',n>0||nr>0);b.insertAdjacentHTML('beforeend','<span class="syt">'+(n?'Sin enviar ('+n+')':nr?'Sin guardar ('+nr+')':'Enviado')+'</span>');b.setAttribute('aria-label',n?n+' cambios sin enviar: se mandan solos':nr?'Hay algo que no se pudo guardar: está en Hoy':'Todo enviado a tu entrenador');}}catch(e){}};})(render);
 /* ===== Modo prueba de Ricky (7 nov 2026): la app de prueba usa el mismo camino que ven los clientes, con su rutina.
    Se activa con ?prueba=1 (queda guardado en el celular) y se apaga con ?prueba=0. No manda nada al Monitor. ===== */
 var PRUEBA=false;
