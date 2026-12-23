@@ -4384,7 +4384,7 @@ vHoy=function(){if(!PANEL)return vHoy0();
   if(+f===+HOYC&&(U.ses.fin||(di.g&&di.e==='ok')))he++;dots.push(['LMMJVSD'[i],cls]);}
  var sp=function(a){return a.filter(function(x){return x!=null;});},pesoS=sp(SERIE.peso),cinS=sp(SERIE.cint);
  var dlt=function(a,u){if(a.length<2)return '<span class="chip">sin comparar</span>';var d=Math.round((a[a.length-1]-a[0])*10)/10;return '<span class="'+(d<=0?'up':'')+'">'+(d>0?'+':d<0?'−':'')+co(Math.abs(d))+' '+u+'</span> desde '+TOMAS[0];};
- s+='<div class="sh"><h2>Tu día</h2></div><div class="gr2">'+
+ s+=repiteHTML(aviso);s+='<div class="sh"><h2>Tu día</h2></div><div class="gr2">'+
   (PANEL.macros?'<button type="button" class="tile" data-a="tab" data-v="mac"><span class="lbl">Nutrición</span><div class="ringw"><svg viewBox="0 0 100 100">'+ring(t.k/OBJK,'var(--a1)',11,40)+'<text x="50" y="57" text-anchor="middle" font-size="21" font-weight="700" fill="var(--tx)">'+Math.round(t.k/OBJK*100)+'%</text></svg><div><div class="big" style="font-size:20px">'+kf(t.k)+'</div><div class="s">de '+kf(OBJK)+' kcal</div></div></div></button>':'')+
   seriesTile()+
   (pesoS.length?'<button type="button" class="tile" data-a="tab" data-v="med"><span class="lbl">Peso</span><div class="big">'+co(pesoS[pesoS.length-1])+'<small>kg</small></div><div class="s">'+dlt(pesoS,'kg')+'</div>'+(pesoS.length>1?spark(pesoS,'var(--vio)',130,30):'')+'</button>':'')+
@@ -4407,6 +4407,15 @@ function ultimoRecordP(){return PROGCLI.ultimoRecord(cxP(),semanasP());}
    cuando proximoP() no encontró nada (el guion), así que con un próximo entreno cargado nunca cambia nada. */
 function bloqueNuevoP(){var c=PANEL&&PANEL.c,f=c&&c.fase,x=null;if(!f||c.pausa||f.pausa||parseInt(f.s,10)!==6)return false;
  try{x=diaInfo(HOYC);}catch(e){x=null;}return !(x&&x.g&&(x.e==='hoy'||x.e==='cur'));}
+/* 22 dic 2026 · Ricky («Las tres»): el mismo grupo dos días seguidos: ayer hecho y hoy planificado, u hoy hecho y mañana planificado. Cuentan los grupos con 3 series o más. No sale con falta avisada, «No viene», la sesión empezada ni en pausa */
+function gruposDiaP(f){var d=diaDeFecha(f),o={},L=[];((d&&d.ejercicios)||[]).forEach(function(e){if(!e||!e.nombre)return;var g=grupoEjP(e),n=PROGCLI.series(e).length;if(!g||g==='Otros'||!n)return;o[g]=(o[g]||0)+n;});for(var k in o)if(o[k]>=3)L.push(k);return L;}
+function repiteP(){var mk=function(n){var f=new Date(HOYC);f.setDate(f.getDate()+n);return f;},ok=function(f){var x=diaInfo(f);return !!(x.g&&x.e==='ok');},plan=function(f){var x=diaInfo(f);return !!(x.g&&(x.e==='hoy'||x.e==='pl'));},c=PANEL&&PANEL.c,
+  com=function(a,b){var A=gruposDiaP(a);return gruposDiaP(b).filter(function(g){return A.indexOf(g)>=0;});},h=mk(0),a=mk(-1),m=mk(1),L;
+ if(!c||c.pausa||(c.fase&&c.fase.pausa))return null;
+ if(ok(a)&&plan(h)){L=com(a,h);if(L.length)return {hoy:1,g:L};}
+ if((ok(h)||U.ses.fin)&&plan(m)){L=com(h,m);if(L.length)return {hoy:0,g:L};}return null;}
+function repiteHTML(aviso){var r=null;try{r=repiteP();}catch(e){}if(!r)return '';var g=r.g.map(function(x){return x.toLowerCase();});g=g.length>1?g.slice(0,-1).join(', ')+' y '+g[g.length-1]:g[0];
+ return '<section class="card lista" style="padding:2px 16px;margin-top:12px">'+aviso('info','ok',(r.hoy?'Hoy repetís ':'Mañana repetís ')+escP(g),(r.hoy?'Ayer':'Hoy')+' ya lo entrenaste. Si lo sentís cargado, avisale a Ricky antes de empezar.',r.hoy?'':'cal')+'</section>';}
 function proximoP(){for(var k=1;k<=7;k++){var f=new Date(HOYC);f.setDate(f.getDate()+k);var x=diaInfo(f);if(x.g&&x.e!=='ok'){var dd=diaDeFecha(f),n=dd?(dd.ejercicios||[]).filter(function(e){return e&&e.nombre;}).length:0;return {f:f,g:dd?titDia(grupoDia(dd)):titDia(x.g),n:n,h:dd&&dd.hora?String(dd.hora).slice(0,5):''};}}return null;}
 /* 12 dic 2026 · revisión · la racha ACTUAL de «Tu día» no se corta en enero: si arranca en la primera semana del año (o el año todavía no tiene
    semanas cerradas), se le juntan las semanas del año anterior (la semana compartida va una sola vez) y la cuenta es la de siempre
@@ -4667,11 +4676,16 @@ lamDe=(function(l0){return function(n){var k=l0(n);return (MUJER&&k&&!FEM_OK['la
    · el ejercicio viaja con su lugar en el día (si el entrenador lo renombra mientras entrenás, igual se ubica);
    · la fase del bloque la calcula el Monitor y llega con la rutina. */
 ejRef=function(e){var r={id:e.id,nombre:e.n};if(e.ix!=null){r.i=e.ix;r.nt=e.nt;}if(e.lg!=null)r.lg=e.lg;return r;};   /* 21 dic 2026 · lg: los lugares de las series en un día con un ejercicio reemplazado (VISTA_RICKY); 0 si no: así se sabe que lo veía entero */
+/* 22 dic 2026 · Ricky («Las tres»): qué cambia en las semanas que siguen, en una línea (las etapas del bloque del Monitor: 1-2 base, 3-4 progreso, 5 pico, 6 descarga) */
+function faseExp(k){var E={'acumulacion':'Dos semanas para afianzar la técnica. Desde la tercera, la exigencia sube de a poco.',
+ 'progresion':'Dos semanas para sumar repeticiones y después peso. La quinta es la más exigente.',
+ 'pico':'Es la semana más exigente del bloque. En la próxima, tu entrenador decide si toca una más liviana.','intensificacion':'Es la semana más exigente del bloque. En la próxima, tu entrenador decide si toca una más liviana.'};
+ return E[k]?'<span class="s" style="display:block;margin-top:4px;color:var(--tx3);font-weight:400">'+E[k]+'</span>':'';}
 function faseCard(){var f=PANEL&&PANEL.c&&PANEL.c.fase;if(!f||f.pausa||!f.f)return '';var t,s;
  if(f.desc){t='Semana de descarga';s=(f.viaje?'Coincide con tu viaje. ':'')+'Esta semana baja la exigencia para que el cuerpo recupere y asimile lo entrenado. Es parte del plan.';}
  else if(f.vent){t='Semana 6 de 6 · fin del bloque';s='Tu entrenador decide según cómo venís si esta semana es de descarga.';}
- else{var FF={'acumulacion':'Etapa de base','progresion':'Etapa de progreso','intensificacion':'Etapa más exigente','reentrada':'Volviendo de a poco','realizacion':'Etapa más exigente'},nf=FF[nrmP(f.f)]||f.f,rr=(String(f.rir||'').match(/(\d+)(?:\s*[–-]\s*(\d+))?/)||[]);
-  return '<p class="fasep"><b>Semana '+(f.s||'—')+' de 6</b> · '+nf+(rr[1]?': terminá cada serie con '+rr[1]+(rr[2]?' a '+rr[2]:'')+' repeticiones de resto':'')+'</p>';}
+ else{var FF={'acumulacion':'Etapa de base','progresion':'Etapa de progreso','intensificacion':'Etapa más exigente','pico':'Etapa más exigente','reentrada':'Volviendo de a poco','realizacion':'Etapa más exigente'},nf=FF[nrmP(f.f)]||f.f,rr=(String(f.rir||'').match(/(\d+)(?:\s*[–-]\s*(\d+))?/)||[]);
+  return '<p class="fasep"><b>Semana '+(f.s||'—')+' de 6</b> · '+nf+(rr[1]?': terminá cada serie con '+rr[1]+(rr[2]?' a '+rr[2]:'')+' repeticiones de resto':'')+faseExp(nrmP(f.f))+'</p>';}
  return '<section class="card fasec'+(f.desc?' desc':'')+'"><div class="fila" style="padding:0"><span class="ico">'+(f.desc?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6 6 4-4 8 8"></path><path d="M15 16h6v-6"></path></svg>':(I.trofeo||''))+'</span><span><b>'+t+'</b>'+(s?'<span class="s">'+s+'</span>':'')+'</span><span></span></div></section>';}
 
 /* app de prueba (sin link de cliente): muestra la semana del bloque como la vería un cliente.
@@ -4909,7 +4923,7 @@ window.calDescW=function(d){if(!PANEL)return false;var m=lun0(d),a=LUNH(),k=isoD
  return motivosL().some(function(x){return x&&x.l===k&&!x.d&&(x.t==='descarga'||x.t==='viaje'||x.t==='ausencia');});};
 /* «Semana N de 6 · etapa» arriba de los números, en el mes donde cae la semana en curso */
 window.calEtapa=function(mes){if(!PANEL)return '';var f=PANEL.c&&PANEL.c.fase;if(!f||f.pausa||!f.f)return '';var m=LUNH(),d6=new Date(m);d6.setDate(m.getDate()+6);if(calIdx(m)!==mes&&calIdx(d6)!==mes)return '';
- var FF={'acumulacion':'Etapa de base','progresion':'Etapa de progreso','intensificacion':'Etapa más exigente','reentrada':'Volviendo de a poco','realizacion':'Etapa más exigente'},s=f.s?'Semana '+f.s+' de 6':'',e;
+ var FF={'acumulacion':'Etapa de base','progresion':'Etapa de progreso','intensificacion':'Etapa más exigente','pico':'Etapa más exigente','reentrada':'Volviendo de a poco','realizacion':'Etapa más exigente'},s=f.s?'Semana '+f.s+' de 6':'',e;
  if(f.desc)e=s?'Descarga':'';else if(f.vent){s='Semana 6 de 6';e='Fin del bloque';}else e=FF[nrmP(f.f)]||String(f.f);
  if(f.desc&&!s)s='Semana de descarga';
  return '<p class="cetapa'+(f.desc?' desc':'')+'"><b>'+escP(s||e)+'</b>'+(s&&e?' · '+escP(e):'')+'</p>';};
@@ -5334,6 +5348,8 @@ function motivosSem(m,nom){var k=isoL(m),L=((PANEL&&PANEL.c&&PANEL.c.motivos)||[
  L.forEach(function(x){if(x.t==='falta'||(nom==null&&x.t==='molestia')||ya[x.t])return;ya[x.t]=1;out.push(x.t);});
  /* 22 dic 2026 · las faltas, de los días del calendario (PROGCLI.faltasSem), no de c.motivos */
  if(nom==null&&!ya.enfermedad){var nf=PROGCLI.faltasSem(cxP(),m).length;if(nf)out.push(nf>1?'falta:'+nf:'falta');}return out;}
+/* 22 dic 2026 · Ricky («Las tres»): qué días faltó esa semana y qué tocaba, debajo de la fecha */
+function diasFaltaTxt(m){var D=['dom','lun','mar','mié','jue','vie','sáb'],L=PROGCLI.faltasSem(cxP(),m);return L.length?'<small style="display:block;color:var(--tx3);font-weight:400;margin-top:2px">'+L.map(function(d){var x=diaInfo(d);return D[d.getDay()]+' '+d.getDate()+(x&&x.g?' · '+mdaEsc(titDia(x.g)):'');}).join('<br>')+'</small>':'';}
 function chipsMot(ts){return ts.map(function(t){var p=t.split(':'),m=MOTIV[p[0]];if(!m)return '';return '<span class="chip mot '+m[1]+'">'+(p[1]?'Faltó a '+p[1]+' sesiones':m[0])+'</span>';}).join('');}
 function ppTabs(){return '<div class="seg" role="tablist" style="margin:2px 0 14px">'+[['carga','Constancia'],['ej','Ejercicios'],['grp','Músculos'],['cz','Cardio']].map(function(t){return '<button type="button" role="tab" data-pp="tab:'+t[0]+'" aria-pressed="'+(PP.tab===t[0])+'">'+t[1]+'</button>';}).join('')+'</div>';}
 /* ---------- 7 dic 2026 · Fuerza, «Tus ejercicios» por grupo (Ricky eligió «La 6, por grupos»): buscador + una fila por grupo
@@ -5435,7 +5451,7 @@ vPro=function(){if(!PANEL)return vPro0();var S=semanasP(),RS=PROGCLI.resumen(S,c
   s+=(function(){var M=S.map(function(w){return {w:w,t:motivosSem(w.m)};}).filter(function(x){return x.t.length;});
     /* 16 dic 2026 · Ricky: «ocultá el por qué faltaste y al presionar que aparezca»: plegado (details/summary, sin redibujar) */
     var Mv=M.slice().reverse().slice(0,6);
-    return M.length?'<section class="card pqf" style="margin-top:12px"><details><summary><h3 class="pqf-t">Semanas incompletas</h3><span class="pqf-n">'+M.length+' semana'+(M.length===1?'':'s')+'</span><span class="pqf-c" aria-hidden="true">'+(I.abajo||'▾')+'</span></summary><div class="motl">'+Mv.map(function(x){return '<div class="motr"><span>'+(x.w.hoy?'Esta semana':x.w.lab)+'</span><span>'+chipsMot(x.t)+'</span></div>';}).join('')+'</div></details></section>':'';})();
+    return M.length?'<section class="card pqf" style="margin-top:12px"><details><summary><h3 class="pqf-t">Semanas incompletas</h3><span class="pqf-n">'+M.length+' semana'+(M.length===1?'':'s')+'</span><span class="pqf-c" aria-hidden="true">'+(I.abajo||'▾')+'</span></summary><div class="motl">'+Mv.map(function(x){return '<div class="motr"><span>'+(x.w.hoy?'Esta semana':x.w.lab)+diasFaltaTxt(x.w.m)+'</span><span>'+chipsMot(x.t)+'</span></div>';}).join('')+'</div></details></section>':'';})();
   /* 14 dic 2026 · Ricky: «Series que contaron» y «Kilos por semana» pasan a una sola tarjeta, «Carga de trabajo» (CGAPP, al final; port de Mi panel) */
   s+=CGAPP.html(S,lab);
   /* 12 nov 2026: Ricky sacó «Qué tan cerca del fallo» (RIR por semana) y «Cómo te sentiste» (esfuerzo de cada sesión) */
