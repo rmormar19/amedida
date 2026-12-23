@@ -2610,7 +2610,7 @@ function vCalBase(){var c=U.cal,mes=c.mes,tp=calTopes(),pri=new Date(2026,mes,1)
  return s;}
 /* detalle del día, como en la app actual */
 function detalleActual(dt){var f=diaInfo(dt),tit=DSEM[dt.getDay()]+' '+dt.getDate()+' de '+MESES_L[dt.getMonth()],enSemana=+lunes(dt)===+lunes(HOYC);
- if(!f.g)return '<h3>'+tit+'</h3><p class="sub">'+(f.libre?'Día libre: el entreno se movió y no cuenta como falta.':'Día de descanso.')+'</p>';
+ if(!f.g)return '<h3>'+tit+'</h3><p class="sub">'+(f.av?'Avisaste que no venías: no cuenta como falta.':f.libre?'Día libre: el entreno se movió y no cuenta como falta.':'Día de descanso.')+'</p>';
  if(f.e==='au')return '<h3>'+tit+'</h3><p class="sub">Vacaciones: no cuenta como falta.</p>';
  if(f.e==='sm')return '<h3>'+tit+'</h3><p class="sub">'+GFULL[f.g]+' · sin registrar todavía. No cuenta como falta.</p>';
  if(f.e==='fa')return '<h3>'+tit+'</h3><p class="sub">'+GFULL[f.g]+' · no entrenaste.'+(f.o?' '+f.o+'.':'')+'</p>';
@@ -2622,7 +2622,7 @@ function detalleActual(dt){var f=diaInfo(dt),tit=DSEM[dt.getDay()]+' '+dt.getDat
   '<div class="dex">'+ses.map(function(x){return '<div><b>'+x.n+'</b><span>'+(x.o?(x.bl||co(x.o.w)+' '+(x.u==='pl'?'placas':'kg')+' × '+x.o.r[0]):'—')+'</span><small>'+(x.o?x.o.r.length:x.plan[2])+' series efectivas</small></div>';}).join('')+'</div>'+(ses.some(function(x){return x.bl;})?'':'<p class="sub" style="margin-top:6px;font-size:12px">Se muestra la serie más pesada de cada ejercicio.</p>');}
 function detalleDia(d){var f=diaInfo(d),k=kd(d),tit=DSEM[d.getDay()]+' '+d.getDate()+' de '+MESES_L[d.getMonth()];
  var head='<div class="sh"><h2>'+tit+'</h2>'+(f.g?'<span class="chip" style="background:color-mix(in srgb,'+GCOL[f.g]+' 18%,transparent);color:'+GCOL[f.g]+'">'+f.g+'</span>':'')+'</div>';
- if(!f.g)return head+'<section class="card"><div class="fila" style="padding:0"><span class="ico">'+I.reloj+'</span><span><b>'+(f.libre?'Día libre':'Descanso')+'</b><span class="s">'+(f.libre?'El entreno de este día se movió: no cuenta como falta.':'Sin entreno planificado.')+'</span></span><span></span></div></section>';
+ if(!f.g)return head+'<section class="card"><div class="fila" style="padding:0"><span class="ico">'+I.reloj+'</span><span><b>'+(f.av?'Avisaste que no venías':f.libre?'Día libre':'Descanso')+'</b><span class="s">'+(f.av?'No cuenta como falta.':f.libre?'El entreno de este día se movió: no cuenta como falta.':'Sin entreno planificado.')+'</span></span><span></span></div></section>';
  if(f.e==='au')return head+'<section class="card"><div class="fila" style="padding:0"><span class="ico cy">✈</span><span><b>De viaje · rutina en pausa</b><span class="s">'+f.o+'. No cuenta como falta.</span></span><span></span></div></section>';
  if(f.e==='fa')return head+'<section class="card"><div class="fila" style="padding:0"><span class="ico wa">'+I.info+'</span><span><b>Faltó · '+GFULL[f.g]+'</b><span class="s">Observación: '+f.o+'</span></span><span></span></div><button type="button" class="sec" style="width:100%;margin-top:12px" data-a="mover" data-v="'+k+'">'+I.rep+'Recuperar en otro día</button></section>';
  var ses=sesDe(f.g,d);
@@ -3287,7 +3287,7 @@ function ctx(o){ o=o||{}; var t=new Date(), c=esObj(o.c)?o.c:null, x={};
   return x; }
 /* los días libres de la rutina y del historial (lo que la app marca al cargar el cliente; sin lo movido en el teléfono) */
 function movsDe(cx){ var c=cx.c||{}, M={}, lunH=cx.lun;
-  var marcar=function(mon,lista){ (lista||[]).forEach(function(d){ if(!esObj(d)) return; var i=iDia(d.dia); if(i<0) return; var f=new Date(mon); f.setDate(mon.getDate()+((i+6)%7)); if(d.libre) M[kd(f)]={libre:true}; }); };
+  var marcar=function(mon,lista){ (lista||[]).forEach(function(d){ if(!esObj(d)) return; var i=iDia(d.dia); if(i<0) return; var f=new Date(mon); f.setDate(mon.getDate()+((i+6)%7)); if(d.libre) M[kd(f)]=d.avisoLibre?{libre:true,av:true}:{libre:true}; }); };
   /* 17 dic 2026 · por fecha: gana la última foto de cada semana, no la última del array */
   (c.historial||[]).slice().sort(function(a,b){return String(a&&a.fecha).localeCompare(String(b&&b.fecha));}).forEach(function(h){ if(!esObj(h)) return; var m=lunFoto(cx,h.fecha); if(+m!==+lunH) marcar(m,h.rutina); });
   marcar(lunH,c.rutina); return M; }
@@ -3525,8 +3525,9 @@ function diaDeFecha(cx,d){ var c=cx.c,m=lunes(d),i=d.getDay(),lista=null; m=new 
    ('sm', como en semanas); faltó sigue siendo el estado rojo. Hoy: con tildes y la sesión abierta en el teléfono sigue 'cur'. */
 function cuentaDia(cx,dd,d){ var L=lun0(d); return rige(cx,L)?{r:true,c:!!cx.PROGRESO.cuenta(dd,{lun:iso(L),reglaHecho:cx.reglaHecho})}:{r:false,c:false}; }
 function diaInfo(cx,d){ var k=kd(d),m=cx.movs[k],t=+d,h=+cx.hoy,dd=diaDeFecha(cx,d),S=cx.ses||{},Q;
-  if(m&&m.libre) return {g:null,e:'de',libre:true};
+  if(m&&m.libre) return m.av?{g:null,e:'de',libre:true,av:true}:{g:null,e:'de',libre:true};   /* 22 dic 2026 · av: avisó que no viene (no es un entreno que se movió) */
   if(m&&m.g&&!(dd&&tieneDia(dd))&&t>=h) return {g:m.g,e:t===h?'hoy':'pl',o:'',desc:false,mov:m.de||null,movido:true};
+  if(dd&&dd.libre&&dd.avisoLibre) return {g:null,e:'de',libre:true,av:true};
   if(!dd||dd.libre||!tieneDia(dd)) return {g:null,e:'de',libre:!!(dd&&dd.libre)};
   var g=gKey(grupoDiaCx(cx,dd)),e;
   if(t===h){ Q=cuentaDia(cx,dd,d); e=dd.estado==='verde'?'ok':(Q.c?(S.on?'cur':'ok'):(dd.estado==='rojo'&&!S.fin?'fa':(S.on?'cur':'hoy'))); }
@@ -4122,7 +4123,7 @@ window.AM_PANEL=function(c,opt){opt=opt||{};if(!c)return;aTotalRutP(c);var prime
  CALX={};MOVS={};DESC0=0;DESC1=0;
  var lunH=lunApp();
  var marcar=function(mon,lista,actual){(lista||[]).forEach(function(d){var i=iDia(d.dia);if(i<0)return;var f=new Date(mon);f.setDate(mon.getDate()+((i+6)%7));var k=kd(f);
-   if(d.libre){MOVS[k]={libre:true};return;}
+   if(d.libre){MOVS[k]=d.avisoLibre?{libre:true,av:true}:{libre:true};return;}
    if(d.estado==='rojo')CALX[k]={e:'fa',o:'Faltó'};
    else if(actual&&d.estado!=='verde'&&+f<+HOYC&&tieneDia(d))CALX[k]={e:'fa',o:'Sin registrar en la app'};});};
  (c.historial||[]).slice().sort(function(a,b){return String(a&&a.fecha).localeCompare(String(b&&b.fecha));}).forEach(function(h){var m=lunFoto(h.fecha);if(+m!==+lunH)marcar(m,h.rutina,false);});   /* 17 dic 2026 · por fecha (gana la última foto de la semana) */
@@ -4327,9 +4328,11 @@ function pxl6(dd,f){var S=stat6(dd),man=(HOYC.getDay()+1)%7===f.getDay()&&+f-+HO
  return '<button type="button" class="pxl" data-h6="px" aria-expanded="'+ab+'"><span class="dt"><small>'+DSEM[f.getDay()].slice(0,3)+'</small><b>'+f.getDate()+'</b></span><span class="tx"><small>Próximo'+(man?' · mañana':'')+(hh?(man?' ':' · ')+hh:'')+'</small><b>'+tit+'</b></span>'+I.der+'</button>'+
   (ab?'<div class="pxa">'+chips6(S)+verEj6(S)+lista6(dd,S)+(adel?'<button type="button" class="sec full" data-a="sesion">'+(S.sc?'Adelantar cardio':'Adelantar sesión')+'</button>':'')+'</div>':'');}
 /* día de descanso (hoy o el que se toca en la tira) */
-function descanso6(f,hoy){var px=hoy?(PANEL.ses&&!PANEL.hoy?{dd:PANEL.ses,f:fechaDia(PANEL.ses,lunApp())}:null):proxDe6(f);
- var sub=nomD6(f)+' · '+(hoy?(px||PANEL.ses?'hoy no tenés entreno.':'no tenés más entrenos esta semana.'):'ese día no tenés entreno.');
- return '<section class="card ent h6 vi'+(hoy?' prox':'')+'"'+(hoy?' data-hoy="1"':'')+'>'+cab6(I.luna,'vi','Descanso',sub)+(px?pxl6(px.dd,px.f):'')+
+/* 22 dic 2026 · un día que avisó que no viene lo dice, en vez de «Descanso» (y no figura planificado ni sin registrar) */
+function avisoP(f){var x=null;try{x=diaInfo(f);}catch(e){}return !!(x&&x.av);}
+function descanso6(f,hoy){var av=avisoP(f),px=hoy?(PANEL.ses&&!PANEL.hoy?{dd:PANEL.ses,f:fechaDia(PANEL.ses,lunApp())}:null):proxDe6(f);
+ var sub=nomD6(f)+' · '+(hoy?(px||PANEL.ses?'hoy no tenés entreno.':'no tenés más entrenos esta semana.'):'ese día no tenés entreno.');if(av)sub=nomD6(f)+' · no cuenta como falta.';
+ return '<section class="card ent h6 vi'+(hoy?' prox':'')+'"'+(hoy?' data-hoy="1"':'')+'>'+cab6(I.luna,'vi',av?'Avisaste que no venías':'Descanso',sub)+(px?pxl6(px.dd,px.f):'')+
   (hoy?'':acc6('<button type="button" class="sec full" data-a="hdia" data-v="'+kd(HOYC)+'">Volver a hoy</button>'))+'</section>';}
 /* la tarjeta de Hoy: descanso, sin empezar, en curso, hecho (cliente o entrenador), solo cardio y falta */
 function hoy6(ses,h){var S=stat6(ses),tit=titDia(ses.grupo)||(S.sc?'Cardio':'Entreno'),nm=nomD6(HOYC);
@@ -4718,7 +4721,7 @@ function semHoy(h){var lun=LUNH(),hk=kd(HOYC),dias=[],sesK=null,PZ=diasPautaP();
  var tira='<div class="hsem" role="group" aria-label="Tu semana">'+dias.map(function(f,i){var k=kd(f),di=diaInfo(f),dd=diaDeFecha(f),g=dd&&tieneDia(dd)&&!dd.libre?grupoDia(dd):di.g,cls='de';
    if(g){if(+f<+HOYC)cls=di.e==='fa'?'fa':di.e==='sm'?'sm':'ok';else if(+f===+HOYC)cls=(U.ses.fin||di.e==='ok'||(dd&&dd.estado==='verde'))?'ok':di.e==='fa'?'fa':'hoy';else cls='pl';}
    if(cls==='sm'&&typeof pasOfrece==='function'&&!pasOfrece(f)&&hsMovido(k))cls='mv';
-   var hy=+f===+HOYC,pz=PZ.indexOf(f.getDay())>=0,ra=rutAntP(dd,f),lb=HS_NOM[i]+' '+f.getDate()+(hy?', hoy':'')+', '+HS_TX[cls]+(g?', '+cortoG(g):'')+(ra?', rutina anterior':'')+(pz?', día de entreno pautado':'');
+   var hy=+f===+HOYC,pz=PZ.indexOf(f.getDay())>=0,ra=rutAntP(dd,f),lb=HS_NOM[i]+' '+f.getDate()+(hy?', hoy':'')+', '+(di.av?'avisaste que no venías':HS_TX[cls])+(g?', '+cortoG(g):'')+(ra?', rutina anterior':'')+(pz?', día de entreno pautado':'');
    return '<button type="button" class="hs '+cls+(k===sel?' sel':'')+'" data-a="hdia" data-v="'+k+'" aria-pressed="'+(k===sel)+'"'+(hy?' aria-current="date"':'')+' aria-label="'+hsEsc(lb)+'" style="--i:'+i+'"><small>'+'LMMJVSD'[i]+'</small><b>'+f.getDate()+'</b><em>'+(g?hsEsc(cortoG(g)):I.luna+'Libre')+'</em><i class="hsi" aria-hidden="true">'+HS_IC[cls]+'</i>'+(pz?'<i class="hpz" aria-hidden="true"></i><span class="vsr">, día de entreno pautado</span>':'')+'</button>';}).join('')+pautaLinea(PZ)+'</div>';
  /* 10 nov 2026 · Ricky: sin la línea «Te queda hoy… · el miércoles…» debajo de la semana */
  var a=h.indexOf(' data-hoy="1"');if(a>=0)a=h.lastIndexOf('<section',a);
@@ -4729,7 +4732,7 @@ function semHoy(h){var lun=LUNH(),hk=kd(HOYC),dias=[],sesK=null,PZ=diasPautaP();
  return h.slice(0,a)+tira+diaCardP(f0)+h.slice(b);}
 /* 17 nov 2026 · el día que se toca en la tira, con el mismo esquema que la tarjeta de Hoy (boceto 6) */
 function diaCardP(f){var dd=diaDeFecha(f),di=diaInfo(f),k=kd(f),nm=nomD6(f),volver='<button type="button" class="sec full" data-a="hdia" data-v="'+kd(HOYC)+'">Volver a hoy</button>';
- if(!dd||!tieneDia(dd))return descanso6(f,false);
+ if(!dd||!tieneDia(dd)||dd.libre)return descanso6(f,false);
  var S=stat6(dd),tit=titDia(grupoDia(dd))||(S.sc?'Cardio':'Entreno'),pas=+f<+HOYC,ok=di.e==='ok'||dd.estado==='verde',fa=di.e==='fa'||dd.estado==='rojo',hh=String(dd.hora||'').slice(0,5);
  var sec=function(cls,body,acc){return '<section class="card ent h6 '+cls+'">'+body+acc6((acc||'')+volver)+'</section>';},alt='Músculos de ese día resaltados en azul';
  if(pas&&ok)return sec('ok',cab6(I.chk,'ok',tit,nm+' · hecho'+(rutAntP(dd,f)?' · rutina anterior':''),OK6())+chips6(S)+mod6(dd,S,{tag:TAGOK6(),alt:alt}),S.nej?hdb6('verSes',k,'Ver la sesión',sDe6(S)+' con lo anotado'):'');
