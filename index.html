@@ -3553,7 +3553,7 @@ function semanasCrudas(cx){ var c=cx.c, L=(c.historial||[]).filter(esObj).sort(f
 function semanasBase(cx){ return semanasCrudas(cx).map(function(w){ return {m:w.m,hoy:w.hoy,r:semana(cx,w.r,w.m)}; }); }
 function semanas(cx){ return semanasBase(cx).map(function(w){ var pl=0,he=0,fa=0,sm=0,ser=0,rirS=0,rirN=0,esf=[],grp={},car=[];
   w.r.forEach(function(d){ if(!esObj(d)) return; if(!d.libre&&d.estado!=='rojo')(d.cardio||[]).forEach(function(z){ if(z&&z.tipo&&(z.estado==='hecho'||z.minReal||z.fc)){ var mn=num(z.minReal); if(mn==null&&z.modo!=='km') mn=num(z.cant); car.push({t:String(z.tipo).toLowerCase(),min:mn,fc:num(z.fc),dia:d.dia,zona:z.zona}); } });
-   var tiene=(d.ejercicios||[]).some(function(e){ return e&&e.nombre; }); if(!tiene||d.libre) return; pl++;
+   var tiene=(d.ejercicios||[]).some(function(e){ return e&&e.nombre; }); if(faltaSola(d)){ pl++; fa++; return; } if(!tiene||d.libre) return; pl++;
    var hecho=d.estado==='verde'||(!w.hoy&&!Object.prototype.hasOwnProperty.call(d,'estado'));
    if(d.estado==='rojo'){ fa++; return; } if(!hecho){ if(!w.hoy){ sm++; pl--; } return; } he++; if(d.esfuerzo) esf.push(d.esfuerzo);
    (d.ejercicios||[]).forEach(function(e){ if(!esObj(e)) return; var ss=series(e).filter(function(s){ return s.reps||s.peso; }); ser+=ss.length; var g=grupoEj(e); grp[g]=(grp[g]||0)+ss.length;
@@ -3696,6 +3696,8 @@ function musculosHTML(S,cx,o){ var M=musculos(S),n=M.cerr.length,FRANJA_MUS='lef
      return '<button type="button" class="gb gbx" data-ix="'+esc(k)+'" aria-expanded="'+(ab?'true':'false')+'" aria-controls="ix-'+esc(k)+'" aria-label="'+esc(g)+': '+co(v)+' series por semana, '+zona+'. Ejercicios">'+pista+(o.chev||'')+'</button>'+infoTxt(k,musculoEjHTML(S,g)); }).join('')+'</div>'+(xp?'':'<p class="mu" style="font-size:12px;margin:8px 0 0">La franja marca entre 10 y 20 series por semana.</p>'):'<p class="sub">Todavía no hay semanas cerradas.</p>')+'</section>'; }
 
 /* ---------- Constancia: qué pasó cada día y las semanas del año ---------- */
+/* 24 dic 2026 · la falta que puso Ricky en un día sin rutina cargada (rojo + faltaPor 'entrenador'): se ve y cuenta como falta */
+function faltaSola(d){ return !!d&&d.estado==='rojo'&&d.faltaPor==='entrenador'&&!d.libre&&!tieneDia(d); }
 function tieneDia(d){ return !!d&&((d.ejercicios||[]).some(function(e){ return e&&e.nombre; })||(d.cardio||[]).some(function(z){ return z&&z.tipo; })); }
 function soloCardio(d){ return !!d&&!(d.ejercicios||[]).some(function(e){ return e&&e.nombre; })&&(d.cardio||[]).some(function(z){ return z&&z.tipo; }); }
 function grupoDia(d){ if(soloCardio(d)) return d.grupo||'Cardio'; var g=String(esObj(d)&&d.grupo||'').trim(); return g||grupoEjDia(d)||(esObj(d)?d.grupo:d); }
@@ -3742,6 +3744,7 @@ function diaInfo(cx,d){ var k=kd(d),m=cx.movs[k],t=+d,h=+cx.hoy,dd=diaDeFecha(cx
   if(m&&m.libre) return m.av?{g:null,e:'de',libre:true,av:true}:{g:null,e:'de',libre:true};   /* 22 dic 2026 · av: avisó que no viene (no es un entreno que se movió) */
   if(m&&m.g&&!(dd&&tieneDia(dd))&&t>=h) return {g:m.g,e:t===h?'hoy':'pl',o:'',desc:false,mov:m.de||null,movido:true};
   if(dd&&dd.libre&&dd.avisoLibre) return {g:null,e:'de',libre:true,av:true};
+  if(t<=h&&faltaSola(dd)) return {g:'Entreno',e:'fa',o:'Faltó',desc:false,mov:null,sola:true};
   if(!dd||dd.libre||!tieneDia(dd)) return {g:null,e:'de',libre:!!(dd&&dd.libre)};
   var g=gKey(grupoDiaCx(cx,dd)),e;
   if(t===h){ Q=cuentaDia(cx,dd,d); e=dd.estado==='verde'?'ok':(Q.c?(S.on?'cur':'ok'):(dd.estado==='rojo'&&!S.fin?'fa':(S.on?'cur':'hoy'))); }
@@ -4344,7 +4347,7 @@ return {ctx:ctx, movsDe:movsDe, rige:rige, vista:vista, semana:semana, semanasCr
   nombreEj:nombreEj, tildesEj:tildesEj, clave:clave, grupoMon:grupoMon, leeP:leeP, grupoEj:grupoEj, canonG:canonG, musculo:musculo, CANON_G:CANON_G,
   mejorSem:mejorSem, cmp:cmp, histFuerza:histFuerza, chip:chip, hechosEj:hechosEj, fuerzaLista:fuerzaLista, fuerzaEj:fuerzaEj, subidas:subidas,
   musculos:musculos, musculosHTML:musculosHTML, musculoEj:musculoEj, musculoEjHTML:musculoEjHTML, musculoEjSem:musculoEjSem,
-  diaDeFecha:diaDeFecha, diaInfo:diaInfo, tieneDia:tieneDia, soloCardio:soloCardio, grupoDia:grupoDia, grupoEjDia:grupoEjDia, grupoDiaCx:grupoDiaCx, gKey:gKey,
+  diaDeFecha:diaDeFecha, diaInfo:diaInfo, tieneDia:tieneDia, faltaSola:faltaSola, soloCardio:soloCardio, grupoDia:grupoDia, grupoEjDia:grupoEjDia, grupoDiaCx:grupoDiaCx, gKey:gKey,
   LV5:LV5, ESF5:ESF5, lvRir:lvRir, lvDia:lvDia, diasAnio:diasAnio, semanasAnio:semanasAnio, faltasSem:faltasSem, motZona:motZona, rachasAnio:rachasAnio, resumenAnio:resumenAnio, cuentaDias:cuentaDias, corteSem:corteSem, minDia:minDia, horasAnio:horasAnio,
   constancia:constancia, constanciaHTML:constanciaHTML,
   constanciaUnica:constanciaUnica, periodo:periodo, seriesDia:seriesDia, seriesRango:seriesRango, statsDia:statsDiaU, cardioDia:cardioDiaU, cardioSes:cardioSesU, periodosCmp:periodosCmp, cmpPorOmision:cmpPorOmision, comparar:comparar, tramosCmp:tramosCmpU, cmpDetalle:cmpDetalle, semanasEntrenando:semanasEntrenando, racha:racha, semanaTxt:semanaTxt, diasTxt:diasTxt,
@@ -4607,6 +4610,7 @@ window.AM_PANEL=function(c,opt){opt=opt||{};if(!c)return;aTotalRutP(c);var prime
  var marcar=function(mon,lista,actual){(lista||[]).forEach(function(d){var i=iDia(d.dia);if(i<0)return;var f=new Date(mon);f.setDate(mon.getDate()+((i+6)%7));var k=kd(f);
    if(d.libre){MOVS[k]=d.avisoLibre?{libre:true,av:true}:{libre:true};return;}if(MOVS[k]&&MOVS[k].libre)delete MOVS[k];
    if(d.estado==='rojo')CALX[k]={e:'fa',o:'Faltó'};
+   if(PROGCLI.faltaSola(d)&&!GFULL.Entreno){GFULL.Entreno='Entreno';GCOL.Entreno='var(--red)';}   /* 24 dic 2026 · falta en un día sin rutina */
    else if(actual&&d.estado!=='verde'&&+f<+HOYC&&tieneDia(d))CALX[k]={e:'fa',o:'Sin registrar en la app'};});};
  (c.historial||[]).slice().sort(function(a,b){return String(a&&a.fecha).localeCompare(String(b&&b.fecha));}).forEach(function(h){var m=lunFoto(h.fecha);if(+m!==+lunH)marcar(m,h.rutina,false);});   /* 17 dic 2026 · por fecha (gana la última foto de la semana) */
  marcar(lunH,c.rutina,true);movPendMarcas(c);
@@ -4812,9 +4816,9 @@ function pxl6(dd,f){var S=stat6(dd),man=(HOYC.getDay()+1)%7===f.getDay()&&+f-+HO
 /* día de descanso (hoy o el que se toca en la tira) */
 /* 22 dic 2026 · un día que avisó que no viene lo dice, en vez de «Descanso» (y no figura planificado ni sin registrar) */
 function avisoP(f){var x=null;try{x=diaInfo(f);}catch(e){}return !!(x&&x.av);}
-function descanso6(f,hoy){var av=avisoP(f),px=hoy?(PANEL.ses&&!PANEL.hoy?{dd:PANEL.ses,f:fechaDia(PANEL.ses,lunApp())}:null):proxDe6(f);
- var sub=nomD6(f)+' · '+(hoy?(px||PANEL.ses?'hoy no tenés entreno.':'no tenés más entrenos esta semana.'):'ese día no tenés entreno.');if(av)sub=nomD6(f)+' · no cuenta como falta.';
- return '<section class="card ent h6 vi'+(hoy?' prox':'')+'"'+(hoy?' data-hoy="1"':'')+'>'+cab6(I.luna,'vi',av?'Avisaste que no venías':'Descanso',sub)+(px?pxl6(px.dd,px.f):'')+
+function descanso6(f,hoy){var av=avisoP(f),so=PROGCLI.faltaSola(diaDeFecha(f)),px=hoy?(PANEL.ses&&!PANEL.hoy?{dd:PANEL.ses,f:fechaDia(PANEL.ses,lunApp())}:null):proxDe6(f);
+ var sub=nomD6(f)+' · '+(hoy?(px||PANEL.ses?'hoy no tenés entreno.':'no tenés más entrenos esta semana.'):'ese día no tenés entreno.');if(av)sub=nomD6(f)+' · no cuenta como falta.';if(so)sub=nomD6(f)+' · no entrenaste.';
+ return '<section class="card ent h6 '+(so?'fa':'vi')+(hoy?' prox':'')+'"'+(hoy?' data-hoy="1"':'')+'>'+(so?cab6('!','rd','Faltaste',sub,FA6):cab6(I.luna,'vi',av?'Avisaste que no venías':'Descanso',sub))+(px?pxl6(px.dd,px.f):'')+
   (hoy?'':acc6('<button type="button" class="sec full" data-a="hdia" data-v="'+kd(HOYC)+'">Volver a hoy</button>'))+'</section>';}
 /* la tarjeta de Hoy: descanso, sin empezar, en curso, hecho (cliente o entrenador), solo cardio y falta */
 function hoy6(ses,h){var S=stat6(ses),tit=titDia(ses.grupo)||(S.sc?'Cardio':'Entreno'),nm=nomD6(HOYC);
@@ -5334,7 +5338,7 @@ var opcionesMover0=opcionesMover;
 var MOV_SEM=4;   /* esta semana y las tres que vienen */
 /* 15 nov 2026 · en las semanas que vienen la rutina se repite: ese día ya tiene sesión (para recuperar se ofrecen sólo días libres) */
 function grupoPlantilla(d){if(!PANEL)return null;if(+lun0(d)<=+LUNH())return null;var x=(PANEL.c.rutina||[]).filter(function(r){return iDia(r.dia)===d.getDay()&&tieneDia(r)&&!r.libre;})[0];return x?gKey(grupoDia(x)):null;}
-opcionesMover=function(k){if(!PANEL)return opcionesMover0(k);
+opcionesMover=function(k){if(!PANEL)return opcionesMover0(k);if(PROGCLI.faltaSola(diaDeFecha(dk(k))))return [];
  var f=diaInfo(dk(k)),g=f.g,lun=lunesCal(new Date()),fin=new Date(lun);fin.setDate(lun.getDate()+7*MOV_SEM-1);var o=[],fin0=new Date(lun);fin0.setDate(lun.getDate()+6);
  for(var d=new Date(HOYC);+d<=+fin;d.setDate(d.getDate()+1)){var kk=kd(d);if(kk===k)continue;var fi=diaInfo(d);if(fi.g||grupoPlantilla(d))continue;
   if(+d>+fin0){var sm=Math.round((+lun0(d)-+lun)/(7*864e5));o.push({k:kk,d:new Date(d),sem:sm,txt:sm===1?'Semana que viene':'En '+sm+' semanas',est:['chip','Otra semana']});continue;}
