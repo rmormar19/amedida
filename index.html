@@ -2445,6 +2445,10 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
   if(reg.waiting&&navigator.serviceWorker.controller)esperando(reg.waiting);
   reg.addEventListener('updatefound',function(){var w=reg.installing;if(!w)return;w.addEventListener('statechange',function(){if(w.state==='installed'&&navigator.serviceWorker.controller)esperando(w);});});
   setInterval(function(){reg.update().catch(function(){});},60*60*1000);
+  /* 23 dic 2026 · también cada vez que se vuelve a la app o vuelve internet (abierta de fondo quedaba con la versión vieja). Como mucho una vez
+     por minuto; ponerla sigue esperando a que no haya una sesión en curso ni se esté escribiendo */
+  var ultB=0,buscar=function(){var t=Date.now();if(document.visibilityState==='hidden'||navigator.onLine===false||(t>=ultB&&t-ultB<60000))return;ultB=t;reg.update().catch(function(){ultB=0;});};
+  document.addEventListener('visibilitychange',buscar);window.addEventListener('pageshow',function(e){if(e.persisted)buscar();});window.addEventListener('online',buscar);
  }).catch(function(){});
  var recargado=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(recargado)return;recargado=true;
   /* 21 dic 2026 · con cosas sin mandar que no entraron en el celular (real.js) la recarga queda pendiente: se hace apenas se liberan y no se está anotando */
