@@ -9781,6 +9781,8 @@ var ALR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width
 /* zonas: la lista cerrada del puente (MOL_ZONAS); 1 = lleva lado */
 var ZONAS=[['cuello','Cuello',0],['hombro','Hombro',1],['codo','Codo',1],['muneca','Muñeca o mano',1],['espalda','Espalda baja',0],['cadera','Cadera o ingle',1],['rodilla','Rodilla',1],['tobillo','Tobillo o pie',1]];
 var ZN=Object.create(null);ZONAS.forEach(function(z){ZN[z[0]]=z;});
+/* 26 dic 2026 · zonas que sólo ofrece la pantalla nueva (se tocan en su modelo). Acá se nombran y se mandan; en la lista de siempre no aparecen */
+[['pecho','Pecho',0],['brazo','Brazo',1],['antebrazo','Antebrazo',1],['abdomen','Abdomen',0],['alta','Espalda alta',0],['gluteo','Glúteo',1],['muslo','Muslo',1],['pierna','Canilla',1],['pantorrilla','Pantorrilla',1]].forEach(function(z){ZN[z[0]]=z;});
 var MAX_AB=20;   /* = MOL_MAX_AB del puente: con 20 abiertas no deja anotar otra */
 var NIV=['','Apenas la noté','Leve: entrené normal','Molesta: tuve que cuidarme','Fuerte: cambié o dejé un ejercicio','Muy fuerte: no pude seguir'];
 /* puntos sobre el modelo (píxeles de la imagen de 960 × 640; se ve de x 120 a 840). Frente: la izquierda de la persona queda a la
@@ -9796,7 +9798,7 @@ var PTS={
   rodilla:{der:[262,410],izq:[336,410],bder:[700,416],bizq:[624,416]},tobillo:{der:[242,540],izq:[354,540],bder:[716,545],bizq:[606,545]}}};
 var mujer=function(){return typeof MUJER!=='undefined'&&!!MUJER;};
 var base=function(){return mujer()?'cuerpo/mujer/':'cuerpo/';};
-function nomMol(m){var z=ZN[m&&m.zona];if(!z)return 'Molestia';if(!z[2])return z[1];var pal=z[1].split(' o ')[0],g=/^(Muñeca|Cadera|Rodilla|Espalda)/.test(pal)?'a':'o';return pal+(m.lado==='izq'?' izquierd':' derech')+g;}
+function nomMol(m){var z=ZN[m&&m.zona];if(!z)return 'Molestia';if(!z[2])return z[1];var pal=z[1].split(' o ')[0],g=/^(Muñeca|Cadera|Rodilla|Espalda|Canilla|Pantorrilla)/.test(pal)?'a':'o';return pal+(m.lado==='izq'?' izquierd':' derech')+g;}
 function fdm(iso){var p=String(iso||'').split('-');return p.length===3?(+p[2])+'/'+(+p[1]):'';}
 function nuevoId(){return 'm'+Date.now().toString(36)+Math.random().toString(36).slice(2,6).replace(/[^a-z0-9]/g,'0');}
 
@@ -9846,7 +9848,12 @@ function vMol(){var L=enPanel(),fuerte=MS.nuevas.some(function(m){return m.nivel
   (L.length>=MAX_AB?'<p class="moltope" role="note">Ya tenés '+MAX_AB+' molestias abiertas, que es el máximo. Para anotar otra, cerrá alguna con «Ya no me duele».</p>':'<button type="button" class="molmas" data-molp="nueva">'+MAS+(L.length?'Anotar otra molestia':'Anotar una molestia')+'</button>')+
   '<p class="molav">'+INFO+'<span>Le sirve a tu entrenador para ajustar la rutina. No reemplaza una consulta médica.</span></p>';}
 function molRech(ids){var o=loc(),n=0;(ids||[]).forEach(function(id){o.altas=o.altas.filter(function(x){if(x.id===id){n++;return false;}return true;});if(o.cierres[id]){delete o.cierres[id];n++;}});if(n)guardaLoc(o);}
-window.MOL={rech:molRech,panel:function(){return {k:'mol',t:'¿Sentiste alguna molestia?',h:vMol,card:1};},todas:todas,abiertas:abiertas,nom:nomMol,estado:function(){return JSON.parse(JSON.stringify(msHoy()));},ZONAS:ZONAS};
+/* 26 dic 2026 · la pantalla nueva deja lo anotado para que salga con «Terminar y mandar» (después del paquete sesion) */
+function anotar(L,cierres){msHoy();MS.nuevas=[];MS.cierres={};var ab=abiertas().filter(function(m){return (cierres||[]).indexOf(m.id)<0;}).length,n=0;
+ (L||[]).forEach(function(q){var z=ZN[q.zona],nv=Math.round(+q.nivel);if(!z||(z[2]?q.lado!=='izq'&&q.lado!=='der':q.lado)||!(nv>=1&&nv<=5)||ab+MS.nuevas.length>=MAX_AB)return;
+  var m={id:nuevoId(),zona:q.zona,lado:z[2]?q.lado:'',nivel:nv},ej=String(q.ejercicio||'').replace(/\s+/g,' ').trim().slice(0,80),nt=String(q.nota||'').replace(/[<>]/g,' ').replace(/\s+/g,' ').trim().slice(0,140);if(ej)m.ejercicio=ej;if(nt)m.nota=nt;MS.nuevas.push(m);n++;});
+ (cierres||[]).forEach(function(id){MS.cierres[id]=1;});msGuardar();return n;}
+window.MOL={rech:molRech,anotar:anotar,panel:function(){return {k:'mol',t:'¿Sentiste alguna molestia?',h:vMol,card:1};},todas:todas,abiertas:abiertas,nom:nomMol,estado:function(){return JSON.parse(JSON.stringify(msHoy()));},ZONAS:ZONAS};
 
 /* al terminar la sesión: lo del panel va DESPUÉS del paquete «sesion» (que sale igual que antes) */
 var c0=cola,mandando=false;
@@ -13316,7 +13323,7 @@ window.SED_TEST={sacarFalta:sacarFalta,armar:armar,entrar:entrar,paquetes:functi
 render();
 (function(){var sp=document.getElementById('splash');if(!sp)return;var ya=false,salir=function(){if(ya)return;ya=true;sp.classList.add('out');window.__forzar=true;render();};sp.addEventListener('click',salir);if(navigator.webdriver&&!window.__PLREAL)setTimeout(salir,1700);else plCuando(salir);})();
 </script>
-<script>var NVA_SOLO=1,NVA_VER="deb83f3108";</script><script>/* Va al final del motor: pone la pantalla nueva encima, le avisa cuando cambian los datos y le pasa los carteles.
+<script>var NVA_SOLO=1,NVA_VER="6fd7c86c99";</script><script>/* Va al final del motor: pone la pantalla nueva encima, le avisa cuando cambian los datos y le pasa los carteles.
    NVA_SOLO: sólo para el cliente de prueba. A los demás no se les baja ni se les cambia nada (nueva.js se pide recién ahí).
    Si la pantalla nueva no arranca, queda la de siempre. */
 (function(){
