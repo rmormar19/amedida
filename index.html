@@ -3891,7 +3891,9 @@ function constanciaUnica(cx,desde,hasta){ var hoy=dia0U(cx.hoy),a=dia0U(desde||c
    he+=w.heP; pl+=w.plP; S.push(w); }
   var cer=S.filter(function(w){ return w.cerrada&&!w.neutra&&!w.vacia; }),R=racha(cx);
   return {desde:a,hasta:b,he:he,pl:pl,p:pl?he/pl:0,pct:pl?Math.round(he/pl*100):null,fa:nf,sm:ns,dias:dias,sem:S,cerradas:cer.length,cumplidas:cer.filter(function(w){ return w.ok; }).length,
-   incompletas:cer.filter(function(w){ return !w.ok; }),racha:R.n,mejor:R.mejor}; }
+   incompletas:cer.filter(function(w){ return !w.ok; }),racha:R.n,mejor:R.mejor,
+   /* 27 dic 2026 · para sumar meses o años: cada semana en un solo período, el de su lunes (la del 28/12 al 3/1 sumaba en los dos) */
+   cerLun:cer.filter(function(w){ return +w.m>=+a; }).length,cumLun:cer.filter(function(w){ return w.ok&&+w.m>=+a; }).length}; }
 /* las tarjetas del calendario: los últimos n días hasta hoy. modo 'dia' (Completados = días hechos) o 'sem' (semanas cumplidas de las
    cerradas que tocan el período). Racha y adherencia, iguales en los dos modos. */
 /* 18 dic 2026 · «Series» (Ricky: cuarto recuadro): las series hechas de un día, con la MISMA regla que statsDia de la app y Mi panel:
@@ -5855,7 +5857,7 @@ function cgFase(c,sem,tope){var s=cgBloque(c,sem),re=!!c&&c.reentradaSemana===se
  if(re&&CX&&sem===CX.sa&&!cgEnPausa(c)){f.s=1;f.ventana=false;f.rir=3;}return f;}
 function cgBanda(c,sem,no,tope){var f=cgFase(c,sem,tope);if(no&&no.k==='descarga')return {lo:3,hi:4,txt:'RIR 3–4 (descarga)'};if(f.ventana)return null;
  if(f.limitado)return {lo:f.rir-0.5,hi:f.rir+0.5,txt:'RIR '+f.rir+' (tope clínico)'};if(f.s===5)return {lo:1,hi:2,txt:'RIR 1–2'};return {lo:f.rir-0.5,hi:f.rir+0.5,txt:'RIR '+f.rir};}
-function cgEstado(r,b,t){if(r==null)return null;if(t!=null&&r<t)return r<t-0.3?'bad':'warn';if(!b)return 'ok';if(r<b.lo-0.3)return 'bad';if(r<b.lo||r>b.hi+0.3)return 'warn';return 'ok';}
+function cgEstado(r,b,t){if(r==null)return null;if(t!=null&&r<t)return r<t-0.3?'bad':'warn';if(!b)return t!=null?'ok':r<0.7?'bad':r<1?'warn':'ok';if(r<b.lo-0.3)return 'bad';if(r<b.lo||r>b.hi+0.3)return 'warn';return 'ok';}
 /* ---- faltas parciales ---- */
 /* cgTildado = diaConSeriesHechas del Monitor (y algunaHc de PROGRESO): un día rojo con CUALQUIER serie tildada, también la de aproximación,
    no es falta. cgHizo: alguna que no sea de aproximación (17 dic 2026 · Ricky: ese día no es falta aunque la semana quede corta).
@@ -5887,7 +5889,7 @@ function cgSemDe(m,base){return Math.floor((Date.UTC(m.getFullYear(),m.getMonth(
 function cgKpi(Z){var M=Z.M,iC=-1;M.forEach(function(m,i){if(m.series>0&&!m.hoy)iC=i;});if(iC<0)return null;var L=M.slice(-8),wi=L.indexOf(M[iC]);
  function media(k){if(wi<0)return null;var v=L.slice(0,wi).filter(function(m){return m.series>0;}).slice(-4).map(function(m){return m[k];}).filter(function(x){return x!=null;});return v.length?v.reduce(function(a,b){return a+b;},0)/v.length:null;}
  var m=M[iC],ms=media('series'),mt=media('ton');return {m:m,row:Z.por[m.sem],dS:ms==null?null:cgPct(m.series,ms),dT:mt==null?null:cgPct(m.ton,mt),pasada:m.sem===Z.sa-1};}
-return {calc:cgCalc,faltaDias:cgFaltaDias,kpi:cgKpi,semDe:cgSemDe,base:cgBase,lunOp:cgLunOp,motDe:cgMotDe,diasNo:cgDiasNo,f1:cgF1,clave:cgClave,SEM:CG_SEM,MANUAL:CG_MAN};
+return {calc:cgCalc,faltaDias:cgFaltaDias,estado:cgEstado,kpi:cgKpi,semDe:cgSemDe,base:cgBase,lunOp:cgLunOp,motDe:cgMotDe,diasNo:cgDiasNo,f1:cgF1,clave:cgClave,SEM:CG_SEM,MANUAL:CG_MAN};
 })();
 if(typeof module!=='undefined')module.exports=CARGA;
 
@@ -6718,7 +6720,7 @@ function cgDePuente(c){var g=c&&c.carga;if(!g||typeof g!=='object'||g.v!==1||g.a
  g.cw.forEach(function(r){if(!r||typeof r!=='object'||!(r.sem>0)||por[+r.sem])return;var no=r.no&&typeof r.no==='object'?r.no:null,b=r.b&&typeof r.b==='object'?r.b:null,d=r.d&&typeof r.d==='object'?r.d:null,x;
   if(no){var NO0=no,m=cgMotDe(no.k),t=no.txt!=null&&no.txt!==''?String(no.txt):'';no={k:m.k,et:String(no.et||m.et),ic:m.ic,col:m.col,txt:t,manual:!t,fuente:t?'datos':'manual',aus:!!no.aus,total:!!no.total,dias:cgDiasNo(no.dias),ej:!!NO0.ej};}
   x={sem:+r.sem,aus:!!r.aus,s:nm(r.s)||0,ton:nm(r.ton),rir:nm(r.rir),hoy:!!r.hoy,int:nm(r.int),no:no,b:b&&nm(b.lo)!=null&&nm(b.hi)!=null?{lo:b.lo,hi:b.hi,txt:String(b.txt||'')}:null,
-   est:r.est==='ok'||r.est==='warn'||r.est==='bad'?r.est:null,d:d?{n:nm(d.n)||0,conRir:nm(d.conRir)||0,b01:nm(d.b01)||0,b2:nm(d.b2)||0,b3:nm(d.b3)||0}:null,dias:null};
+   est:!r.b&&r.rir!=null&&nm(r.s)>0?CARGA.estado(nm(r.rir),null,nm(g.tope)):r.est==='ok'||r.est==='warn'||r.est==='bad'?r.est:null,d:d?{n:nm(d.n)||0,conRir:nm(d.conRir)||0,b01:nm(d.b01)||0,b2:nm(d.b2)||0,b3:nm(d.b3)||0}:null,dias:null};
   por[x.sem]=x;if(!x.aus)M.push({sem:x.sem,series:x.s,ton:x.ton,rir:x.rir,hoy:x.hoy,dias:null});});
  M.sort(function(a,b){return a.sem-b.sem;});return {base:base,sa:+g.sa,por:por,tope:nm(g.tope),M:M,puente:1};}
 var CG_DSEM=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
@@ -6827,7 +6829,7 @@ function pgcCarga(P){try{var c=P.cx.c,cid=c.id,Z=P._cg||(P._cg=cgZ(c)),K=P._gbK|
   else if(cv==='volint'){r.v=r.aus||!r.ton||!(r.s>0)?'Sin volumen':PROGCLI.miles(r.ton)+' kg';
    r.l=(r.dv!=null&&r.s>0?'Contra la semana anterior|'+(r.dv>0?'+':r.dv<0?'−':'')+Math.abs(r.dv)+' %\n':'')+'Intensidad|'+(r.int==null?'—':cgF1(r.int)+' %')+'|var(--grn)\nSeries|'+r.s+(r.hoy?'\nEn curso|todavía no cerró':'')+(r.cae&&r.cae.sin?'\nSin motivo anotado|bajó 10 % o más':'');}
   else{var d=r.d;r.v=!(r.s>0)?(r.aus?'Sin entrenamiento registrado':'Sin series'):'RIR '+cgF1(r.rir);
-   r.l=r.s>0?((Z.tope!=null?'Techo clínico|RIR '+cgF1(Z.tope):(r.b?'Previsto|'+r.b.txt:'Previsto|ventana de descarga'))+(r.est?'\nLectura|'+(r.est==='ok'?'dentro de lo previsto':r.est==='warn'?'algo fuera':'más cerca del fallo')+'|'+(r.est==='ok'?'var(--grn)':r.est==='warn'?'var(--yel)':'var(--red)'):'')+
+   r.l=r.s>0?((Z.tope!=null?'Techo clínico|RIR '+cgF1(Z.tope):(r.b?'Previsto|'+r.b.txt:'Previsto|RIR 1–2, o 3–4 si es descarga'))+(r.est?'\nLectura|'+(r.est==='ok'?'dentro de lo previsto':r.est==='warn'?'algo fuera':'más cerca del fallo')+'|'+(r.est==='ok'?'var(--grn)':r.est==='warn'?'var(--yel)':'var(--red)'):'')+
     (d?'\nSeries con RIR|'+d.conRir+' de '+d.n+(d.conRir?'\nRIR 0-1 · 2 · 3+|'+Math.round(d.b01/d.conRir*100)+' · '+Math.round(d.b2/d.conRir*100)+' · '+Math.round(d.b3/d.conRir*100)+' %':''):'')):'';}
   r.mt=cgMotTxt(r.no);});
  var nom=cv==='series'?'Series efectivas de cada semana':cv==='volint'?'Volumen total e intensidad relativa por semana':'RIR promedio por semana',
@@ -13323,7 +13325,7 @@ window.SED_TEST={sacarFalta:sacarFalta,armar:armar,entrar:entrar,paquetes:functi
 render();
 (function(){var sp=document.getElementById('splash');if(!sp)return;var ya=false,salir=function(){if(ya)return;ya=true;sp.classList.add('out');window.__forzar=true;render();};sp.addEventListener('click',salir);if(navigator.webdriver&&!window.__PLREAL)setTimeout(salir,1700);else plCuando(salir);})();
 </script>
-<script>var NVA_SOLO=1,NVA_VER="9e2e38d531";</script><script>/* Va al final del motor: pone la pantalla nueva encima, le avisa cuando cambian los datos y le pasa los carteles.
+<script>var NVA_SOLO=1,NVA_VER="c689bb2fcd";</script><script>/* Va al final del motor: pone la pantalla nueva encima, le avisa cuando cambian los datos y le pasa los carteles.
    NVA_SOLO: sólo para el cliente de prueba. A los demás no se les baja ni se les cambia nada (nueva.js se pide recién ahí).
    Si la pantalla nueva no arranca, queda la de siempre. */
 (function(){
