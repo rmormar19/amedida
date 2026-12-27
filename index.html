@@ -2261,9 +2261,9 @@ if(typeof U.esf!=='string'||!ESF_LV[U.esf])U.esf=null;
 var leeLS=function(k){try{return localStorage.getItem(k);}catch(e){return null;}},ponLS=function(k,v){try{localStorage.setItem(k,v);}catch(e){}};
 I.wa=P('<path d="M4 20l1.3-3.8A8 8 0 1 1 8 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.3-1.4-2-1-1 .8a4 4 0 0 1-2.2-2.2l.8-1-1-2z"/>');
 /* sesión: dónde quedó (bloque y hora de inicio) sobrevive si se cierra la app */
-(function(){if(!GUARDA)return;try{var d=JSON.parse(leeLS('amedida-ses-v1')||'null');if(d&&U.ses.on){U.ses.b=d.b||0;U.ses.t0=d.t0||null;}if(d&&d.fin&&d.dia===kdC0()){U.ses.fin=true;U.ses.on=false;if(d.esf)U.esf=d.esf;}}catch(e){}})();
+(function(){if(!GUARDA)return;try{var d=JSON.parse(leeLS('amedida-ses-v1')||'null');if(d&&U.ses.on){U.ses.b=d.b||0;U.ses.t0=d.t0||null;}if(d&&d.fin&&d.dia===kdC0()){U.ses.fin=true;U.ses.on=false;U.ses.t0=d.t0||null;if(d.esf)U.esf=d.esf;}}catch(e){}})();
 function kdC0(){var d=new Date();return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();}
-function guardarSes2(){if(GUARDA)ponLS('amedida-ses-v1',JSON.stringify({b:U.ses.b,t0:U.ses.t0,fin:!!U.ses.fin,esf:U.esf,dia:kdC0()}));}
+function guardarSes2(){if(GUARDA)ponLS('amedida-ses-v1',JSON.stringify({b:U.ses.b,t0:U.ses.t0,fin:!!U.ses.fin,esf:U.esf,dia:U.ses.t0?(function(d){return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();})(new Date(U.ses.t0)):kdC0()}));}
 /* ayuda de la sesión: una vez, corta y descartable (antes era un párrafo fijo en cada bloque) */
 function tipSesion(){if(leeLS('am.tip.ses2')==='1')return '';
  return '<div class="tip"><b>Cómo se registra</b><ul><li><b>Gris</b> = lo que te toca hoy. Si lo hiciste igual, tocá ✓ sin escribir.</li><li><b>Sobraban</b> = cuántas repeticiones más podías hacer al terminar la serie. Si te quedaban 2, poné 2.</li><li><b>Placas</b> = cuántas pesas del aparato usaste. Si no sabés el peso, marcá ✓ igual.</li><li>Tocá el <b>dibujo</b> para ver cómo se hace.</li></ul><button type="button" data-a="tipOk">Entendido</button></div>';}
@@ -2384,13 +2384,27 @@ function rutinaDesdePanel(d){var ej=(d.ejercicios||[]).map(function(e){var ss=(e
 /* cardio de la sesión: lo programa el panel; el cliente anota minutos reales y FC promedio (alimenta FATMAX en el Monitor) */
 var CARDIO=[{tipo:'Caminata en cinta',modo:'min',cant:15,zona:2,inclinacion:'8 %',cuando:'al final',minReal:'',fc:'',estado:''}];
 try{if(GUARDA){var cdg=JSON.parse(localStorage.getItem('amedida-cardio-v1')||'null');if(cdg&&cdg.dia===hoyISO())CARDIO=cdg.c;}}catch(e){}
-function guardarCardio(){if(GUARDA)try{localStorage.setItem('amedida-cardio-v1',JSON.stringify({dia:hoyISO(),c:CARDIO}));}catch(e){}}
+function guardarCardio(){if(GUARDA)try{localStorage.setItem('amedida-cardio-v1',JSON.stringify({dia:hoyISO(),k:CARDIO_K,c:CARDIO}));}catch(e){}}
+/* 27 dic 2026 · revisión: los minutos o la FC corregidos después del tilde se vuelven a mandar, y lo anotado no se borra al llegar una rutina.
+   loc: lo anotó el cliente y todavía no volvió en la rutina · env: lo último que se mandó · CARDIO_K: de qué sesión es (semana o fecha, y día) */
+var CARDIO_K='';
+function cardioFirma(c){return (c.minReal||'')+'|'+(c.fc||'');}
+function cardioCola(c,corr){c.loc=1;c.env=cardioFirma(c);var t=c.minReal?c.minReal+' min':c.cant?c.cant+(c.modo==='km'?' km':' min'):'';   /* en km, los km no van como minutos */
+ cola((corr?'Cardio corregido · ':'Cardio · ')+c.tipo+(t?' · '+t:'')+(c.fc?' · FC '+c.fc:''),paq('cardio',{dia:DIA_SES,cardio:c.tipo,tipo:c.tipo,modo:c.modo,cant:c.cant,zona:c.zona,minReal:c.minReal,fc:c.fc,estado:'hecho'}));}
+function cardioCorr(){var n=0;CARDIO.forEach(function(c){if(!c.loc||c.estado!=='hecho')return;var a=String(c.env||'|').split('|');if((c.minReal&&c.minReal!==a[0])||(c.fc&&c.fc!==a[1])){cardioCola(c,1);n++;}});if(n)guardarCardio();}
+document.addEventListener('change',function(ev){var t=ev.target;if(t&&t.dataset&&t.dataset.cd!=null)cardioCorr();});
+function cardioViejo(ses,crudo){var L=[],s=isoDP(lunApp()),k=ses?(U.pas?U.pas.iso:s+(crudo&&crudo.cerrSem===s?'c':''))+'|'+nrmP(ses.dia):'';
+ if(k&&ses.estado!=='rojo'){if(k===CARDIO_K)L=CARDIO.slice();else if(GUARDA&&!U.pas)try{var g=JSON.parse(localStorage.getItem('amedida-cardio-v1')||'null');if(g&&g.k===k&&Array.isArray(g.c))L=g.c;}catch(e){}}
+ CARDIO_K=k;return L.filter(function(x){return x&&x.loc;});}
+function cardioSigue(V){if(!V.length)return;CARDIO.forEach(function(c){var v=V.filter(function(x){return x.tipo===c.tipo;})[0];if(!v)return;V.splice(V.indexOf(v),1);
+ if(c.estado==='hecho'&&(!v.minReal||v.minReal===String(c.minReal))&&(!v.fc||v.fc===String(c.fc)))return;   /* ya volvió: desde acá manda la rutina */
+ c.loc=1;c.env=v.env;if(v.minReal)c.minReal=v.minReal;if(v.fc)c.fc=v.fc;if(v.estado==='hecho')c.estado='hecho';});guardarCardio();}
 var ZONA_TXT={1:'muy suave',2:'ritmo cómodo: podés hablar',3:'exigente: frases cortas'};
 function bloqueCardio(){if(!CARDIO.length)return '';return '<div class="bk" style="margin-top:18px"><b>Cardio</b><span>'+CARDIO[0].cuando+'</span></div>'+CARDIO.map(function(c,i){var hecho=c.estado==='hecho';
  return '<div class="cdx'+(hecho?' h':'')+'"><div class="cdt"><b>'+(String(c.tipo).charAt(0).toUpperCase()+String(c.tipo).slice(1))+' · '+c.cant+(c.modo==='km'?' km':' min')+'</b><span>'+(PANEL?zonaTxt(c.zona):'Zona '+c.zona+' · '+(ZONA_TXT[c.zona]||''))+(c.inclinacion?' · inclinación '+c.inclinacion:'')+'</span></div>'+
-  '<div class="cdi"><label>Minutos<input inputmode="numeric" data-cd="minReal" data-i="'+i+'" placeholder="'+c.cant+'" value="'+(c.minReal||'')+'"></label><label>FC promedio<input inputmode="numeric" data-cd="fc" data-i="'+i+'" placeholder="lpm" value="'+(c.fc||'')+'"></label><button type="button" class="ok" data-a="cdOk" data-v="'+i+'" aria-label="Marcar cardio hecho">'+I.chk+'</button></div>'+
+  '<div class="cdi"><label>Minutos<input inputmode="numeric" data-cd="minReal" data-i="'+i+'" placeholder="'+(c.modo==='km'?'—':c.cant)+'" value="'+(c.minReal||'')+'"></label><label>FC promedio<input inputmode="numeric" data-cd="fc" data-i="'+i+'" placeholder="lpm" value="'+(c.fc||'')+'"></label><button type="button" class="ok" data-a="cdOk" data-v="'+i+'" aria-label="Marcar cardio hecho">'+I.chk+'</button></div>'+
   '<p class="cdn">La FC promedio la ves en el reloj o la cinta al terminar. Con eso tu entrenador ve en qué zona trabajaste.</p></div>';}).join('');}
-document.addEventListener('input',function(ev){var t=ev.target;if(!t.dataset||t.dataset.cd==null)return;CARDIO[+t.dataset.i][t.dataset.cd]=t.value.trim();guardarCardio();});
+document.addEventListener('input',function(ev){var t=ev.target;if(!t.dataset||t.dataset.cd==null)return;CARDIO[+t.dataset.i][t.dataset.cd]=t.value.trim();CARDIO[+t.dataset.i].loc=1;guardarCardio();});
 
 /* ================= Constancia: mapa de calor diario (un cuadrado por día, columnas = semanas) ================= */
 /* 8 nov 2026 · esfuerzo en 5 tonos de azul. Sale del RIR que anotó en las series (lo que le sobraba);
@@ -3100,7 +3114,7 @@ document.addEventListener('click',function(ev){var b=ev.target.closest('[data-a]
  case 'cstY':U.cstY=+v;U.cstM=null;break;
  case 'cstV':U.cstV=v;break;
  case 'cstM':U.cstY=+v.split('-')[0];U.cstM=+v.split('-')[1];break;
- case 'cdOk':var cx=CARDIO[+v];if(cx.estado==='hecho'){cx.estado='';}else{cx.estado='hecho';if(!cx.minReal)cx.minReal=String(cx.cant);cola('Cardio · '+cx.tipo+' · '+cx.minReal+' min'+(cx.fc?' · FC '+cx.fc:''),paq('cardio',{dia:DIA_SES,cardio:cx.tipo,tipo:cx.tipo,modo:cx.modo,cant:cx.cant,zona:cx.zona,minReal:cx.minReal,fc:cx.fc,estado:'hecho'}));if(!cx.fc)toast('Si tenés la FC promedio, anotala: tu entrenador ve la zona');}guardarCardio();break;
+ case 'cdOk':var cx=CARDIO[+v];if(cx.estado==='hecho'){cx.estado='';}else{cx.estado='hecho';if(!cx.minReal&&cx.modo!=='km')cx.minReal=String(cx.cant);cardioCola(cx);   /* 27 dic 2026 · revisión */if(!cx.fc)toast('Si tenés la FC promedio, anotala: tu entrenador ve la zona');}guardarCardio();break;
  case 'tipOk':ponLS('am.tip.ses2','1');break;
  case 'tipRe':ponLS('am.tip.ses2','0');U.hoja=null;toast('La ayuda aparece al empezar la sesión');break;
  case 'volverSes':U.pila=['sesion'];irArriba();break;
@@ -3562,6 +3576,7 @@ function clave(n){ var t=String(n||''),c=CLV_M['$'+t]; if(c!=null) return c; var
 function nomJ(ant,nue){ return nrm(ant)===nrm(nue)?ant:nue; }
 /* 22 dic 2026 · el grupo que da el Monitor por el nombre (OVERRIDE_GRUPO y REGLAS_GRUPO, en su orden) */
 var G_MON=[['Espalda',['jalon']],['Glúteo',['patada de gluteo','patada gluteo']],['Hombro',['face pull','facepull','rotacion externa']],
+ /* 27 dic 2026 · revisión: = las últimas de OVERRIDE_GRUPO */ ['Pantorrilla',['gemelo','talones']],['Core',['elevacion de piernas','elevaciones de piernas','elevacion de rodillas','elevaciones de rodillas','pallof','dead bug']],['Espalda',['apoyo de pecho','pullover']],['Pecho',['pec deck','lagartija']],['Glúteo',['patada de cadera']],
  ['Femoral',['femoral','isquio','curl de pierna','peso muerto','buenos dias']],['Tríceps',['triceps','press frances','frances','fondos','extension de codo','patada','trasnuca','cuerda']],
  ['Bíceps',['biceps','curl','martillo','predicador']],['Hombro',['militar','vuelo','elevacion','elvacion','deltoide','arnold','pajaro','remo al menton','press de hombro','press hombro','hombro']],
  ['Pecho',['press plano','press inclinado','press inlcinado','press declinado','press de banca','apertura','pectoral','cruce','peck','pull over','pecho']],
@@ -3572,7 +3587,7 @@ function grupoMon(n){ var t='$'+String(n||''),g=GMON_M[t],x,i,j; if(g) return g;
   for(i=0;i<G_MON.length;i++) for(j=0;j<G_MON[i][1].length;j++) if(x.indexOf(G_MON[i][1][j])>=0) return GMON_M[t]=G_MON[i][0]; return GMON_M[t]='Otros'; }
 var CANON_G={biceps:'Bíceps',triceps:'Tríceps',cuadriceps:'Cuádriceps',gluteo:'Glúteo',gluteos:'Glúteo',aductor:'Aductor',aductores:'Aductor',femoral:'Femoral',femorales:'Femoral',espalda:'Espalda',hombro:'Hombro',hombros:'Hombro',pecho:'Pecho',core:'Core',abdomen:'Core',pantorrilla:'Pantorrilla',pantorrillas:'Pantorrilla',otros:'Otros'};
 function canonG(g){ var k=nrm(g); return CANON_G[k]||String(g||''); }
-function musculo(n){ var n0=n; n=nrm(n); var R=[[/aduc/,'Aductor'],[/abduc/,'Glúteo'],[/gemel|pantorr/,'Pantorrilla'],[/femoral|peso muerto|rumano|isquio/,'Femoral'],[/hip thrust|glute|patada/,'Glúteo'],[/sentadilla|prensa|extension de cuadri|camilla de cuadri|bulgara|zancada|estocada|hack|sissy/,'Cuádriceps'],[/tricep|frances|fondos/,'Tríceps'],[/curl/,'Bíceps'],[/press militar|vuelo|(^| )lateral|frontal|face ?pull|hombro|invertid/,'Hombro'],[/remo|jalon|dorsal|dominada|pullover|trapecio|encogimiento/,'Espalda'],[/press|apertura|pec ?deck|cruce|pecho|flexion/,'Pecho'],[/abdom|crunch|plancha|elevacion(es)? de piernas|oblicuo/,'Core']];
+function musculo(n){ var n0=n; n=nrm(n); var R=[[/plancha|pallof|dead ?bug|elevacion(es)? de (piernas|rodillas)/,'Core'],[/talones/,'Pantorrilla'],[/aduc/,'Aductor'],[/abduc/,'Glúteo'],[/gemel|pantorr/,'Pantorrilla'],[/femoral|peso muerto|rumano|isquio/,'Femoral'],[/hip thrust|glute|patada/,'Glúteo'],[/sentadilla|prensa|extension de cuadri|camilla de cuadri|bulgara|zancada|estocada|hack|sissy/,'Cuádriceps'],[/tricep|frances|fondos/,'Tríceps'],[/curl/,'Bíceps'],[/press militar|vuelo|(^| )lateral|frontal|face ?pull|hombro|invertid/,'Hombro'],[/remo|jalon|dorsal|dominada|pullover|trapecio|encogimiento/,'Espalda'],[/press|apertura|pec ?deck|cruce|pecho|flexion/,'Pecho'],[/abdom|crunch|plancha|elevacion(es)? de piernas|oblicuo/,'Core']];
   for(var i=0;i<R.length;i++) if(R[i][0].test(n)) return R[i][1]; return grupoMon(n0); }   /* 22 dic 2026 · lo que acá era «Otros», el grupo del Monitor (sillón de cuádriceps, rotación externa…) */
 function grupoEj(e){ e=esObj(e)?e:{}; return canonG(e.grupo||musculo(e.nombre)); }
 /* las series que cuentan para el progreso: sin las de aproximación. 8 dic 2026 · un ejercicio null (o sin lista de series) da [] en
@@ -4651,7 +4666,10 @@ function tieneDia(d){return !!d&&((d.ejercicios||[]).some(function(e){return e&&
 function soloCardio(d){return !!d&&!(d.ejercicios||[]).some(function(e){return e&&e.nombre;})&&(d.cardio||[]).some(function(z){return z&&z.tipo;});}
 function grupoDia(d){if(soloCardio(d))return d.grupo||'Cardio';if(d&&String(d.grupo||'').trim())return d.grupo;   /* 19 dic 2026 · revisión (error 4): sin grupo, el de PROGCLI.grupoDiaCx (foto con los mismos ejercicios o sus grupos) */
  return (typeof PROGCLI!=='undefined'&&PROGCLI.grupoDiaCx)?PROGCLI.grupoDiaCx({c:(PANEL&&PANEL.c)||{}},d):(d&&d.grupo);}
+/* 27 dic 2026 · revisión: la sesión abierta que pasó la medianoche (menos de 6 h, misma semana) sigue siendo la de su día */
+function sesCruza(){var t=U.ses&&U.ses.on&&!U.pas&&U.ses.t0?new Date(U.ses.t0):null;return t&&kd(t)!==kd(HOYC)&&Date.now()-t<6*36e5&&+lunesCal(t)===+lunApp()?t:null;}
 function diaSesion(c){var lun=lunApp(),r=(c.rutina||[]).filter(function(d){return tieneDia(d)&&!d.libre&&iDia(d.dia)>=0;});
+ var tc=sesCruza();if(tc){var sc=r.filter(function(d){return nrmP(d.dia)===nrmP(DIA_SES);})[0]||r.filter(function(d){return iDia(d.dia)===tc.getDay();})[0];if(sc)return {d:sc,hoy:false};}   /* 27 dic 2026 · revisión */
  var hoy=r.filter(function(d){return +fechaDia(d,lun)===+HOYC;})[0];if(hoy)return {d:hoy,hoy:true};
  var prox=r.filter(function(d){return +fechaDia(d,lun)>+HOYC&&d.estado!=='verde'&&d.estado!=='rojo';}).sort(function(a,b){return fechaDia(a,lun)-fechaDia(b,lun);})[0];
  return prox?{d:prox,hoy:false}:null;}
@@ -4669,7 +4687,10 @@ window.AM_PANEL=function(c,opt){opt=opt||{};if(!c)return;aTotalRutP(c);var prime
  /* 26 dic 2026 · al recargar en medio de la sesión volvía abierta pero sin su hora (cliente.js la lee antes de que extras.js la abra): se perdían los minutos y no se sabía si era de hoy */
  if(primera&&U.ses&&U.ses.on&&!U.ses.t0)try{var sg=JSON.parse(localStorage.getItem('amedida-ses-v1')||'null');if(sg&&!sg.fin&&+sg.t0>0)U.ses.t0=+sg.t0;}catch(e){}
  c=scPendAplicar(movPendAplicar(c));if(typeof faltaAplicar==='function')c=faltaAplicar(c);   /* 6 dic 2026 · la falta que marcó en este celular, hasta que el puente la trae */if(typeof agrAplicar==='function')c=agrAplicar(c);   /* 2 dic 2026 · series y ejercicios que agregó en la sesión (agregar.js) */
- var t=new Date();HOYC=new Date(t.getFullYear(),t.getMonth(),t.getDate());if(window.CST_CACHE)for(var kc in CST_CACHE)delete CST_CACHE[kc];
+ var t=new Date();HOYC=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+ /* 27 dic 2026 · revisión: la sesión que terminó otro día no deja a hoy como hecho */
+ if(U.ses&&U.ses.fin&&!U.ses.on&&!U.pas&&U.ses.t0&&kd(new Date(U.ses.t0))!==kd(HOYC)){U.ses={on:false,b:0,t0:null,fin:false};U.esf=null;}
+ if(window.CST_CACHE)for(var kc in CST_CACHE)delete CST_CACHE[kc];
  var antes=PANEL?PANEL.firmas:{};
  /* grupos del panel */
  var dias=(c.rutina||[]).filter(tieneDia),gi=0;
@@ -4695,7 +4716,7 @@ window.AM_PANEL=function(c,opt){opt=opt||{};if(!c)return;aTotalRutP(c);var prime
  /* la sesión */
  var ds=diaSesion(c),ses=ds?ds.d:null,nuevo=ses?blqP(ses):[],viejo=BLQ;
  var guard=null;try{guard=JSON.parse(localStorage.getItem('amedida-panel-h')||'null');}catch(e){}
- if(ses&&!corta&&guard&&guard.fecha===hoyISO()&&nrmP(guard.dia)===nrmP(ses.dia))nuevo.forEach(function(b){b.ej.forEach(function(e,k){var g=guard.h[e.id];if(g)b.h.forEach(function(r,s){var y=filaG(e,s,g,guard.q&&guard.q[e.id]);if(y)r[k]=guard.pt?y:ptRowP(e,y);});});});   /* 18 dic 2026 · sin pt (app vieja): discos → total */
+ if(ses&&!corta&&guard&&(guard.fecha===hoyISO()||sesCruza())&&nrmP(guard.dia)===nrmP(ses.dia))nuevo.forEach(function(b){b.ej.forEach(function(e,k){var g=guard.h[e.id];if(g)b.h.forEach(function(r,s){var y=filaG(e,s,g,guard.q&&guard.q[e.id]);if(y)r[k]=guard.pt?y:ptRowP(e,y);});});});   /* 18 dic 2026 · sin pt (app vieja): discos → total */
  if(ses&&!corta&&U.ses&&U.ses.on){
   nuevo.forEach(function(b){b.ej.forEach(function(e,k){viejo.forEach(function(bo){bo.ej.forEach(function(eo,ko){if(eo.id!==e.id)return;var ho=bo.h.map(function(x){return x[ko]||null;}),qo=eo.rt?bo.h.map(function(x,s){return x[ko]&&x[ko].na?'':lugF(eo,s);}):null;   /* 22 dic 2026 · por lugar */
    b.h.forEach(function(r,s){var y=filaG(e,s,ho,qo);if(y)r[k]=(primera&&window.HPT_VIEJO)?ptRowP(e,y):y;});});});});});
@@ -4705,7 +4726,7 @@ window.AM_PANEL=function(c,opt){opt=opt||{};if(!c)return;aTotalRutP(c);var prime
  /* 14 nov 2026 · Ricky: «si presiono Hecho en Mi panel, la rutina queda hecha y todos los ejercicios en verde»: día verde = cada serie hecha con lo pautado (lo que el cliente anotó se respeta) */
  if(ses&&ses.estado==='verde'&&!parcialP(ses)&&!(window.RHECHO&&RHECHO.on())&&BLQ.every(function(b){return b.h.every(function(r){return r.every(function(x){return !x||x.na;});});}))BLQ.forEach(function(b){b.h.forEach(function(r,i){r.forEach(function(x,k){if(x)return;var e=b.ej[k],p=e&&(e.p[i]||e.p[e.p.length-1]);if(p)r[k]=[p[0],p[1],p[3]?p[2]:''];});});});if(U.ses&&U.ses.b>=BLQ.length)U.ses.b=0;DIA_SES=ses?ses.dia:'';
  /* cardio del día, tal como lo cargó el panel */
- if(window.CARDIO){CARDIO.length=0;(ses&&ses.cardio||[]).forEach(function(z){if(z&&z.tipo)CARDIO.push({tipo:z.tipo,modo:z.modo||'min',cant:z.cant||'',zona:z.zona||'',inclinacion:z.inclinacion||'',velocidad:z.velocidad||'',cuando:CUANDO_TXT[z.cuando]||z.cuando||'al final',minReal:z.minReal||'',fc:z.fc||'',estado:z.estado||''});});}
+ if(window.CARDIO){var cdV=typeof cardioViejo==='function'?cardioViejo(ses,crudo):null;CARDIO.length=0;(ses&&ses.cardio||[]).forEach(function(z){if(z&&z.tipo)CARDIO.push({tipo:z.tipo,modo:z.modo||'min',cant:z.cant||'',zona:z.zona||'',inclinacion:z.inclinacion||'',velocidad:z.velocidad||'',cuando:CUANDO_TXT[z.cuando]||z.cuando||'al final',minReal:z.minReal||'',fc:z.fc||'',estado:z.estado||''});});if(cdV)cardioSigue(cdV);}   /* 27 dic 2026 · revisión */
  PANEL={c:c,ses:ses,hoy:ds&&ds.hoy,firmas:firmas,lun:lunH,crudo:crudo};
  /* 15 nov 2026 · Ricky: «pongo en Mi panel que entrenó o faltó y que aparezca automáticamente en el Monitor y en la app».
     La marca del entrenador gana sobre una sesión abierta en el celular: «Faltó» siempre; «Hecho» (sin parcial, que es el que
@@ -5670,6 +5691,9 @@ document.addEventListener('input',function(ev){var F=edFila(ev.target);if(!F)ret
  var key=edClave(F.bl,F.i,F.k),o=JSON.stringify(F.x.slice(0,3));if(!isNaN(v[0]))F.x[0]=v[0];if(!isNaN(v[1]))F.x[1]=v[1];F.x[2]=isNaN(v[2])?'':v[2];
  if(JSON.stringify(F.x.slice(0,3))===o)return;if(EDF.o[key]==null)EDF.o[key]=o;try{guardar();}catch(er){}
  clearTimeout(EDF.t[key]);EDF.t[key]=setTimeout(function(){edMandar(key);},1500);});
+/* 27 dic 2026 · revisión: al ocultar o cerrar la app no se espera el segundo y medio (se perdía la corrección). Queda en la cola guardada y sale ya */
+function edSoltar(){try{var n=typeof ENV!=='undefined'?ENV.length:0;Object.keys(EDF.o).forEach(edMandar);cardioCorr();if(typeof ENV!=='undefined'&&ENV.length>n)enviarPuente(true);}catch(e){}}
+window.addEventListener('pagehide',edSoltar);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')edSoltar();});
 document.addEventListener('change',function(ev){var F=edFila(ev.target);if(F)edMandar(edClave(F.bl,F.i,F.k));});
 document.addEventListener('focusin',function(ev){var t=ev.target;if(!t||!t.matches||!t.matches('.sr input'))return;
  setTimeout(function(){try{if(document.activeElement===t&&t.value!=='')t.setSelectionRange(0,t.value.length);}catch(er){}},0);});
@@ -5702,7 +5726,10 @@ function cgBase(c){var iso=c&&c.inicio?String(c.inicio).slice(0,10):'';
 function cgSemanas(c,base){var sn=(c.historial||[]).map(function(h){return {t:new Date(h.fecha).getTime(),r:h.rutina};}).sort(function(a,b){return a.t-b.t;}),por={};
  sn.forEach(function(s){por[Math.max(1,Math.floor((cgLunOp(s.t)-base)/CG_SEM)+1)]=s;});
  var ult=sn.length?sn[sn.length-1].r:null,sin=cgCierre(Date.now())&&ult!=null&&JSON.stringify(ult)===JSON.stringify(c.rutina),nH=Math.max(1,Math.floor((cgLunOp(Date.now())-base)/CG_SEM)+1);
- por[nH]={r:sin?[]:c.rutina,hoy:true};
+ /* 27 dic 2026 · revisión: domingo entre el cierre y las 22, c.rutina ya es la que viene: esta semana sale de su foto (= yaCerro de semanasCliente) */
+ var ya=!cgCierre(Date.now())&&!!c.cerrSem&&!!por[nH]&&c.cerrSem===new Date(cgLunOp(Date.now())).toISOString().slice(0,10);
+ if(ya)Object.keys(por).forEach(function(n){if(+n>nH)delete por[n];});
+ por[nH]={r:sin?[]:ya?por[nH].r:c.rutina,hoy:true};
  return Object.keys(por).map(Number).sort(function(a,b){return a-b;}).map(function(n){return {sem:n,rutina:por[n].r,hoy:!!por[n].hoy};});}
 /* semanasProgreso: con la regla «hecho», en las semanas en que rige, sólo lo que cuenta (monVistaRegla) */
 function cgRegla(S,base){var f=CX&&CX.regla;if(!f||typeof PROGRESO==='undefined')return S;
@@ -5744,8 +5771,11 @@ function cgRangos(c,base){var out=[];(c.observaciones||[]).map(function(o){var t
   var n=cgN(tx),aus=CG_RE_PAUSA.test(n)||CG_RE_VIA.test(n);
   if(CG_RE_VOLVIO.test(n)&&(!aus||CG_RE_VPREF.test(n)||CG_RE_VPAS.test(n))){var fin=cgDia0(t)-864e5;out.forEach(function(r){if(r.hasta>fin&&r.desde<=fin+864e5)r.hasta=Math.max(r.desde-864e5,fin);});return;}
   if(!aus||(CG_ORDEN.some(function(dn){return n.indexOf(dn.slice(0,5))!==-1;})&&!CG_RE_LARGA.test(n)))return;
-  var desde=cgDia0(t),ds,h;if(/\bmanana\b/.test(n))desde+=864e5;ds=cgDM(n,t,/se (?:va|fue) (?:de viaje )?(?:el )?(?:[a-z]+ )?(\d{1,2})\/(\d{1,2})/);if(ds!=null)desde=ds;
-  h=cgDM(n,t,/hasta (?:el )?(?:[a-z]+ )?(\d{1,2})\/(\d{1,2})/);if(h==null){h=cgDM(n,t,/vuelve (?:a entrenar )?(?:el )?(?:[a-z]+ )?(\d{1,2})\/(\d{1,2})/);if(h!=null)h-=864e5;}
+  var desde=cgDia0(t),ds,h;if(/\bmanana\b/.test(n))desde+=864e5;ds=cgDM(n,t,/se (?:va|fue) (?:de viaje )?(?:el )?(?:[a-z]+ )?(\d{1,2})\/(\d{1,2})/);
+  /* 27 dic 2026 · revisión: «del 2/1 al 15/1», «desde el 28/12» y la salida de diciembre anotada en enero (= monRangosViaje) */
+  if(ds==null)ds=cgDM(n,t,/\b(?:desde(?: el)?|del(?= (?:[a-z]+ )?\d{1,2}\/\d{1,2}(?:\/\d{2,4})? (?:al|hasta)\b)) (?:[a-z]+ )?(\d{1,2})\/(\d{1,2})/);if(ds!=null)desde=ds;
+  h=cgDM(n,t,/hasta (?:el )?(?:[a-z]+ )?(\d{1,2})\/(\d{1,2})/);if(h==null)h=cgDM(n,t,/\b(?:desde(?: el)?|del) (?:[a-z]+ )?\d{1,2}\/\d{1,2}(?:\/\d{2,4})? al (?:[a-z]+ )?(\d{1,2})\/(\d{1,2})/);if(h==null){h=cgDM(n,t,/vuelve (?:a entrenar )?(?:el )?(?:[a-z]+ )?(\d{1,2})\/(\d{1,2})/);if(h!=null)h-=864e5;}
+  if(ds!=null){var q=new Date(ds),an=Date.UTC(q.getUTCFullYear()-1,q.getUTCMonth(),q.getUTCDate());if(an>t-150*864e5&&((h!=null&&h<ds)||!/\bse va\b/.test(n)))desde=an;}
   out.push({desde:desde,hasta:h==null?Infinity:h});});return out;}
 /* los días de la rutina y del historial que caen en un viaje; sin marcar no están planificados ni faltados (monEnViaje) */
 function cgDiasViaje(c,R){var out=[];if(!R.length)return out;function mirar(rut,l){(rut||[]).forEach(function(d){var i=d?CG_ORDEN.indexOf(cgN(d.dia)):-1,f=l+i*864e5;if(i>=0&&R.some(function(r){return f>=r.desde&&f<=r.hasta;}))out.push(d);});}
@@ -7117,8 +7147,8 @@ var REAL=null,CLAVE_REAL='amedida-real',CLAVE_ENV='amedida-envios',CLAVE_RC='ame
   if(localStorage.getItem('amedida-prueba')==='1')return;}catch(e){}
  try{var prev=JSON.parse(localStorage.getItem(CLAVE_REAL)||'null');
   if(c&&p&&/^[\w-]{20,}$/.test(c)&&/^[\w-]{20,}$/.test(p)){
-   if(!prev||prev.token!==c){['amedida-nueva-v1','amedida-notas-v1','amedida-ses-v1','amedida-cardio-v1','amedida-panel-h',CLAVE_ENV,'amedida-rechazado','amedida-envios-mal','amedida-falla' /* 22 dic 2026 */,CLAVE_RC,'amedida-baja','amedida-antropo','amedida-mol-loc','amedida-mol-ses','amedida-pas-v1','amedida-pas-hecho','amedida-agr-v1','amedida-cam-v1','amedida-cam-sin','amedida-des-v1','amedida-falta','amedida-falta-ent' /* 6 dic 2026 · falta del cliente */,'amedida-solo','amedida-movs','amedida-peso-pend','amedida-enviado','amedida-real-v' /* 12 dic 2026 · revisión: también son de cada cliente */].forEach(function(k){localStorage.removeItem(k);});
-    localStorage.setItem(CLAVE_REAL,JSON.stringify({token:c,p:p,g:g}));window.__AM_RECARGA=1;location.reload();return;}
+   if(!prev||prev.token!==c){var otros=otrosCambio(prev,c);['amedida-nueva-v1','amedida-notas-v1','amedida-ses-v1','amedida-cardio-v1','amedida-panel-h',CLAVE_ENV,'amedida-rechazado','amedida-envios-mal','amedida-falla' /* 22 dic 2026 */,CLAVE_RC,'amedida-baja','amedida-antropo','amedida-mol-loc','amedida-mol-ses','amedida-pas-v1','amedida-pas-hecho','amedida-agr-v1','amedida-cam-v1','amedida-cam-sin','amedida-des-v1','amedida-falta','amedida-falta-ent' /* 6 dic 2026 · falta del cliente */,'amedida-solo','amedida-movs','amedida-peso-pend','amedida-enviado','amedida-real-v' /* 12 dic 2026 · revisión: también son de cada cliente */].forEach(function(k){localStorage.removeItem(k);});
+    otros();localStorage.setItem(CLAVE_REAL,JSON.stringify({token:c,p:p,g:g}));window.__AM_RECARGA=1;location.reload();return;}
    if(g&&prev.g!==g){prev.g=g;localStorage.setItem(CLAVE_REAL,JSON.stringify(prev));}}
   REAL=JSON.parse(localStorage.getItem(CLAVE_REAL)||'null');}catch(e){}})();
 function urlPuente(){return 'https://script.google.com/macros/s/'+REAL.p+'/exec';}
@@ -7235,6 +7265,23 @@ var ENV_SINLUGAR=false;
 function guardarEnv(){var ok=true;try{localStorage.setItem(CLAVE_ENV,JSON.stringify(ENV));}catch(e){ok=false;if(!ENV.length)try{localStorage.removeItem(CLAVE_ENV);}catch(e2){}}
  var mal=!ok&&ENV.length>0;if(mal&&!ENV_SINLUGAR)setTimeout(function(){if(ENV_SINLUGAR)toast('No hay lugar en el celular. No cierres la app hasta que diga «Enviado».',5000);},60);
  if(mal||ENV_SINLUGAR)fallaAvisa('lugar');ENV_SINLUGAR=mal;window.__AM_NORECARGAR=mal;return ok;}
+/* 27 dic 2026 · revisión: al abrir el link de otro cliente, lo que faltaba mandar del anterior se guarda aparte, con SU token, y se manda con ése. Nunca pasa a la
+   cola del nuevo ni se muestra. Si el link viejo ya no vale, queda guardado y se prueba una vez por día. Si se vuelve a abrir el link viejo, vuelve a su cola */
+var otrosVa=false,otrosProx=0;
+function otrosLee(){try{var L=JSON.parse(localStorage.getItem('amedida-envios-otros')||'[]');return Array.isArray(L)?L.filter(function(o){return o&&o.token&&o.p&&Array.isArray(o.items)&&o.items.length;}):[];}catch(e){return [];}}
+function otrosPone(L){try{if(L.length)localStorage.setItem('amedida-envios-otros',JSON.stringify(L));else localStorage.removeItem('amedida-envios-otros');}catch(e){}}
+function otrosSuma(a,b){var y={};return a.concat(b).filter(function(x){if(!x||!x.uid||y[x.uid])return false;y[x.uid]=1;return true;});}
+function otrosCambio(prev,nuevo){var L=otrosLee(),env=[],mio=[];try{env=JSON.parse(localStorage.getItem(CLAVE_ENV)||'[]');}catch(e){}env=otrosSuma(Array.isArray(env)?env:[],[]);
+ if(prev&&prev.token&&prev.p&&env.length){var o=L.filter(function(x){return x.token===prev.token;})[0];if(o){o.items=otrosSuma(o.items,env);o.p=prev.p;o.prox=0;}else L.push({token:prev.token,p:prev.p,items:env,prox:0});}
+ L=L.filter(function(x){if(x.token!==nuevo)return true;mio=x.items;return false;});
+ return function(){otrosPone(L);if(mio.length)try{localStorage.setItem(CLAVE_ENV,JSON.stringify(mio));}catch(e){}};}
+function otrosManda(){var ya=Date.now();if(!REAL||otrosVa||enviando||ya<otrosProx||navigator.onLine===false||enDatos())return;
+ var o=otrosLee().filter(function(x){return x.token!==REAL.token&&!(x.prox>ya);})[0];if(!o)return;otrosVa=true;
+ var lote=[],m=0;o.items.forEach(function(x){if(lote.length>=50)return;if(x.d&&x.d.tipo==='molestia'){if(m>=10)return;m++;}lote.push(x);});
+ var fin=function(listos,espera){otrosVa=false;otrosProx=Date.now()+5000;otrosPone(otrosLee().map(function(x){if(x.token!==o.token)return x;var va=x.items.filter(function(i){return listos.indexOf(i.uid)<0;}),us=lote.map(function(i){return i.uid;});
+  x.items=va.filter(function(i){return us.indexOf(i.uid)<0;}).concat(va.filter(function(i){return us.indexOf(i.uid)>=0;}));x.prox=espera?Date.now()+espera:0;return x;}).filter(function(x){return x.items.length;}));};
+ fetchT('https://script.google.com/macros/s/'+o.p+'/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:o.token,items:lote})}).then(function(r){return r.json();}).then(function(r){
+  if(r&&r.ok){var u=(r.uids||[]).concat(Array.isArray(r.rech)?r.rech:[]);fin(u,lote.some(function(x){return u.indexOf(x.uid)>=0;})?0:6e5);}else fin([],r&&/^(link|baja|cliente)$/.test(r.error)?864e5:6e5);}).catch(function(){fin([],6e5);});}
 var enviando=false;
 /* 21 dic 2026 · reintentos con espera creciente (segundos): si lo que falla es la señal, 60 s como mucho; la espera larga es sólo para cuando contesta
    el puente. envFallas vuelve a cero con cada cosa nueva. envMotivo: por qué no salió la última vez ('' = nada o falta internet, 'link', 'puente') */
@@ -7324,8 +7371,12 @@ if(REAL){
  cargaPantalla(true);
  setTimeout(function(){var c=null,tx='';try{tx=localStorage.getItem(CLAVE_RC)||'';c=JSON.parse(tx||'null');}catch(e){}if(c)planPoner(c,tx,{silencio:true});if(PANEL)cargaPantalla(false);traerCliente();enviarPuente();},0);
  /* 12 nov 2026 · cada minuto (antes cada 2): lo que cambia el Monitor aparece enseguida; si nada cambió el puente responde lo mismo de su memoria */
- setInterval(function(){if(document.visibilityState==='visible'){if(!enDatos()){traerCliente();revisarEstado();}enviarPuente();}},60000);
- document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){traerCliente();enviarPuente(true);revisarEstado();}});
+ /* 27 dic 2026 · revisión: con la app abierta de un día para el otro, pasa sola al día nuevo. Con una sesión en marcha, un día pasado, una hoja abierta o escribiendo, espera */
+ window.diaNuevo=function(){try{var a=document.activeElement,s=U.ses||{},h=kd(new Date());if(!PANEL||!PANEL.crudo||U.pas||U.hoja||(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))||(s.on&&s.t0&&Date.now()-s.t0<6*36e5))return;
+  if(h===kd(HOYC)&&!(s.fin&&!s.on&&s.t0&&kd(new Date(s.t0))!==h))return;AM_PANEL(PANEL.crudo,{silencio:true});}catch(e){}};
+ setTimeout(otrosManda,8000);
+ setInterval(function(){if(document.visibilityState==='visible'){diaNuevo();otrosManda();if(!enDatos()){traerCliente();revisarEstado();}enviarPuente();}},60000);
+ document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){diaNuevo();otrosManda();traerCliente();enviarPuente(true);revisarEstado();}});
  setTimeout(revisarEstado,2500);
  window.addEventListener('online',enviarPuente);
  if(navigator.connection&&navigator.connection.addEventListener)navigator.connection.addEventListener('change',function(){if(!enDatos()){enviarPuente();traerCliente();revisarEstado();try{render();}catch(e){}}});
@@ -9043,7 +9094,7 @@ function vVol(C){var D=C.D,V=C.V,v=ton(D.vol),C2=2*Math.PI*62,acc=0,gap=V.filas.
  var seg=V.filas.map(function(f,i){var fr=D.vol?f.v/D.vol:0,len=Math.max(0,fr*C2-gap),off=-acc;acc+=fr*C2;
   return '<circle class="fssg" cx="75" cy="75" r="62" style="stroke:'+(f.otros?'var(--line2)':COLV[i%COLV.length])+';stroke-dasharray:'+len.toFixed(1)+' '+(C2-len).toFixed(1)+';stroke-dashoffset:'+off.toFixed(1)+';transition-delay:'+(0.1+i*0.1).toFixed(2)+'s"></circle>';}).join('');
  var sinTxt=V.sin.map(function(x){var t=esTiempo(x.o);return '<b>'+esc(x.n)+'</b><span>'+(x.cero?x.o.s.map(function(s){return s.r;}).join(' · ')+(t?' s':' reps'):x.ser+(x.ser===1?' serie':' series')+' en placas')+'</span>';}).join('');
- var cd=(window.CARDIO||[]).filter(function(c){return c&&c.tipo;}),cdTxt=cd.map(function(c){var m=c.minReal||c.cant;return esc(c.tipo)+(m?' '+esc(m)+' min':'');}).join(' · ');
+ var cd=(window.CARDIO||[]).filter(function(c){return c&&c.tipo;}),cdTxt=cd.map(function(c){var k=c.modo==='km'&&c.cant,m=c.minReal||(k?'':c.cant);return esc(c.tipo)+(k?' '+esc(c.cant)+' km':'')+(m?(k?' en ':' ')+esc(m)+' min':'');/* 27 dic 2026 · revisión */}).join(' · ');
  return '<div class="fsvh"><div><h3 class="fsh" tabindex="-1">Volumen</h3><p class="sub">Peso × repeticiones de tus series efectivas.</p></div>'+
   (V.filas.length?'<div class="fsseg" role="group" aria-label="Ver el volumen en"><button type="button" data-fsv="pct" aria-pressed="'+(FS.vol==='pct')+'">%</button><button type="button" data-fsv="kg" aria-pressed="'+(FS.vol==='kg')+'">kg</button></div>':'')+'</div>'+
   (V.filas.length?'<div class="fsdona"><svg viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="75" r="62" style="stroke:var(--surf3)"></circle>'+seg+'</svg>'+
@@ -13325,7 +13376,7 @@ window.SED_TEST={sacarFalta:sacarFalta,armar:armar,entrar:entrar,paquetes:functi
 render();
 (function(){var sp=document.getElementById('splash');if(!sp)return;var ya=false,salir=function(){if(ya)return;ya=true;sp.classList.add('out');window.__forzar=true;render();};sp.addEventListener('click',salir);if(navigator.webdriver&&!window.__PLREAL)setTimeout(salir,1700);else plCuando(salir);})();
 </script>
-<script>var NVA_SOLO=1,NVA_VER="c689bb2fcd";</script><script>/* Va al final del motor: pone la pantalla nueva encima, le avisa cuando cambian los datos y le pasa los carteles.
+<script>var NVA_SOLO=1,NVA_VER="723a39a39e";</script><script>/* Va al final del motor: pone la pantalla nueva encima, le avisa cuando cambian los datos y le pasa los carteles.
    NVA_SOLO: sólo para el cliente de prueba. A los demás no se les baja ni se les cambia nada (nueva.js se pide recién ahí).
    Si la pantalla nueva no arranca, queda la de siempre. */
 (function(){
@@ -13346,7 +13397,7 @@ function montar(){
  function poner(){ if(f||!window.PANEL||!PANEL.c) return; f=document.createElement('iframe'); f.id='nva'; f.title='A medida'; f.setAttribute('allow','geolocation; screen-wake-lock; web-share'); f.srcdoc=NVA_DOC; document.body.appendChild(f); f.style.visibility='hidden'; f.onload=function(){ if(nva()){ f.style.visibility=''; tapar(); } else { console.warn('A medida: la pantalla nueva no arrancó'); f.remove(); f={}; suelta(); } }; }
  /* si se está viendo la presentación de siempre, termina entera antes de pasar */
  function tapar(){ var sp=document.getElementById('splash'),ya=document.documentElement.classList.contains('nva-ya'); if(ya||!sp||sp.classList.contains('out')&&getComputedStyle(sp).opacity<.02||getComputedStyle(sp).display==='none'){ document.body.classList.add('con-nva'); marcaTel(true); return; } setTimeout(tapar,80); }
- function volver(){ enC=false; document.body.classList.remove('clasica'); var w=f.contentWindow; try{ if(w.ses&&w.ses.on){ w.ses.tk={}; w.sesLee(); w.sesPinta(null); } w.NVA.datos(true); }catch(e){ console.warn(e); } }
+ function volver(){ enC=false; document.body.classList.remove('clasica'); var w=f.contentWindow; try{ if(w.ses&&w.ses.on&&U.ses.on&&BLQ.length){   /* 27 dic 2026 · revisión: si la terminó acá, la cierra datos() */ w.ses.tk={}; w.sesLee(); w.sesPinta(null); } w.NVA.datos(true); }catch(e){ console.warn(e); } }
  /* las funciones que la pantalla nueva todavía no tiene se abren en la de siempre */
  window.CLASICA=function(que){ enC=true; document.body.classList.add('clasica'); if(que==='sesion'){ U.tab='hoy'; U.pila=['sesion']; } else { U.pila=[]; if(que) U.tab=que; } window.__forzar=true; _r(); };
  var b=document.createElement('button'); b.type='button'; b.id='nvaV'; b.textContent='Volver'; b.onclick=function(){ U.hoja=null; _r(); volver(); }; document.body.appendChild(b);
