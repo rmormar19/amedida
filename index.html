@@ -12441,7 +12441,19 @@ var st=document.createElement('style');st.textContent=
 document.head.appendChild(st);
 /* real.js arma la pantalla con lo guardado antes de que este archivo cargue: si hay algo en la cola o del cliente, se vuelve a armar ya */
 if(window.PANEL&&PANEL.crudo&&(leer().length||(PANEL.crudo.cliCam||[]).length)){try{AM_PANEL(PANEL.crudo,{silencio:true});}catch(e){}}
-window.CC_APP={cola:function(){return leer();},avisos:function(){return leer(KS);},base:function(){return CCB;},puedeDia:puedeDia,puedeHecho:puedeHecho};
+/* 28 dic 2026 · Ricky: «Quiero que se puedan sacar series dentro de un mismo ejercicio mientras entreno». puedeEj frena todo el ejercicio con una serie
+   anotada; el servidor y el Monitor no: sólo frenan la serie anotada (menosSerie, regla «hecho»). Acá, en la sesión, se saca la serie i (desde 0) si
+   ni ella ni las de después están anotadas, así las hechas no cambian de número. ver: sólo pregunta. '' si se pudo, si no el motivo. */
+function sacarSerie(nm,i,ver){var k=sesK();if(!k||!U.ses||!U.ses.on)return 'Ahora no se puede sacar';var r=puedeDia(k);if(r)return r;
+ var x=nn(nm),V=ejsDe(diaDe(k)).filter(function(q){return nn(q.nombre)===x;}),e=V[0],S0=e&&e.series||[],an=false;
+ if(!e)return 'Ese ejercicio ya no está en tu entreno';if(V.length>1)return 'Ese ejercicio está dos veces hoy: pedile el cambio a tu entrenador';
+ if(String(e.nombre).length>C.MAX_NOM)return 'Tiene un nombre muy largo: pedile el cambio a tu entrenador';
+ if(leer('amedida-agr-v1').some(function(m){return m&&m.k===iso(k)&&nn(m.n)===x&&+m.mas>0;}))return 'Sacá primero la serie que agregaste';
+ if(!(i>=0&&i<S0.length))return 'Esa serie ya no está';if(S0.length<2)return 'Es la única serie que tiene';
+ BLQ.forEach(function(b){b.ej.forEach(function(q,j){if(nn(q.n)===x)b.h.forEach(function(f,n){var z=filaDe(q,n);if(z&&z.si>=i&&f[j]&&!f[j].na)an=true;});});});
+ if(an||S0.slice(i).some(function(s){return s&&s.hc;}))return 'Esa serie ya está anotada';
+ return ver?'':mandar(k,{op:'menosSerie',ejercicio:e.nombre,ant:antDe(e),serie:i});}
+window.CC_APP={cola:function(){return leer();},avisos:function(){return leer(KS);},base:function(){return CCB;},puedeDia:puedeDia,puedeHecho:puedeHecho,sacarSerie:sacarSerie};
 })();
 
 /* 4 dic 2026 · PROGRESO: el motor único del progreso (pieza común, sin dependencias, ES5). Lo van a usar el Monitor,
@@ -13556,7 +13568,7 @@ window.SED_TEST={sacarFalta:sacarFalta,armar:armar,entrar:entrar,paquetes:functi
 render();
 (function(){var sp=document.getElementById('splash');if(!sp)return;var ya=false,salir=function(){if(ya)return;ya=true;sp.classList.add('out');window.__forzar=true;render();};sp.addEventListener('click',salir);if(navigator.webdriver&&!window.__PLREAL)setTimeout(salir,1700);else plCuando(salir);})();
 </script>
-<script>var NVA_SOLO=1,NVA_VER="c13815aece";</script><script>/* Va al final del motor: pone la pantalla nueva encima, le avisa cuando cambian los datos y le pasa los carteles.
+<script>var NVA_SOLO=1,NVA_VER="ffff10c746";</script><script>/* Va al final del motor: pone la pantalla nueva encima, le avisa cuando cambian los datos y le pasa los carteles.
    NVA_SOLO: sólo para el cliente de prueba. A los demás no se les baja ni se les cambia nada (nueva.js se pide recién ahí).
    Si la pantalla nueva no arranca, queda la de siempre. */
 (function(){
