@@ -5438,11 +5438,14 @@ function movPendMarcas(c){var lun=+lunApp();movPend().forEach(function(m){if(m.m
 function firmaMov(d){return d?JSON.stringify([d.grupo||'',(d.ejercicios||[]).filter(function(e){return e&&e.nombre;}).map(function(e){return e.nombre;}),(d.cardio||[]).filter(function(z){return z&&z.tipo;}).map(function(z){return z.tipo;})]):'';}
 function mezclaDia(base,de){var n={};Object.keys(de).forEach(function(k){if(k!=='dia'&&k!=='hora')n[k]=JSON.parse(JSON.stringify(de[k]));});n.dia=base.dia;if(base.hora)n.hora=base.hora;
  n.estado=null;delete n.libre;delete n.avisoLibre;delete n.esfuerzo;delete n.parcial;return n;}
+/* 28 dic 2026 · = APPX.carIgual: el mismo cardio, sin hacer, en los dos días se hace una vez */
+function carMismo(a,b){var t=function(k,q){var v=String(k[q]==null?'':k[q]).trim();return q==='zona'?v.replace(/^z/i,''):q==='modo'?v||'min':q==='tipo'?nrmP(v):v;},s=function(z){return !!z&&!z.estado&&!z.minReal&&!z.fc;};
+ return s(a)&&s(b)&&['tipo','modo','cant','zona','cuando'].every(function(q){return t(a,q)===t(b,q);});}
 function movPendModo(m,r,lun,queda,por){if(m.lun!==lun||Date.now()-m.t>8*864e5)return;var o=por(m.de),a=por(m.a);
  if(!o||!a||firmaMov(o)!==m.sDe||firmaMov(a)!==m.sA)return;          /* ya lo aplicó el entrenador: no se aplica dos veces */
  queda.push(m);var cO=JSON.parse(JSON.stringify(o)),cA=JSON.parse(JSON.stringify(a)),io=r.indexOf(o),ia=r.indexOf(a);
  if(m.modo==='cambiar'){r[io]=mezclaDia(o,cA);r[ia]=mezclaDia(a,cO);return;}
- var n=mezclaDia(a,cA);n.ejercicios=(cA.ejercicios||[]).concat(cO.ejercicios||[]);n.cardio=(cA.cardio||[]).concat(cO.cardio||[]);n.grupo=[cA.grupo,cO.grupo].filter(Boolean).join(' + ');r[ia]=n;
+ var n=mezclaDia(a,cA);n.ejercicios=(cA.ejercicios||[]).concat(cO.ejercicios||[]);n.cardio=(cA.cardio||[]).concat((cO.cardio||[]).filter(function(z){return !(cA.cardio||[]).some(function(w){return carMismo(w,z);});}));n.grupo=[cA.grupo,cO.grupo].filter(Boolean).join(' + ');r[ia]=n;
  r[io]={dia:o.dia,grupo:'',estado:null,ejercicios:[],cardio:[]};if(o.hora)r[io].hora=o.hora;}
 /* 16 nov 2026 · Ricky: «que el cliente pueda eliminar rutinas los días que él quiera… armo la rutina desde el monitor luego».
    Borrar el entreno de un día de esta semana: se ve vacío al instante y hasta que la rutina del entrenador ya lo trae vacío
@@ -13123,6 +13126,8 @@ function ptSv(e,pkt,x){ if(pkt&&pkt.pt) ptTotal(e); var o={}, z=esObj(x)?x:{}; O
 
 /* ---------- dónde: semana, fotos y día ---------- */
 function fotos(c,L){ return (Array.isArray(c.historial)?c.historial:[]).filter(function(h){ return esObj(h)&&h.fecha&&lunFoto(h.fecha)===L; }); }
+/* 28 dic 2026 · revisión diaria: se corrige la misma foto que se lee. Sin las de una semana ya vaciada (PROGRESO.sinVacias); cerrada() sigue mirando todas */
+function fotosV(c,L){ var F=fotos(c,L), V=typeof PROGRESO!=='undefined'&&PROGRESO.sinVacias?PROGRESO.sinVacias(F):F; return V.length?V:F; }
 /* la foto «principal» (= PROGRESO.fotoDeSemana: la del cierre si hay, la más nueva): sobre ésa se miran los frenos */
 function principal(F){ var ci=F.filter(function(h){ return h.cierre; }), pool=ci.length?ci:F; return pool.reduce(function(a,b){ return String(b.fecha)>String(a.fecha)?b:a; }); }
 /* ¿la semana L (la de hoy) ya cerró? c.cerrSem o, sin esa constancia, la foto del cierre (domingo 05:59 de Montevideo, 05:00 si la sacó el cambio de semana) */
@@ -13140,7 +13145,7 @@ function ubicar(c,fechaDia,dia,opt){ opt=opt||{}; var fd=fechaDe(fechaDia), ix=i
   var L=lunesIso(fd), o={fd:fd, ix:ix, lun:L, hoy:M.iso, dias:diasEntre(fechaDia,M.iso)}, L0=lunesIso(fechaDe(M.iso));
   if(L===L0&&!cerrada(c,L,M)){ o.act=true;   /* 25 dic 2026 · si el cierre corrió antes de las 22, ya es la foto */ o.ruts=[Array.isArray(c.rutina)?c.rutina:[]]; o.rut=o.ruts[0]; }
   else if(L>L0) return {err:'Es de una semana que todavía no empezó'};
-  else { var F=fotos(c,L); if(!F.length) return {err:'Esa semana ('+fd.getDate()+'/'+(fd.getMonth()+1)+') no está en el historial'};
+  else { var F=fotosV(c,L); if(!F.length) return {err:'Esa semana ('+fd.getDate()+'/'+(fd.getMonth()+1)+') no está en el historial'};
     var P=principal(F); o.act=false; o.ruts=[P.rutina].concat(F.filter(function(h){ return h!==P; }).map(function(h){ return h.rutina; })); o.rut=P.rutina; }
   o.dd=diaEn(o.rut,ix); return o; }
 /* el ejercicio del día: mismo nombre, después los renombres de Ricky (c.renombres), después el buscador de afuera (opt.buscarEj) */
@@ -13524,7 +13529,7 @@ window.SED_TEST={sacarFalta:sacarFalta,armar:armar,entrar:entrar,paquetes:functi
 render();
 (function(){var sp=document.getElementById('splash');if(!sp)return;var ya=false,salir=function(){if(ya)return;ya=true;sp.classList.add('out');window.__forzar=true;render();};sp.addEventListener('click',salir);if(navigator.webdriver&&!window.__PLREAL)setTimeout(salir,1700);else plCuando(salir);})();
 </script>
-<script>var NVA_SOLO=1,NVA_VER="b662a81e2c";</script><script>/* Va al final del motor: pone la pantalla nueva encima, le avisa cuando cambian los datos y le pasa los carteles.
+<script>var NVA_SOLO=1,NVA_VER="801617d6dd";</script><script>/* Va al final del motor: pone la pantalla nueva encima, le avisa cuando cambian los datos y le pasa los carteles.
    NVA_SOLO: sólo para el cliente de prueba. A los demás no se les baja ni se les cambia nada (nueva.js se pide recién ahí).
    Si la pantalla nueva no arranca, queda la de siempre. */
 (function(){
