@@ -10326,7 +10326,7 @@ var ANTC={k:'amedida-antropo',vista:null,met:'s6',sil:'ad',trae:false};
 function antTk(){var t=String((window.REAL&&REAL.token)||''),h=5381;for(var i=0;i<t.length;i++)h=((h*33)^t.charCodeAt(i))>>>0;return h.toString(36);}
 function antGuardada(){if(!window.REAL)return null;var o=null;try{o=JSON.parse(localStorage.getItem(ANTC.k)||'null');}catch(e){o=null;}
  return o&&o.tk===antTk()&&o.ant&&o.ant.evs&&o.ant.evs.length?o:null;}
-function antRefrescar(){try{if(U.tab==='med'&&!U.pila.length)render();}catch(e){}}
+function antRefrescar(){try{if((U.tab==='med'&&!U.pila.length)||document.body.classList.contains('con-nva'))render();}catch(e){}}
 /* el puente dice qué huella tiene la ficha del cliente: si no es la guardada, se pide. Si el pedido falla, se reintenta
    (a los 5, 10 y 20 s, y después en cada vuelta del minuto con la app a la vista), aunque el puente conteste «igual». */
 function antRevisar(c){if(!window.REAL||!c)return;ANTC.ult=c;var v=c.antV||'',g=antGuardada();
@@ -10515,8 +10515,35 @@ document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.targe
  if(b.hasAttribute('data-anv3')){var x=document.getElementById('anv-t3'),k=b.getAttribute('data-anv3'),ab=!(x.classList.contains('ab')&&x.firstChild.getAttribute('data-k')===k);
   document.querySelectorAll('.an-tap3').forEach(function(t){t.setAttribute('aria-expanded',String(ab&&t===b));t.classList.toggle('ab',ab&&t===b);});antAbrir(x,k,ab);return;}
  var y=b.nextElementSibling;if(!y||!y.classList.contains('an-vx'))return;var ab2=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(ab2));b.classList.toggle('ab',ab2);antAbrir(y,b.getAttribute('data-anv'),ab2);});
+/* 28 dic 2026 · MEDIDAS CON LA FICHA ISAK (Ricky: «Si, mostralas las medidas ISAK»): quien tenía sólo la evaluación veía «Todavía no hay medidas
+   cargadas». Se suman acá, sólo para mostrar. ISK_F, iskClave y medIsak: iguales a las de Mi panel. MEDT (la próxima toma, los avisos de Hoy y las
+   cuentas) sigue saliendo sólo de las tomas. */
+var ISK_F=[['masa','Masa corporal','kg'],['talla','Talla','cm'],['talla_sent','Talla sentado','cm'],['envergadura','Envergadura','cm'],
+ ['triceps','Tríceps','mm'],['subescapular','Subescapular','mm'],['biceps','Bíceps','mm'],['cresta','Cresta ilíaca','mm'],['supraespinal','Supraespinal','mm'],['abdominal','Abdominal','mm'],['muslo_pl','Muslo frontal','mm'],['pierna_pl','Pantorrilla medial','mm'],
+ ['muslo_per','Muslo medio','cm'],['pierna_per','Pantorrilla','cm'],['brazo_rel','Brazo relajado','cm'],['brazo_flex','Brazo contraído','cm'],['cintura','Cintura','cm'],['caderas','Cadera','cm'],
+ ['humero','Húmero','cm'],['biestiloideo','Biestiloideo','cm'],['femur','Fémur','cm']];
+function iskClave(f){var u=SEGISAK.unidadDe(f),k=SEGISAK.clave(f.nombre,u),n=nrmP(f.nombre).replace(/^(pliegues?|diametro) (de |del )?/,'').replace(/ mm$/,'');if(k)return k;
+ if(u==='mm'){var m=MDA_S6.filter(function(x){return x[1].test(n);})[0];return m?m[0]:/^(biceps|bicipital)$/.test(n)?'biceps':/^cresta|^supra ?iliac/.test(n)?'cresta':null;}
+ return /^humero/.test(n)?'humero':/^biestiloideo/.test(n)?'biestiloideo':/^femur/.test(n)?'femur':n==='envergadura'?'envergadura':n==='talla sentado'?'talla_sent':null;}
+function medIsak(m,ant){var E=((ant&&ant.evs)||[]).concat((ant&&ant.ctl)||[]).filter(function(e){return e&&e.d&&SEGISAK.dia(e.fecha);});if(!E.length)return m;
+ var F0=(m&&m.fechas)||[],R0=((m&&m.filas)||[]).filter(function(f){return f&&typeof f==='object';}),cols=[],dia={};
+ F0.forEach(function(f,i){var k=SEGISAK.dia(f);cols.push({k:k||String(f),f:f,i:i});if(k&&!dia[k])dia[k]=cols[cols.length-1];});
+ E.forEach(function(e){var k=SEGISAK.dia(e.fecha),c=dia[k];if(!c){c=dia[k]={k:k,f:k,i:-1};cols.push(c);}if(!c.d)c.d=e.d;});
+ cols.sort(function(a,b){return a.k<b.k?-1:a.k>b.k?1:a.i-b.i;});
+ var ya={},filas=R0.map(function(f){var k=iskClave(f),o={nombre:f.nombre,unidad:f.unidad,valores:cols.map(function(c){return c.i<0?null:(f.valores||[])[c.i];})};if(k&&!ya[k])ya[k]=o;return o;});
+ ISK_F.forEach(function(x){if(!cols.some(function(c){return c.d&&antNum(c.d[x[0]])&&c.d[x[0]]>0;}))return;
+  var r=ya[x[0]];if(!r){r={nombre:filas.some(function(q){return nrmP(q.nombre)===nrmP(x[1]);})?x[1]+(x[2]==='mm'?' (pliegue)':' (perímetro)'):x[1],unidad:x[2],valores:cols.map(function(){return null;})};filas.push(r);}else if(!r.unidad)r.unidad=x[2];
+  cols.forEach(function(c,i){if(c.d&&antNum(c.d[x[0]])&&c.d[x[0]]>0)r.valores[i]=c.d[x[0]];});});
+ return {fechas:cols.map(function(c){return c.f;}),filas:filas};}
+function medConFicha(m){var g=null;try{g=antGuardada();}catch(e){}if(!g)return m;try{return medIsak(m,g.ant);}catch(e){return m;}}
+function medTFicha(){var g=[MEDT,TOMAS,SERIE,MED_ULT],pv=SITIOS.map(function(x){return x.prev;}),T=null;try{medP(medConFicha(medConPend(MED_RAW)));T=MEDT;}catch(e){}
+ MEDT=g[0];TOMAS=g[1];SERIE=g[2];MED_ULT=g[3];SITIOS.forEach(function(x,i){x.prev=pv[i];});return T;}
+function medVistaFicha(v0,ant){var M0=MEDT,T=medTFicha(),h,f='evaluación del '+antFecha(ant.evs[ant.evs.length-1].fecha);if(!T)return v0();
+ MEDT=T;try{h=v0();}finally{MEDT=M0;}
+ var n=M0?M0.nT:0,x=n?n+' toma'+(n===1?'':'s')+' · última el '+fCorta(M0.fechas[M0.ultT])+(M0.proxD?' · próxima el '+M0.prox:'')+' · '+f:'De tu '+f;
+ return h.replace(/<p>[^<]*<\/p>/,function(){return '<p>'+x+'</p>';});}
 (function(v0){vMed=function(){var g=antGuardada();if(!g)return v0();var vis=ANTC.vista||'ev',seg=antSeg(vis);
- if(vis==='med'){var h=v0(),i=h.indexOf('<div class="bajo"');if(i<0)i=h.indexOf('</div>')+6;return h.slice(0,i)+seg+h.slice(i);}
+ if(vis==='med'){var h=medVistaFicha(v0,g.ant),i=h.indexOf('<div class="bajo"');if(i<0)i=h.indexOf('</div>')+6;return h.slice(0,i)+seg+h.slice(i);}
  return antVista(g.ant,seg);};})(vMed);
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-ant]');if(!b)return;var p=String(b.getAttribute('data-ant')).split(':');
  if(p[0]==='vista')ANTC.vista=p[1];else if(p[0]==='sil')ANTC.sil=p[1];else if(p[0]==='met')ANTC.met=p[1];else return;
@@ -13529,7 +13556,7 @@ window.SED_TEST={sacarFalta:sacarFalta,armar:armar,entrar:entrar,paquetes:functi
 render();
 (function(){var sp=document.getElementById('splash');if(!sp)return;var ya=false,salir=function(){if(ya)return;ya=true;sp.classList.add('out');window.__forzar=true;render();};sp.addEventListener('click',salir);if(navigator.webdriver&&!window.__PLREAL)setTimeout(salir,1700);else plCuando(salir);})();
 </script>
-<script>var NVA_SOLO=1,NVA_VER="592b947080";</script><script>/* Va al final del motor: pone la pantalla nueva encima, le avisa cuando cambian los datos y le pasa los carteles.
+<script>var NVA_SOLO=1,NVA_VER="c13815aece";</script><script>/* Va al final del motor: pone la pantalla nueva encima, le avisa cuando cambian los datos y le pasa los carteles.
    NVA_SOLO: sólo para el cliente de prueba. A los demás no se les baja ni se les cambia nada (nueva.js se pide recién ahí).
    Si la pantalla nueva no arranca, queda la de siempre. */
 (function(){
