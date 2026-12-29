@@ -2386,17 +2386,17 @@ function guardarCardio(){if(GUARDA)try{localStorage.setItem('amedida-cardio-v1',
 /* 27 dic 2026 · revisión: los minutos o la FC corregidos después del tilde se vuelven a mandar, y lo anotado no se borra al llegar una rutina.
    loc: lo anotó el cliente y todavía no volvió en la rutina · env: lo último que se mandó · CARDIO_K: de qué sesión es (semana o fecha, y día) */
 var CARDIO_K='';
-function cardioFirma(c){return (c.minReal||'')+'|'+(c.fc||'');}
+function cardioFirma(c){return (c.minReal||'')+'|'+(c.fc||'')+(c.km?'|'+c.km:'');}   /* 29 dic 2026 · km: los que hizo (los anota la pantalla nueva) */
 function cardioCola(c,corr){c.loc=1;c.env=cardioFirma(c);var t=c.minReal?c.minReal+' min':c.cant?c.cant+(c.modo==='km'?' km':' min'):'';   /* en km, los km no van como minutos */
- cola((corr?'Cardio corregido · ':'Cardio · ')+c.tipo+(t?' · '+t:'')+(c.fc?' · FC '+c.fc:''),paq('cardio',{dia:DIA_SES,cardio:c.tipo,tipo:c.tipo,modo:c.modo,cant:c.cant,zona:c.zona,minReal:c.minReal,fc:c.fc,estado:'hecho'}));}
-function cardioCorr(){var n=0;CARDIO.forEach(function(c){if(!c.loc||c.estado!=='hecho')return;var a=String(c.env||'|').split('|');if((c.minReal&&c.minReal!==a[0])||(c.fc&&c.fc!==a[1])){cardioCola(c,1);n++;}});if(n)guardarCardio();}
+ cola((corr?'Cardio corregido · ':'Cardio · ')+c.tipo+(t?' · '+t:'')+(c.km?' · '+c.km+' km':'')+(c.fc?' · FC '+c.fc:''),paq('cardio',{dia:DIA_SES,cardio:c.tipo,tipo:c.tipo,modo:c.modo,cant:c.cant,zona:c.zona,minReal:c.minReal,fc:c.fc,km:c.km||undefined,estado:'hecho'}));}
+function cardioCorr(){var n=0;CARDIO.forEach(function(c){if(!c.loc||c.estado!=='hecho')return;var a=String(c.env||'|').split('|');if((c.minReal&&c.minReal!==a[0])||(c.fc&&c.fc!==a[1])||(c.km&&c.km!==a[2])){cardioCola(c,1);n++;}});if(n)guardarCardio();}
 document.addEventListener('change',function(ev){var t=ev.target;if(t&&t.dataset&&t.dataset.cd!=null)cardioCorr();});
 function cardioViejo(ses,crudo){var L=[],s=isoDP(lunApp()),k=ses?(U.pas?U.pas.iso:s+(crudo&&crudo.cerrSem===s?'c':''))+'|'+nrmP(ses.dia):'';
  if(k&&ses.estado!=='rojo'){if(k===CARDIO_K)L=CARDIO.slice();else if(GUARDA&&!U.pas)try{var g=JSON.parse(localStorage.getItem('amedida-cardio-v1')||'null');if(g&&g.k===k&&Array.isArray(g.c))L=g.c;}catch(e){}}
  CARDIO_K=k;return L.filter(function(x){return x&&x.loc;});}
 function cardioSigue(V){if(!V.length)return;CARDIO.forEach(function(c){var v=V.filter(function(x){return x.tipo===c.tipo;})[0];if(!v)return;V.splice(V.indexOf(v),1);
- if(c.estado==='hecho'&&(!v.minReal||v.minReal===String(c.minReal))&&(!v.fc||v.fc===String(c.fc)))return;   /* ya volvió: desde acá manda la rutina */
- c.loc=1;c.env=v.env;if(v.minReal)c.minReal=v.minReal;if(v.fc)c.fc=v.fc;if(v.estado==='hecho')c.estado='hecho';});guardarCardio();}
+ if(c.estado==='hecho'&&(!v.minReal||v.minReal===String(c.minReal))&&(!v.fc||v.fc===String(c.fc))&&(!v.km||v.km===String(c.km)))return;   /* ya volvió: desde acá manda la rutina */
+ c.loc=1;c.env=v.env;if(v.minReal)c.minReal=v.minReal;if(v.fc)c.fc=v.fc;if(v.km)c.km=v.km;if(v.estado==='hecho')c.estado='hecho';});guardarCardio();}
 var ZONA_TXT={1:'muy suave',2:'ritmo cómodo: podés hablar',3:'exigente: frases cortas'};
 function bloqueCardio(){if(!CARDIO.length)return '';return '<div class="bk" style="margin-top:18px"><b>Cardio</b><span>'+CARDIO[0].cuando+'</span></div>'+CARDIO.map(function(c,i){var hecho=c.estado==='hecho';
  return '<div class="cdx'+(hecho?' h':'')+'"><div class="cdt"><b>'+(String(c.tipo).charAt(0).toUpperCase()+String(c.tipo).slice(1))+' · '+c.cant+(c.modo==='km'?' km':' min')+'</b><span>'+(PANEL?zonaTxt(c.zona):'Zona '+c.zona+' · '+(ZONA_TXT[c.zona]||''))+(c.inclinacion?' · inclinación '+c.inclinacion:'')+'</span></div>'+
@@ -4755,7 +4755,7 @@ window.AM_PANEL=function(c,opt){opt=opt||{};if(!c)return;c=semAl(c);aTotalRutP(c
  /* 14 nov 2026 · Ricky: «si presiono Hecho en Mi panel, la rutina queda hecha y todos los ejercicios en verde»: día verde = cada serie hecha con lo pautado (lo que el cliente anotó se respeta) */
  if(ses&&ses.estado==='verde'&&!parcialP(ses)&&!(window.RHECHO&&RHECHO.on())&&BLQ.every(function(b){return b.h.every(function(r){return r.every(function(x){return !x||x.na;});});}))BLQ.forEach(function(b){b.h.forEach(function(r,i){r.forEach(function(x,k){if(x)return;var e=b.ej[k],p=e&&(e.p[i]||e.p[e.p.length-1]);if(p)r[k]=[p[0],p[1],p[3]?p[2]:''];});});});if(U.ses&&U.ses.b>=BLQ.length)U.ses.b=0;DIA_SES=ses?ses.dia:'';
  /* cardio del día, tal como lo cargó el panel */
- if(window.CARDIO){var cdV=typeof cardioViejo==='function'?cardioViejo(ses,crudo):null;CARDIO.length=0;(ses&&ses.cardio||[]).forEach(function(z){if(z&&z.tipo)CARDIO.push({tipo:z.tipo,modo:z.modo||'min',cant:z.cant||'',zona:z.zona||'',inclinacion:z.inclinacion||'',velocidad:z.velocidad||'',cuando:CUANDO_TXT[z.cuando]||z.cuando||'al final',minReal:z.minReal||'',fc:z.fc||'',estado:z.estado||''});});if(cdV)cardioSigue(cdV);}   /* 27 dic 2026 · revisión */
+ if(window.CARDIO){var cdV=typeof cardioViejo==='function'?cardioViejo(ses,crudo):null;CARDIO.length=0;(ses&&ses.cardio||[]).forEach(function(z){if(z&&z.tipo)CARDIO.push({tipo:z.tipo,modo:z.modo||'min',cant:z.cant||'',zona:z.zona||'',inclinacion:z.inclinacion||'',velocidad:z.velocidad||'',cuando:CUANDO_TXT[z.cuando]||z.cuando||'al final',minReal:z.minReal||'',fc:z.fc||'',km:z.km||'',estado:z.estado||''});});if(cdV)cardioSigue(cdV);}   /* 27 dic 2026 · revisión */
  PANEL={c:c,ses:ses,hoy:ds&&ds.hoy,firmas:firmas,lun:lunH,crudo:crudo};
  /* 15 nov 2026 · Ricky: «pongo en Mi panel que entrenó o faltó y que aparezca automáticamente en el Monitor y en la app».
     La marca del entrenador gana sobre una sesión abierta en el celular: «Faltó» siempre; «Hecho» (sin parcial, que es el que
@@ -11554,7 +11554,7 @@ function deRicky(dia,entradas,opts){
         if(opts.limpiarAnotado){ s.rir=''; delete s.hc; delete s.pp; } }); });
   }
   if(opts.limpiarAnotado){ d.estado=null; delete d.parcial; delete d.soloCardio; delete d.agenda; delete d.libre; delete d.avisoLibre;
-    (Array.isArray(d.cardio)?d.cardio:[]).forEach(function(z){ if(esObj(z)){ z.estado=''; z.minReal=''; z.fc=''; } }); }
+    (Array.isArray(d.cardio)?d.cardio:[]).forEach(function(z){ if(esObj(z)){ z.estado=''; z.minReal=''; z.fc=''; delete z.km; } }); }
   return d;
 }
 function tieneCambios(dia,entradas){
@@ -13580,7 +13580,7 @@ window.SED_TEST={sacarFalta:sacarFalta,armar:armar,entrar:entrar,paquetes:functi
 render();
 (function(){var sp=document.getElementById('splash');if(!sp)return;var ya=false,salir=function(){if(ya)return;ya=true;sp.classList.add('out');window.__forzar=true;render();};sp.addEventListener('click',salir);if(navigator.webdriver&&!window.__PLREAL)setTimeout(salir,1700);else plCuando(salir);})();
 </script>
-<script>var NVA_SOLO=1,NVA_VER="905c6d2a75";</script><script>/* Va al final del motor: pone la pantalla nueva encima, le avisa cuando cambian los datos y le pasa los carteles.
+<script>var NVA_SOLO=1,NVA_VER="9a44ddae15";</script><script>/* Va al final del motor: pone la pantalla nueva encima, le avisa cuando cambian los datos y le pasa los carteles.
    NVA_SOLO: sólo para el cliente de prueba. A los demás no se les baja ni se les cambia nada (nueva.js se pide recién ahí).
    Si la pantalla nueva no arranca, queda la de siempre. */
 (function(){
