@@ -8592,9 +8592,9 @@ if(typeof ALT_FEM!=='undefined')ALT_FEM.hipthrustmaq='hipthrust';
 /* 14 nov 2026 · Ricky: «la animación del curl femoral sentado está mal» (en la flexión el rodillo queda adelante del tobillo).
    Hasta tener las imágenes nuevas (para-instalar/curlsentado-referencia/PEDIDO.txt) va la lámina fija de la posición inicial. */
 (function(){var i=ANIM.indexOf('curlsentado');if(i>=0)ANIM.splice(i,1);})();
-/* 28 dic 2026 · Ricky: crunch en pelota de pilates con un disco sostenido por encima de la cabeza. Hombre en laminas/, mujer en laminas/mujer/ */
+/* 28 dic 2026 · Ricky: crunch en pelota de pilates con un disco detrás de la cabeza, sostenido con las dos manos. Hombre en laminas/, mujer en laminas/mujer/ */
 if(ANIM.indexOf('crunchpelota')<0)ANIM.push('crunchpelota');
-if(typeof FICHAS!=='undefined')FICHAS.crunchpelota={m:['Recto abdominal'],p:['Zona baja y media de la espalda sobre la pelota, rodillas a 90° y pies planos en el piso.','Sostené el disco con las dos manos por encima de la cabeza, con los brazos casi estirados.','Subí enrollando el tronco, llevando las costillas hacia la cadera; el disco acompaña en línea con el tronco. Bajá controlado.'],x:['Llevar el disco hacia adelante con los brazos para ayudarte.','Mover la cadera o dejar que la pelota ruede.']};
+if(typeof FICHAS!=='undefined')FICHAS.crunchpelota={m:['Recto abdominal'],p:['Zona baja y media de la espalda sobre la pelota, rodillas a 90° y pies planos en el piso.','Sostené el disco detrás de la cabeza con las dos manos, con los codos doblados y abiertos.','Subí enrollando el tronco, llevando las costillas hacia la cadera; el disco queda quieto contra la nuca. Bajá controlado.'],x:['Empujar la cabeza hacia adelante con el disco o tirar del cuello.','Mover la cadera o dejar que la pelota ruede.']};
 LAMDE.unshift(
  [/crunch.*pelota|pelota.*crunch/i,'crunchpelota'],
  [/abducci[oó]n.*polea|abductor.*polea|polea.*abducci[oó]n/i,'abdpolea'],
