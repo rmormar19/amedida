@@ -4944,11 +4944,15 @@ function avisoP(f){var x=null;try{x=diaInfo(f);}catch(e){}return !!(x&&x.av);}
 /* 27 dic 2026 · la semana se resetea el domingo 22:00 · semSin: la semana que se muestra no tiene nada cargado (ni hecho, ni libre, ni en pausa) ·
    volverHoy: hoy no está en la tira de la semana que empieza mañana, salvo que se esté anotando un día que pasó */
 function semSin(){var c=PANEL&&PANEL.c;if(!c||c.pausa||(c.fase&&c.fase.pausa))return false;return !(c.rutina||[]).some(function(d){return d&&(tieneDia(d)||d.libre||d.avisoLibre||d.estado||d.soloCardio);});}
+/* 29 dic 2026 · viajeSin: 'vacaciones' o 'viaje' si el puente avisa que está de viaje y no le queda ningún entreno por hacer esta semana ('' si no) */
+function viajeSin(){var c=PANEL&&PANEL.c,v=c&&c.viaje;if(!v||(typeof semFalta==='function'&&semFalta()))return '';
+ return (c.rutina||[]).some(function(d){return d&&tieneDia(d)&&!d.estado&&+fechaDia(d,LUNH())>=+HOYC;})?'':(v==='vacaciones'?'vacaciones':'viaje');}
+function viajeTit(v){return v==='vacaciones'?'De vacaciones':'De viaje';}
 function volverHoy(){return semPorVenir()&&!U.pas?'':'<button type="button" class="sec full" data-a="hdia" data-v="'+kd(HOYC)+'">Volver a hoy</button>';}
 function descanso6(f,hoy){var av=avisoP(f),so=PROGCLI.faltaSola(diaDeFecha(f)),px=hoy?(PANEL.ses&&!PANEL.hoy?{dd:PANEL.ses,f:fechaDia(PANEL.ses,lunApp())}:null):proxDe6(f);
- var sub=nomD6(f)+' · '+(hoy?(px||PANEL.ses?'hoy no tenés entreno.':'no tenés más entrenos esta semana.'):'ese día no tenés entreno.');if(av)sub=nomD6(f)+' · no cuenta como falta.';if(so)sub=nomD6(f)+' · no entrenaste.';
- var sin=!av&&!so&&+lun0(f)===+LUNH()&&+f>=+HOYC&&!diaInfo(f).g&&semSin(),fal=sin&&typeof semFalta==='function'&&semFalta();if(sin)sub=nomD6(f)+(fal?' · aparece acá cuando se actualice.':' · tu entrenador todavía no la cargó.');
- return '<section class="card ent h6 '+(so?'fa':'vi')+(hoy?' prox':'')+'"'+(hoy?' data-hoy="1"':'')+'>'+(so?cab6('!','rd','Faltaste',sub,FA6):cab6(sin?I.cal:I.luna,'vi',av?'Avisaste que no venías':fal?'Tu rutina de esta semana':sin?'Tu rutina está en camino':'Descanso',sub))+(px?pxl6(px.dd,px.f):'')+
+ var sub=nomD6(f)+' · '+(hoy?(px||PANEL.ses?'hoy no tenés entreno.':'no tenés más entrenos esta semana.'):'ese día no tenés entreno.'),via=!av&&!so&&+lun0(f)===+LUNH()&&+f>=+HOYC&&!diaInfo(f).g?viajeSin():'';if(av)sub=nomD6(f)+' · no cuenta como falta.';if(so)sub=nomD6(f)+' · no entrenaste.';
+ var sin=!av&&!so&&+lun0(f)===+LUNH()&&+f>=+HOYC&&!diaInfo(f).g&&semSin(),fal=sin&&typeof semFalta==='function'&&semFalta();if(sin)sub=nomD6(f)+(fal?' · aparece acá cuando se actualice.':' · tu entrenador todavía no la cargó.');if(via)sub=nomD6(f)+' · cuando vuelvas, tu rutina aparece acá.';
+ return '<section class="card ent h6 '+(so?'fa':'vi')+(hoy?' prox':'')+'"'+(hoy?' data-hoy="1"':'')+'>'+(so?cab6('!','rd','Faltaste',sub,FA6):cab6(sin||via?I.cal:I.luna,'vi',av?'Avisaste que no venías':via?viajeTit(via):fal?'Tu rutina de esta semana':sin?'Tu rutina está en camino':'Descanso',sub))+(px?pxl6(px.dd,px.f):'')+
   (hoy?'':acc6(volverHoy()))+'</section>';}
 /* la tarjeta de Hoy: descanso, sin empezar, en curso, hecho (cliente o entrenador), solo cardio y falta */
 function hoy6(ses,h){var S=stat6(ses),tit=titDia(ses.grupo)||(S.sc?'Cardio':'Entreno'),nm=nomD6(HOYC);
@@ -5024,7 +5028,7 @@ function ultimoRecordP(){return PROGCLI.ultimoRecord(cxP(),semanasP());}
 /* 20 dic 2026 · idea de la revisión (Ricky: «Las dos»): ¿terminó el bloque? La semana del bloque viene del Monitor en c.fase.s (1 a 6;
    la de descarga también es la 6). true sólo con la semana 6, sin pausa y sin entreno pendiente hoy; tuDiaMas la mira únicamente
    cuando proximoP() no encontró nada (el guion), así que con un próximo entreno cargado nunca cambia nada. */
-function bloqueNuevoP(){var c=PANEL&&PANEL.c,f=c&&c.fase,x=null;if(!f||c.pausa||f.pausa||parseInt(f.s,10)!==6)return false;
+function bloqueNuevoP(){var c=PANEL&&PANEL.c,f=c&&c.fase,x=null;if(!f||c.pausa||f.pausa||parseInt(f.s,10)!==6||viajeSin())return false;
  try{x=diaInfo(HOYC);}catch(e){x=null;}return !(x&&x.g&&(x.e==='hoy'||x.e==='cur'));}
 /* 22 dic 2026 · Ricky («Las tres»): el mismo grupo dos días seguidos: ayer hecho y hoy planificado, u hoy hecho y mañana planificado. Cuentan los grupos con 3 series o más. No sale con falta avisada, «No viene», la sesión empezada ni en pausa */
 /* 26 dic 2026 · del día ya hecho (hecho) cuentan sólo las series hechas: recién terminada hoy, lo tildado en la sesión (la Base todavía no lo trae); si no, las de la regla «hecho» (RHECHO.vistaF) */
@@ -5049,7 +5053,7 @@ function tuDiaMas(){var t='',R=null;try{R=rachaHoyP(HOYC.getFullYear());}catch(e
  var ra=R&&R.actual?R.actual.n:0,be=R&&R.best?R.best.n:0,raT=ra===1?'cumplida':'cumplidas seguidas';
  t+='<button type="button" class="tile td2" data-a="tab" data-v="pro"><span class="lbl">Racha</span><div class="big tdra">'+IC_FUEGO+ra+'<small>'+(ra===1?'semana':'semanas')+'</small></div><div class="tdrd">'+Array.apply(null,{length:Math.min(ra,5)}).map(function(){return '<i></i>';}).join('')+'<i class="hoy"></i></div><div class="s">'+(ra?raT+(be>ra?' · tu mejor: '+be:''):'cumplí esta semana para empezar una')+'</div></button>';
  var P=proximoP();
- t+='<button type="button" class="tile td2" data-a="tab" data-v="cal"><span class="lbl">Próximo entreno</span>'+(P?'<div class="tdb">'+DIA_LG[P.f.getDay()]+' '+P.f.getDate()+'</div><span class="tdg">'+escP(P.g)+'</span><div class="s">'+(P.n?P.n+' ejercicio'+(P.n===1?'':'s'):'')+(P.h?(P.n?' · ':'')+P.h:'')+'</div>':(bloqueNuevoP()?'<div class="tdb tdbn">Bloque nuevo</div><div class="s">Terminaste las 6 semanas. Tu entrenador está armando tu bloque nuevo.</div>':'<div class="tdb">—</div><div class="s">Aparece cuando tu entrenador cargue la semana que viene.</div>'))+'</button>';
+ t+='<button type="button" class="tile td2" data-a="tab" data-v="cal"><span class="lbl">Próximo entreno</span>'+(P?'<div class="tdb">'+DIA_LG[P.f.getDay()]+' '+P.f.getDate()+'</div><span class="tdg">'+escP(P.g)+'</span><div class="s">'+(P.n?P.n+' ejercicio'+(P.n===1?'':'s'):'')+(P.h?(P.n?' · ':'')+P.h:'')+'</div>':(bloqueNuevoP()?'<div class="tdb tdbn">Bloque nuevo</div><div class="s">Terminaste las 6 semanas. Tu entrenador está armando tu bloque nuevo.</div>':viajeSin()?'<div class="tdb tdbn">'+viajeTit(viajeSin())+'</div><div class="s">Aparece cuando vuelvas.</div>':'<div class="tdb">—</div><div class="s">Aparece cuando tu entrenador cargue la semana que viene.</div>'))+'</button>';
  var Rc=ultimoRecordP();
  t+='<button type="button" class="tile td2" data-a="tab" data-v="pro"><span class="lbl">Último récord</span><span class="tdtro">'+(I.trofeo||'★')+'</span>'+(Rc?'<div class="tdb">'+escP(PROGCLI.nombreEj(Rc.n))+'</div><div class="s"><b class="tdbe">'+co(Rc.v)+' '+(Rc.u==='pl'?'placas':Rc.u)+(Rc.r?' × '+Rc.r:'')+'</b><br>'+DIA_LG[Rc.f.getDay()].toLowerCase()+' '+Rc.f.getDate()+'</div>':'<div class="s" style="margin-top:6px">Aparece cuando levantes más que tu mejor marca en un ejercicio.</div>')+'</button>';
  t+=kilosTileP();
@@ -13572,7 +13576,7 @@ window.SED_TEST={sacarFalta:sacarFalta,armar:armar,entrar:entrar,paquetes:functi
 render();
 (function(){var sp=document.getElementById('splash');if(!sp)return;var ya=false,salir=function(){if(ya)return;ya=true;sp.classList.add('out');window.__forzar=true;render();};sp.addEventListener('click',salir);if(navigator.webdriver&&!window.__PLREAL)setTimeout(salir,1700);else plCuando(salir);})();
 </script>
-<script>var NVA_SOLO=1,NVA_VER="120957dec2";</script><script>/* Va al final del motor: pone la pantalla nueva encima, le avisa cuando cambian los datos y le pasa los carteles.
+<script>var NVA_SOLO=1,NVA_VER="f2fe6ac998";</script><script>/* Va al final del motor: pone la pantalla nueva encima, le avisa cuando cambian los datos y le pasa los carteles.
    NVA_SOLO: sólo para el cliente de prueba. A los demás no se les baja ni se les cambia nada (nueva.js se pide recién ahí).
    Si la pantalla nueva no arranca, queda la de siempre. */
 (function(){
