@@ -2387,16 +2387,18 @@ function guardarCardio(){if(GUARDA)try{localStorage.setItem('amedida-cardio-v1',
    loc: lo anotó el cliente y todavía no volvió en la rutina · env: lo último que se mandó · CARDIO_K: de qué sesión es (semana o fecha, y día) */
 var CARDIO_K='';
 function cardioFirma(c){return (c.minReal||'')+'|'+(c.fc||'')+(c.km?'|'+c.km:'');}   /* 29 dic 2026 · km: los que hizo (los anota la pantalla nueva) */
-function cardioCola(c,corr){c.loc=1;c.env=cardioFirma(c);var t=c.minReal?c.minReal+' min':c.cant?c.cant+(c.modo==='km'?' km':' min'):'';   /* en km, los km no van como minutos */
- cola((corr?'Cardio corregido · ':'Cardio · ')+c.tipo+(t?' · '+t:'')+(c.km?' · '+c.km+' km':'')+(c.fc?' · FC '+c.fc:''),paq('cardio',{dia:DIA_SES,cardio:c.tipo,tipo:c.tipo,modo:c.modo,cant:c.cant,zona:c.zona,minReal:c.minReal,fc:c.fc,km:c.km||undefined,estado:'hecho'}));}
+/* 30 dic 2026 · bo: los km o el pulso que ya se habían mandado y ahora sacó; van en «borra» hasta que vuelva a anotar o vuelva la rutina sin ellos */
+function cardioBorra(c){var a=String(c.env||'|').split('|'),B=(c.bo||[]).slice();[['fc',a[1]],['km',a[2]]].forEach(function(q){if(q[1]&&B.indexOf(q[0])<0)B.push(q[0]);});B=B.filter(function(k){return !c[k];});if(B.length)c.bo=B;else delete c.bo;return B.length?B:undefined;}
+function cardioCola(c,corr){var bo=cardioBorra(c);c.loc=1;c.env=cardioFirma(c);var t=c.minReal?c.minReal+' min':c.cant?c.cant+(c.modo==='km'?' km':' min'):'';   /* en km, los km no van como minutos */
+ cola((corr?'Cardio corregido · ':'Cardio · ')+c.tipo+(t?' · '+t:'')+(c.km?' · '+c.km+' km':'')+(c.fc?' · FC '+c.fc:''),paq('cardio',{dia:DIA_SES,cardio:c.tipo,tipo:c.tipo,modo:c.modo,cant:c.cant,zona:c.zona,minReal:c.minReal,fc:c.fc,km:c.km||undefined,borra:bo,estado:'hecho'}));}
 function cardioCorr(){var n=0;CARDIO.forEach(function(c){if(!c.loc||c.estado!=='hecho')return;var a=String(c.env||'|').split('|');if((c.minReal&&c.minReal!==a[0])||(c.fc&&c.fc!==a[1])||(c.km&&c.km!==a[2])){cardioCola(c,1);n++;}});if(n)guardarCardio();}
 document.addEventListener('change',function(ev){var t=ev.target;if(t&&t.dataset&&t.dataset.cd!=null)cardioCorr();});
 function cardioViejo(ses,crudo){var L=[],s=isoDP(lunApp()),k=ses?(U.pas?U.pas.iso:s+(crudo&&crudo.cerrSem===s?'c':''))+'|'+nrmP(ses.dia):'';
  if(k&&ses.estado!=='rojo'){if(k===CARDIO_K)L=CARDIO.slice();else if(GUARDA&&!U.pas)try{var g=JSON.parse(localStorage.getItem('amedida-cardio-v1')||'null');if(g&&g.k===k&&Array.isArray(g.c))L=g.c;}catch(e){}}
  CARDIO_K=k;return L.filter(function(x){return x&&x.loc;});}
 function cardioSigue(V){if(!V.length)return;CARDIO.forEach(function(c){var v=V.filter(function(x){return x.tipo===c.tipo;})[0];if(!v)return;V.splice(V.indexOf(v),1);
- if(c.estado==='hecho'&&(!v.minReal||v.minReal===String(c.minReal))&&(!v.fc||v.fc===String(c.fc))&&(!v.km||v.km===String(c.km)))return;   /* ya volvió: desde acá manda la rutina */
- c.loc=1;c.env=v.env;if(v.minReal)c.minReal=v.minReal;if(v.fc)c.fc=v.fc;if(v.km)c.km=v.km;if(v.estado==='hecho')c.estado='hecho';});guardarCardio();}
+ if(c.estado==='hecho'&&(!v.minReal||v.minReal===String(c.minReal))&&(!v.fc||v.fc===String(c.fc))&&(!v.km||v.km===String(c.km))&&!(v.bo||[]).some(function(k){return c[k];}))return;   /* ya volvió: desde acá manda la rutina */
+ c.loc=1;c.env=v.env;if(v.minReal)c.minReal=v.minReal;if(v.fc)c.fc=v.fc;if(v.km)c.km=v.km;if(v.bo){c.bo=v.bo;v.bo.forEach(function(k){c[k]='';});}if(v.estado==='hecho')c.estado='hecho';});guardarCardio();}
 var ZONA_TXT={1:'muy suave',2:'ritmo cómodo: podés hablar',3:'exigente: frases cortas'};
 function bloqueCardio(){if(!CARDIO.length)return '';return '<div class="bk" style="margin-top:18px"><b>Cardio</b><span>'+CARDIO[0].cuando+'</span></div>'+CARDIO.map(function(c,i){var hecho=c.estado==='hecho';
  return '<div class="cdx'+(hecho?' h':'')+'"><div class="cdt"><b>'+(String(c.tipo).charAt(0).toUpperCase()+String(c.tipo).slice(1))+' · '+c.cant+(c.modo==='km'?' km':' min')+'</b><span>'+(PANEL?zonaTxt(c.zona):'Zona '+c.zona+' · '+(ZONA_TXT[c.zona]||''))+(c.inclinacion?' · inclinación '+c.inclinacion:'')+'</span></div>'+
@@ -3196,11 +3198,14 @@ function familia(nombre,grupo){var n=nrm(nombre);if(!n)return null;if(RE_CAMILLA
  if(/polea|cable/.test(n)){if(soloPlacas(n))return null;var g=nrm(grupo);if(/tricep|bicep|brazo|pecho|hombro/.test(g)||((!g||g==='otros')&&RE_POLEA_GR.test(n)))return 'polea';}return null;}
 function kgDePlacas(p,fam){var S=STK[fam];if(!S||!(p>0))return null;if(S.kg)return r1(S.kg*p);return r1((S.base+S.paso*(p-1))*LB);}
 function placasDeKg(kg,fam){var S=STK[fam];if(!S||!(kg>0))return null;if(S.kg){var q=Math.round(kg/S.kg);return q>=1&&q<=S.n&&Math.abs(S.kg*q-kg)<=0.3?q:null;}var p=Math.round((kg/LB-S.base)/S.paso)+1;if(p<1||p>S.n)return null;return Math.abs(kgDePlacas(p,fam)-kg)<=0.3?p:null;}
+/* 30 dic 2026 · libras ↔ kilos: en la camilla femoral valen los kilos de la etiqueta (15 lb = 7 kg), así 90 lb = 6 placas = 42 kg */
+function lbKg(v,fam){var S=STK[fam];return S&&S.kg?r1(v/S.paso*S.kg):r1(v*LB);}
+function kgLb(kg,fam){var S=STK[fam];return S&&S.kg?kg/S.kg*S.paso:kg/LB;}
 function esHombro(nombre,grupo){return /hombro/.test(nrm(grupo))||(!grupo&&/vuelo|elevaci|lateral|pajaro|face ?pull|hombro|deltoid/.test(nrm(nombre)));}
 /* cómo hay que leer un peso: {val, uni:'kg'|'lb'|'placas', kg (null si no se sabe), fam, ded (unidad deducida)} */
 function leer(txt,nombre,grupo){var v=num(txt);if(v==null)return null;var u=unidad(txt),fam=familia(nombre,grupo);
  if(u==='placas')return {val:v,uni:'placas',kg:kgDePlacas(v,fam),fam:fam,ded:false};
- if(u==='lb')return {val:v,uni:'lb',kg:r1(v*LB),fam:fam,ded:false};
+ if(u==='lb')return {val:v,uni:'lb',kg:lbKg(v,fam),fam:fam,ded:false};
  /* regla del Monitor: en un stack conocido, un entero suelto que no llega al tope de placas y no es un kilaje del stack es número de placa (salvo hombro) */
  if(!u&&fam&&Math.abs(v-Math.round(v))<0.001&&v<=STK[fam].n&&placasDeKg(v,fam)==null&&!esHombro(nombre,grupo))return {val:v,uni:'placas',kg:kgDePlacas(v,fam),fam:fam,ded:true};
  return {val:v,uni:'kg',kg:v,fam:fam,ded:false};}
@@ -3208,7 +3213,7 @@ function aKg(txt,nombre,grupo){var l=leer(txt,nombre,grupo);return l?l.kg:null;}
 function texto(v,u){return u==='placas'?fmt(v)+(r1(v)===1?' placa':' placas'):fmt(v)+(u==='lb'?' lb':' kg');}
 /* el mismo peso en otra unidad; null si no se puede (placas de una máquina que no está en las tablas) */
 function convertir(txt,uni,nombre,grupo){var l=leer(txt,nombre,grupo);if(!l)return null;if(l.uni===uni&&!l.ded)return String(txt).trim();
- if(l.kg==null)return null;if(uni==='kg')return texto(l.kg,'kg');if(uni==='lb')return texto(Math.round(l.kg/LB),'lb');
+ if(l.kg==null)return null;if(uni==='kg')return texto(l.kg,'kg');if(uni==='lb')return texto(Math.round(kgLb(l.kg,l.fam)),'lb');
  var p=l.fam?placasDeKg(l.kg,l.fam):null;return p==null?null:texto(p,'placas');}
 /* «≡ 13,6 kg» o «≡ 3 placas»: la equivalencia que se muestra al lado del peso ('' si no hace falta) */
 function equiv(txt,nombre,grupo){var l=leer(txt,nombre,grupo);if(!l||l.kg==null)return '';
@@ -3384,7 +3389,7 @@ function puedeBarra(nombre){var n=nrm(nombre).trim();return !!n&&!RE_NO_BARRA.te
 function barraNombre(nombre){if(puedeBarra(nombre)&&/\bhip thrust\b/.test(nrm(nombre)))return 15;return esConBarra(nombre)?20:0;}
 /* la indicación sin la frase de la barra («Descanso 3 min. Los kilos incluyen la barra (20 kg).» → «Descanso 3 min.») */
 function sinFraseBarra(t){return String(t==null?'':t).replace(RE_B_FRASE,' ').replace(/\s+([.,;])/g,'$1').replace(/\s{2,}/g,' ').trim();}
-return {LB:LB,nums:nums,num:num,unidad:unidad,familia:familia,kgDePlacas:kgDePlacas,placasDeKg:placasDeKg,leer:leer,aKg:aKg,texto:texto,fmt:fmt,
+return {LB:LB,lbKg:lbKg,nums:nums,num:num,unidad:unidad,familia:familia,kgDePlacas:kgDePlacas,placasDeKg:placasDeKg,leer:leer,aKg:aKg,texto:texto,fmt:fmt,
  convertir:convertir,equiv:equiv,deLibras:deLibras,uniDe:uniDe,material:material,otroPeso:otroPeso,subeYa:subeYa,repsTrasSalto:repsTrasSalto,pasoUno:pasoUno,paso:paso,prolijo:prolijo,repsRota:repsRota,pasoReps:pasoReps,stacks:stacks,
  BARRAS:BARRAS,barraCampo:barraCampo,barra:barra,barraEn:barraEn,conBarra:conBarra,aKgTotal:aKgTotal,textoBarra:textoBarra,esConBarra:esConBarra,puedeBarra:puedeBarra,barraNombre:barraNombre,sinFraseBarra:sinFraseBarra,
  esTotal:esTotal,textoBarraEj:textoBarraEj,pesoATotal:pesoATotal,pasarATotal:pasarATotal,pesoADiscos:pesoADiscos,sigueEnDiscos:sigueEnDiscos};
@@ -3496,7 +3501,7 @@ function pesoV(t,e){ var x=leeP(t,e); return x?x.v:null; }
 function leeP(t,e){ var v=num(t); if(v==null) return null; var u=uni(t),P=typeof PESOS!=='undefined'?PESOS:null,l=null,g;
   if(P&&P.leer&&e&&e.nombre){ g=grupoMon(e.nombre); try{ l=P.leer(t,e.nombre,g==='Otros'?'-':g); }catch(er){ l=null; } if(l&&l.uni==='placas') u='pl'; }
   if(u==='pl') return {v:v,u:u,kg:l?l.kg:null};
-  var b=e?barEj(e).suma:0,kg=u==='lb'?Math.round(v*0.45359237*10)/10:v,o={v:conBar(v,u,b),u:u,kg:b>0&&v>=0?Math.round((kg+b)*10)/10:kg},p=l&&l.fam&&P.placasDeKg&&!(b>0)?P.placasDeKg(o.kg,l.fam):null;
+  var b=e?barEj(e).suma:0,kg=u==='lb'?(l&&l.fam&&l.kg!=null?l.kg:Math.round(v*0.45359237*10)/10):v,o={v:conBar(v,u,b),u:u,kg:b>0&&v>=0?Math.round((kg+b)*10)/10:kg},p=l&&l.fam&&P.placasDeKg&&!(b>0)?P.placasDeKg(o.kg,l.fam):null;
   if(p!=null) o.pl=p; return o; }   /* 24 dic 2026 · pl: la placa justa de ese peso, si el ejercicio tiene tabla (45,4 kg = 10 placas) */
 function enPl(x){ return x.u==='pl'?x.v:x.pl; }
 function compP(x){ return x.kg!=null?x.kg:x.v; }
@@ -3583,7 +3588,7 @@ var G_MON=[['Espalda',['jalon','traccion']],['Glúteo',['patada de gluteo','pata
  ['Espalda',['dorsal','drosal','remo','jalon','trapecio','encogimiento','pull down','dominada','pull up','espalda','serrato','traccion']],
  ['Cuádriceps',['cuadriceps','prensa','sentadilla','extension de rodilla','zancada','estocada','hack','bulgara']],['Glúteo',['gluteo','puente','hip thrust','extension de cadera','patada de cadera','abductor']],
  ['Aductor',['aductor']],['Pantorrilla',['pantorrilla','gemelo','soleo','talones']],['Core',['abdominal','crunch','plancha','oblicuo','elevacion de piernas','rueda','core','abs']]];
-function grupoMon(n){ var t='$'+String(n||''),g=GMON_M[t],x,i,j; if(g) return g; x=nrmM(n);
+function grupoMon(n){ var t='$'+String(n||''),g=GMON_M[t],x,i,j; if(g) return g; x=nrmM(n).replace(/contraccion(?:es)?/g,' ');   /* 30 dic 2026 · «contracción» no es «tracción» */
   for(i=0;i<G_MON.length;i++) for(j=0;j<G_MON[i][1].length;j++) if(x.indexOf(G_MON[i][1][j])>=0) return GMON_M[t]=G_MON[i][0]; return GMON_M[t]='Otros'; }
 var CANON_G={biceps:'Bíceps',triceps:'Tríceps',cuadriceps:'Cuádriceps',gluteo:'Glúteo',gluteos:'Glúteo',aductor:'Aductor',aductores:'Aductor',femoral:'Femoral',femorales:'Femoral',espalda:'Espalda',hombro:'Hombro',hombros:'Hombro',pecho:'Pecho',core:'Core',abdomen:'Core',pantorrilla:'Pantorrilla',pantorrillas:'Pantorrilla',otros:'Otros'};
 function canonG(g){ var k=nrm(g); return CANON_G[k]||String(g||''); }
@@ -4755,7 +4760,7 @@ window.AM_PANEL=function(c,opt){opt=opt||{};if(!c)return;c=semAl(c);aTotalRutP(c
  /* 14 nov 2026 · Ricky: «si presiono Hecho en Mi panel, la rutina queda hecha y todos los ejercicios en verde»: día verde = cada serie hecha con lo pautado (lo que el cliente anotó se respeta) */
  if(ses&&ses.estado==='verde'&&!parcialP(ses)&&!(window.RHECHO&&RHECHO.on())&&BLQ.every(function(b){return b.h.every(function(r){return r.every(function(x){return !x||x.na;});});}))BLQ.forEach(function(b){b.h.forEach(function(r,i){r.forEach(function(x,k){if(x)return;var e=b.ej[k],p=e&&(e.p[i]||e.p[e.p.length-1]);if(p)r[k]=[p[0],p[1],p[3]?p[2]:''];});});});if(U.ses&&U.ses.b>=BLQ.length)U.ses.b=0;DIA_SES=ses?ses.dia:'';
  /* cardio del día, tal como lo cargó el panel */
- if(window.CARDIO){var cdV=typeof cardioViejo==='function'?cardioViejo(ses,crudo):null;CARDIO.length=0;(ses&&ses.cardio||[]).forEach(function(z){if(z&&z.tipo)CARDIO.push({tipo:z.tipo,modo:z.modo||'min',cant:z.cant||'',zona:z.zona||'',inclinacion:z.inclinacion||'',velocidad:z.velocidad||'',cuando:CUANDO_TXT[z.cuando]||z.cuando||'al final',minReal:z.minReal||'',fc:z.fc||'',km:z.km||'',estado:z.estado||''});});if(cdV)cardioSigue(cdV);}   /* 27 dic 2026 · revisión */
+ if(window.CARDIO){var cdV=typeof cardioViejo==='function'?cardioViejo(ses,crudo):null;CARDIO.length=0;(ses&&ses.cardio||[]).forEach(function(z){if(z&&z.tipo)CARDIO.push({tipo:z.tipo,modo:z.modo||'min',cant:z.cant||'',zona:z.zona||'',inclinacion:z.inclinacion||'',velocidad:z.velocidad||'',cuando:CUANDO_TXT[z.cuando]||z.cuando||'al final',minReal:z.minReal||'',fc:z.fc||'',km:z.km||'',estado:z.estado||''});});CARDIO.forEach(function(z){if(z.estado==='hecho'&&typeof cardioFirma==='function')z.env=cardioFirma(z);});if(cdV)cardioSigue(cdV);}   /* 27 dic 2026 · revisión */
  PANEL={c:c,ses:ses,hoy:ds&&ds.hoy,firmas:firmas,lun:lunH,crudo:crudo};
  /* 15 nov 2026 · Ricky: «pongo en Mi panel que entrenó o faltó y que aparezca automáticamente en el Monitor y en la app».
     La marca del entrenador gana sobre una sesión abierta en el celular: «Faltó» siempre; «Hecho» (sin parcial, que es el que
@@ -12559,6 +12564,8 @@ function familia(nombre,grupo){ var n=nrm(nombre); if(!n) return null; if(RE_CAM
   if(/polea|cable/.test(n)){ if(soloPlacas(n)) return null; var g=nrm(grupo); if(/tricep|bicep|brazo|pecho|hombro/.test(g)||((!g||g==='otros')&&RE_POLEA_GR.test(n))) return 'polea'; }
   return null; }
 function kgDePlacas(p,fam){ var S=STK[fam]; if(!S||!(p>0)) return null; if(S.kg) return r1(S.kg*p); return r1((S.base+S.paso*(p-1))*LB); }
+/* 30 dic 2026 · = PESOS.lbKg: en la camilla femoral valen los kilos de la etiqueta (15 lb = 7 kg) */
+function lbKg(v,fam){ var S=STK[fam]; return S&&S.kg?r1(v/S.paso*S.kg):r1(v*LB); }
 function placasDeKg(kg,fam){ var S=STK[fam]; if(!S||!(kg>0)) return null; if(S.kg){ var q=Math.floor(kg/S.kg+0.5); return q>=1&&q<=S.n&&Math.abs(S.kg*q-kg)<=0.3?q:null; } var p=Math.floor((kg/LB-S.base)/S.paso+0.5)+1;
   if(p<1||p>S.n) return null; return Math.abs(kgDePlacas(p,fam)-kg)<=0.3?p:null; }
 function esHombro(nombre,grupo){ return /hombro/.test(nrm(grupo))||(!grupo&&/vuelo|elevaci|lateral|pajaro|face ?pull|hombro|deltoid/.test(nrm(nombre))); }
@@ -12568,7 +12575,7 @@ function leerPeso(txt,nombre,grupo){ var s=txt==null?'':String(txt); if(/sin\s*p
   var N=nums(s); if(!N.length||N[0].v===0) return null;
   var v=N[0].v, u=unidad(s), fam=familia(nombre,grupo);
   if(u==='placas') return {val:v, uni:'placas', kg:kgDePlacas(v,fam), fam:fam, n:N.length};
-  if(u==='lb') return {val:v, uni:'lb', kg:r1(v*LB), fam:fam, n:N.length};
+  if(u==='lb') return {val:v, uni:'lb', kg:lbKg(v,fam), fam:fam, n:N.length};
   if(!u&&fam&&Math.abs(v-pyRound(v))<0.001&&v<=STK[fam].n&&placasDeKg(v,fam)==null&&!esHombro(nombre,grupo))
     return {val:v, uni:'placas', kg:kgDePlacas(v,fam), fam:fam, n:N.length};
   return {val:v, uni:'kg', kg:v, fam:fam, n:N.length}; }
@@ -12623,7 +12630,7 @@ function salto(p,nombre,e){ var fam=p.fam, v=p.val, u=p.uni, nv, nkg, st, tm;
   if(u==='placas'){ nv=pyRound(v)+1; nkg=fam?kgDePlacas(nv,fam):null;
     return {nv:nv, nkg:nkg, pct:(nkg&&p.kg)?(nkg-p.kg)/p.kg:1/v, desc:'1 placa'}; }
   if(u==='lb'){ st=fam?STK[fam].paso:(v<20?2.5:5); nv=pyRound(v+st);
-    return {nv:nv, nkg:r1(nv*LB), pct:(r1(nv*LB)-p.kg)/(p.kg+barKg(e)), desc:fmt(st)+' lb'}; }
+    return {nv:nv, nkg:lbKg(nv,fam), pct:(lbKg(nv,fam)-p.kg)/(p.kg+barKg(e)), desc:fmt(st)+' lb'}; }
   if(fam){ var pl=placasDeKg(v,fam); if(pl!=null&&pl<STK[fam].n){ nkg=kgDePlacas(pl+1,fam);
     return {nv:nkg, nkg:nkg, pct:(nkg-v)/v, desc:'la placa siguiente del stack (placa '+(pl+1)+')'}; } }
   if(deLibras(v)){ nv=Math.floor((pyRound(v/4.536)+1)*45.36+0.5)/10; return {nv:nv, nkg:nv, pct:(nv-v)/(v+barKg(e)), desc:'10 lb (el kilaje sale de libras)'}; }
@@ -13580,7 +13587,7 @@ window.SED_TEST={sacarFalta:sacarFalta,armar:armar,entrar:entrar,paquetes:functi
 render();
 (function(){var sp=document.getElementById('splash');if(!sp)return;var ya=false,salir=function(){if(ya)return;ya=true;sp.classList.add('out');window.__forzar=true;render();};sp.addEventListener('click',salir);if(navigator.webdriver&&!window.__PLREAL)setTimeout(salir,1700);else plCuando(salir);})();
 </script>
-<script>var NVA_SOLO=1,NVA_VER="fd758beea7";</script><script>/* Va al final del motor: pone la pantalla nueva encima, le avisa cuando cambian los datos y le pasa los carteles.
+<script>var NVA_SOLO=1,NVA_VER="ccecacc680";</script><script>/* Va al final del motor: pone la pantalla nueva encima, le avisa cuando cambian los datos y le pasa los carteles.
    NVA_SOLO: sólo para el cliente de prueba. A los demás no se les baja ni se les cambia nada (nueva.js se pide recién ahí).
    Si la pantalla nueva no arranca, queda la de siempre. */
 (function(){
