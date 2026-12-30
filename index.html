@@ -2259,9 +2259,17 @@ if(typeof U.esf!=='string'||!ESF_LV[U.esf])U.esf=null;
 var leeLS=function(k){try{return localStorage.getItem(k);}catch(e){return null;}},ponLS=function(k,v){try{localStorage.setItem(k,v);}catch(e){}};
 I.wa=P('<path d="M4 20l1.3-3.8A8 8 0 1 1 8 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1.3-1.4-2-1-1 .8a4 4 0 0 1-2.2-2.2l.8-1-1-2z"/>');
 /* sesión: dónde quedó (bloque y hora de inicio) sobrevive si se cierra la app */
-(function(){if(!GUARDA)return;try{var d=JSON.parse(leeLS('amedida-ses-v1')||'null');if(d&&U.ses.on){U.ses.b=d.b||0;U.ses.t0=d.t0||null;}if(d&&d.fin&&d.dia===kdC0()){U.ses.fin=true;U.ses.on=false;U.ses.t0=d.t0||null;if(d.esf)U.esf=d.esf;}}catch(e){}})();
+(function(){if(!GUARDA)return;try{var d=JSON.parse(leeLS('amedida-ses-v1')||'null');if(d&&U.ses.on){U.ses.b=d.b||0;U.ses.t0=d.t0||null;U.ses.ac=d.ac;U.ses.tu=d.tu;}if(d&&d.fin&&d.dia===kdC0()){U.ses.fin=true;U.ses.on=false;U.ses.t0=d.t0||null;U.ses.ac=d.ac;U.ses.tu=d.tu;U.ses.tf=d.tf;if(d.esf)U.esf=d.esf;}}catch(e){}})();
 function kdC0(){var d=new Date();return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();}
-function guardarSes2(){if(GUARDA)ponLS('amedida-ses-v1',JSON.stringify({b:U.ses.b,t0:U.ses.t0,fin:!!U.ses.fin,esf:U.esf,dia:U.ses.t0?(function(d){return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();})(new Date(U.ses.t0)):kdC0()}));}
+function guardarSes2(){if(GUARDA)ponLS('amedida-ses-v1',JSON.stringify({b:U.ses.b,t0:U.ses.t0,ac:U.ses.ac,tu:U.ses.tu,tf:U.ses.tf,fin:!!U.ses.fin,esf:U.esf,dia:U.ses.t0?(function(d){return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();})(new Date(U.ses.t0)):kdC0()}));}
+/* 30 dic 2026 · LO QUE DURÓ LA SESIÓN: se medía de reloj a reloj, desde «Empezar» hasta guardar, con las pausas adentro (un martes de 16 series dio 177 minutos). Ahora cuenta
+   lo entrenado: entre una serie tildada y la siguiente, a lo sumo SES_PAUSA; el cardio anotado va aparte y el total nunca pasa del reloj. Piso: SES_SERIE por serie (= minEst de la pantalla nueva), por si entrenó y tildó todo junto al final. Al terminar queda fijo (tf).
+   ac: lo contado hasta la última serie · tu: cuándo se tildó. Una sesión abierta con la versión anterior (con series y sin tu) sigue con el reloj. La usan el resumen, compartir, contrato.js y la pantalla nueva. */
+var SES_PAUSA=15*60000,SES_SERIE=3.4*60000;
+function sesToque(){var s=U.ses,n=Date.now();if(!s||!s.t0)return;if(!(s.tu>=s.t0)){if(hechas()[0]>1)return;s.tu=+s.t0;s.ac=0;}s.ac=(+s.ac||0)+Math.min(Math.max(0,n-s.tu),SES_PAUSA);s.tu=n;guardarSes2();}
+function sesMin(){var s=U.ses;if(!s||!s.t0)return 0;var n=s.fin&&s.tf>=s.t0?s.tf:Date.now(),tot=n-s.t0,car=0;if(!(s.tu>=s.t0))return Math.round(tot/60000);
+ try{(CARDIO||[]).forEach(function(c){var m=c&&c.estado==='hecho'?parseFloat(String(c.minReal||'').replace(',','.')):0;if(m>0)car+=m;});}catch(e){}
+ return Math.round(Math.min(tot,Math.max((+s.ac||0)+Math.min(Math.max(0,n-s.tu),SES_PAUSA),hechas()[0]*SES_SERIE)+car*60000)/60000);}
 /* ayuda de la sesión: una vez, corta y descartable (antes era un párrafo fijo en cada bloque) */
 function tipSesion(){if(leeLS('am.tip.ses2')==='1')return '';
  return '<div class="tip"><b>Cómo se registra</b><ul><li><b>Gris</b> = lo que te toca hoy. Si lo hiciste igual, tocá ✓ sin escribir.</li><li><b>Sobraban</b> = cuántas repeticiones más podías hacer al terminar la serie. Si te quedaban 2, poné 2.</li><li><b>Placas</b> = cuántas pesas del aparato usaste. Si no sabés el peso, marcá ✓ igual.</li><li>Tocá el <b>dibujo</b> para ver cómo se hace.</li></ul><button type="button" data-a="tipOk">Entendido</button></div>';}
@@ -2278,7 +2286,7 @@ function vResumen2(){var hp=hechas(),hec=[],ej={},volH=0,volA=0,repH=0,repA=0,du
  /* 14 nov 2026 · Ricky: «el RIR queda mal» (salía 238095248148095,3): el RIR llegaba como texto y se pegaba en vez de sumarse.
     Ahora se suman sólo los números. Y si la sesión duró menos de 2 minutos (la registró el entrenador y sólo se abrió para verla) no se inventan minutos. */
  var rirN=hec.map(function(x){return parseFloat(String(x[2]==null?'':x[2]).replace(',','.'));}).filter(function(v){return isFinite(v)&&v>=0&&v<=10;});
- var mn=U.ses.t0?Math.round((Date.now()-U.ses.t0)/60000):0,min=mn>=2&&mn<=300?mn:null,rir=rirN.length?rirN.reduce(function(s,v){return s+v;},0)/rirN.length:null;
+ var mn=sesMin(),min=mn>=2&&mn<=300?mn:null,rir=rirN.length?rirN.reduce(function(s,v){return s+v;},0)/rirN.length:null;
  var pct=function(a,b){if(!b)return '—';var v=Math.round((a-b)/b*100);return (v>0?'+':'')+v+' %';},dif=function(a,b){var v=a-b;return (v>0?'+':'')+v;};
  var s='<section class="card hero"><div class="img">'+MODELO_SES()+'</div><div class="in"><h2><i>'+I.chk+'</i>'+(hp[0]===hp[1]?'¡Sesión completa!':'¡Listo por hoy!')+'</h2><p class="sub">'+SES_TIT()+' · '+hp[0]+' de '+hp[1]+' series'+(hp[0]<hp[1]?' · te faltaron '+(hp[1]-hp[0]):'')+'</p>'+
   '<div class="k4"><div><b>'+(min==null?'—':min)+'</b><span>min</span></div><div><b>'+hp[0]+'/'+hp[1]+'</b><span>series</span></div><div><b>'+(rir==null?'—':co(rir.toFixed(1)))+'</b><span>RIR medio</span></div><div><b>'+(hec.length?pct(volH,volA):'—')+'</b><span>volumen</span></div></div></div></section>';
@@ -2349,13 +2357,14 @@ document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.targe
  PRE={hoja:U.hoja?JSON.parse(JSON.stringify(U.hoja)):null,b:U.ses.b,sel:U.cal&&U.cal.sel};
  if(b.dataset.a==='guardarSes'){var ta=document.querySelector('textarea[aria-label="Nota de la sesión"]');PRE.notaSes=ta?ta.value.trim():'';}},true);
 function anotarDato(ev){var b=ev.target.closest&&ev.target.closest('[data-a]');if(!b)return;var a=b.dataset.a,v=b.dataset.v;
+ if(a==='serie'&&!U.pas)sesToque();if(a==='terminar'&&U.ses){U.ses.tf=Date.now();guardarSes2();}   /* 30 dic 2026 · lo que duró (cliente.js) */
  if(a==='serie'){var q=v.split('-'),bl=BLQ[PRE.b],x=bl&&bl.h[+q[0]][+q[1]],e=bl&&bl.ej[+q[1]];
   if(x)cola('Serie hecha · '+e.n+' · '+((typeof totTxtP==='function'&&totTxtP(e,x[0],x[0]===0))||pesoTxt(e,x[0]))+' × '+x[1]+(x[2]!==''?' · RIR '+x[2]:''),paq('serie',{dia:DIA_SES,ejercicio:ejRef(e),n:serN(e,+q[0]),sub:serSub(e,+q[0]),ss:bl.ss?bl.k:null,serie:{peso:x[0]?pesoTxt(e,x[0]):'',reps:String(x[1]),rir:String(x[2]),tipo:''}}));}
  if(a==='guardarSes'&&U.esf&&U.ses.fin&&!U.pila.length){var hp=hechas(),rr=[];BLQ.forEach(function(bb){bb.h.forEach(function(r){r.forEach(function(x){if(x&&x[2]!=='')rr.push(+x[2]);});});});
   var pqS=paq('sesion',{dia:DIA_SES,esfuerzo:U.esf,series:hp[0],total:hp[1],rirMedio:rr.length?Math.round(rr.reduce(function(s,y){return s+y;},0)/rr.length*10)/10:null,estado:'verde',nota:PRE.notaSes||''});
  /* 12 dic 2026 · los minutos de la sesión (Ricky: guardarlos para mostrar horas): la misma regla que la duración del resumen (CMP_DATOS de compartir.js
     y vResumen2): desde que empezó, entero de 2 a 300; si no, no viaja. Un día pasado que se anota hoy (dia_pasado.js) no lleva minutos. */
- var mnS=U.ses&&U.ses.t0&&!U.pas&&!(window.pasFecha&&pasFecha())?Math.round((Date.now()-U.ses.t0)/60000):0;if(mnS>=2&&mnS<=300)pqS.min=mnS;
+ var mnS=U.ses&&U.ses.t0&&!U.pas&&!(window.pasFecha&&pasFecha())?sesMin():0;if(mnS>=2&&mnS<=300)pqS.min=mnS;
  cola('Sesión de '+DIA_SES+' terminada · esfuerzo: '+U.esf,pqS);}
  if(a==='sumar'&&PRE.hoja){var r=RECIENTES[+v],m=NUT.com[PRE.hoja.i];if(r&&!PRE.hoja.ok[v])cola('Comida · '+r[0],paq('comida',{comida:m.n,texto:r[0],p:r[1],c:r[2],g:r[3]}));}
  if(a==='sumarMis'&&PRE.hoja){var r2=MISCOM[+v],m2=NUT.com[PRE.hoja.i];if(r2&&!(PRE.hoja.okm&&PRE.hoja.okm[v]))cola('Comida · '+r2[0],paq('comida',{comida:m2.n,texto:r2[0],p:r2[1],c:r2[2],g:r2[3]}));}
@@ -4717,7 +4726,7 @@ function aTotalRutP(c){if(!c||typeof PESOS==='undefined'||!PESOS.pasarATotal||!A
 window.AM_PANEL=function(c,opt){opt=opt||{};if(!c)return;c=semAl(c);aTotalRutP(c);var primera=!PANEL,crudo=c;if(window.RHECHO)RHECHO.cli(crudo);   /* 4 dic 2026 · regla «hecho»: la bandera viene con el cliente */
  SEM_ANT=null;
  /* 26 dic 2026 · al recargar en medio de la sesión volvía abierta pero sin su hora (cliente.js la lee antes de que extras.js la abra): se perdían los minutos y no se sabía si era de hoy */
- if(primera&&U.ses&&U.ses.on&&!U.ses.t0)try{var sg=JSON.parse(localStorage.getItem('amedida-ses-v1')||'null');if(sg&&!sg.fin&&+sg.t0>0)U.ses.t0=+sg.t0;}catch(e){}
+ if(primera&&U.ses&&U.ses.on&&!U.ses.t0)try{var sg=JSON.parse(localStorage.getItem('amedida-ses-v1')||'null');if(sg&&!sg.fin&&+sg.t0>0){U.ses.t0=+sg.t0;U.ses.ac=sg.ac;U.ses.tu=sg.tu;}}catch(e){}
  c=scPendAplicar(movPendAplicar(c));if(typeof faltaAplicar==='function')c=faltaAplicar(c);   /* 6 dic 2026 · la falta que marcó en este celular, hasta que el puente la trae */if(typeof agrAplicar==='function')c=agrAplicar(c);   /* 2 dic 2026 · series y ejercicios que agregó en la sesión (agregar.js) */
  var t=new Date();HOYC=new Date(t.getFullYear(),t.getMonth(),t.getDate());
  /* 27 dic 2026 · revisión: la sesión que terminó otro día no deja a hoy como hecho */
@@ -8606,7 +8615,10 @@ if(typeof ALT_FEM!=='undefined')ALT_FEM.hipthrustmaq='hipthrust';
 /* 28 dic 2026 · Ricky: crunch en pelota de pilates con un disco detrás de la cabeza, sostenido con las dos manos. Hombre en laminas/, mujer en laminas/mujer/ */
 if(ANIM.indexOf('crunchpelota')<0)ANIM.push('crunchpelota');
 if(typeof FICHAS!=='undefined')FICHAS.crunchpelota={m:['Recto abdominal'],p:['Zona baja y media de la espalda sobre la pelota, rodillas a 90° y pies planos en el piso.','Sostené el disco detrás de la cabeza con las dos manos, con los codos doblados y abiertos.','Subí enrollando el tronco, llevando las costillas hacia la cadera; el disco queda quieto contra la nuca. Bajá controlado.'],x:['Empujar la cabeza hacia adelante con el disco o tirar del cuello.','Mover la cadera o dejar que la pelota ruede.']};
+/* 30 dic 2026 · press militar CON BARRA: mostraba la de mancuernas. Lámina fija, de hombre (a una clienta no se le muestra). En Smith, no: es otra máquina. */
+if(typeof FICHAS!=='undefined')FICHAS.pressmilbarra={m:['Deltoides anterior','Deltoides lateral','Tríceps'],p:['De pie, barra a la altura de las clavículas y manos apenas más abiertas que los hombros.','Empujá la barra hacia arriba, cerca de la cara, hasta estirar los brazos.','Bajá controlado hasta las clavículas.'],x:['Arquear la zona baja de la espalda para subir la barra.','Empujar la barra hacia adelante en vez de hacia arriba.']};
 LAMDE.unshift(
+ [/^(?!.*(smith|mancuerna|m[aá]quina)).*(press militar|press de hombros?).*barra/i,'pressmilbarra'],
  [/crunch.*pelota|pelota.*crunch/i,'crunchpelota'],
  [/abducci[oó]n.*polea|abductor.*polea|polea.*abducci[oó]n/i,'abdpolea'],
  [/abductor|abducci[oó]n/i,'abductores'],
@@ -8933,7 +8945,7 @@ function datos(){var ej=[],porId={},ser=0,rep=0,vol=0,sinKg=0,volH=0,volA=0,mus=
    var o=porId[e.id];if(!o){o=porId[e.id]={n:e.n,u:uniTxt(e),s:[],e:e};ej.push(o);}   /* e: el ejercicio (lo usa el fin de sesión, fin_sesion.js) */o.s.push({w:w,r:n,kg:kg});
    var g=grupo(e);if(g){if(!mus[g]){mus[g]=0;orden.push(g);}mus[g]++;}});});});
  var M=orden.filter(function(g){return g!=='Otros';});if(!M.length)M=orden;M=M.slice().sort(function(p,q){return mus[q]-mus[p];}).slice(0,3).map(function(g){return [g,mus[g]];});
- var mn=U.ses&&U.ses.t0&&!(window.pasFecha&&pasFecha())?Math.round((Date.now()-U.ses.t0)/60000):0,min=mn>=2&&mn<=300?mn:null;   /* misma regla que vResumen2 */
+ var mn=U.ses&&U.ses.t0&&!(window.pasFecha&&pasFecha())?sesMin():0,min=mn>=2&&mn<=300?mn:null;   /* misma regla que vResumen2 */
  var d=(window.pasFecha&&pasFecha())||new Date(),tit='Entreno';   /* 1 dic 2026 · un día pasado que se anota hoy: su fecha y sin minutos (dia_pasado.js) */
 try{tit=SES_TIT();}catch(er){}
  return {tit:tit,corta:DIAS[d.getDay()].slice(0,3)+' '+d.getDate()+' '+MES3[d.getMonth()],ej:ej,ser:ser,rep:rep,vol:Math.round(vol*10)/10,sinKg:sinKg,
@@ -13587,7 +13599,7 @@ window.SED_TEST={sacarFalta:sacarFalta,armar:armar,entrar:entrar,paquetes:functi
 render();
 (function(){var sp=document.getElementById('splash');if(!sp)return;var ya=false,salir=function(){if(ya)return;ya=true;sp.classList.add('out');window.__forzar=true;render();};sp.addEventListener('click',salir);if(navigator.webdriver&&!window.__PLREAL)setTimeout(salir,1700);else plCuando(salir);})();
 </script>
-<script>var NVA_SOLO=1,NVA_VER="f754b8ad71";</script><script>/* Va al final del motor: pone la pantalla nueva encima, le avisa cuando cambian los datos y le pasa los carteles.
+<script>var NVA_SOLO=1,NVA_VER="a8d54666a7";</script><script>/* Va al final del motor: pone la pantalla nueva encima, le avisa cuando cambian los datos y le pasa los carteles.
    NVA_SOLO: sólo para el cliente de prueba. A los demás no se les baja ni se les cambia nada (nueva.js se pide recién ahí).
    Si la pantalla nueva no arranca, queda la de siempre. */
 (function(){
