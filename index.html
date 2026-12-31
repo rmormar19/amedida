@@ -11961,10 +11961,11 @@ function sim(c,it,cx){var d=it.d||{},VR=VISTA_RICKY,k;it.af=[];
  for(k=0;k<L.length&&nm;k++)if(L[k]&&L[k].nombre&&n(L[k].nombre)===n(nm)){ix=k;break;}
  var ent=function(o){o.lun=lun0;o.dia=dd.dia;o.uid=it.uid;o.t=ts;if(dd.grupo)o.g=String(dd.grupo).slice(0,60);c.cliCam=cortar((Array.isArray(c.cliCam)?c.cliCam:[]).concat([o]));};
  if(d.op==='volver'){   /* = la regla común VISTA_RICKY.volver (4 dic 2026, la misma del servidor y de Mi panel) */
-  /* 18 dic 2026 · lo que sacó con hecho:1 no vuelve (sus entradas quedan) */
-  var KH=hechoE(E),Vv=VR.volver(dd,E.filter(function(x){return KH.indexOf(x)<0;}),nm);if(!Vv.hubo)return true;
+  /* 18 dic 2026 · al volver el día entero, lo que sacó con hecho:1 no vuelve (sus entradas quedan). 31 dic 2026 · Ricky: si pide ESE ejercicio, sí
+     vuelve, sin tildar (la copia guarda la pauta). Sólo con el día sin terminar: uno verde ya frenó arriba */
+  var KH=hechoE(E),Vv=VR.volver(dd,nm?E:E.filter(function(x){return KH.indexOf(x)<0;}),nm);if(!Vv.hubo)return true;
   dd.ejercicios=Vv.dia.ejercicios||[];if(Vv.pos.length)c.cliCam=VR.conPos(c.cliCam,lun0,dd.dia,Vv.pos);
-  KH=hechoE(VR.filtrar(c.cliCam,lun0,dd.dia));
+  KH=hechoE(VR.filtrar(c.cliCam,lun0,dd.dia)).filter(function(x){return !nm||(Vv.noms.indexOf(n(x.de))<0&&Vv.noms.indexOf(n(x.a))<0);});
   if(!nm)soltar(c,dd,[],true,false,lun0);else soltar(c,dd,Vv.noms,false,false,lun0);
   reponerH(c,KH);return true;}
  if(d.op==='orden'){   /* 31 dic 2026 · mover ejercicios de lugar (= APPX): d.lista = los nombres en el orden nuevo */
@@ -12313,7 +12314,7 @@ function ejHTML(h,dd,e,j,k){var ab=h.sel===nn(e.nombre),r=puedeEj(k,e),par=parej
   (cambiado(dd,e)&&!(e.cli&&e.por==null)?'<button type="button" class="ccdes" data-a="ccDes" data-v="'+j+'">Deshacer mis cambios</button>':'');
  return s+'</div></div>';}
 function quitados(dd){var vis={};ejsDe(dd).forEach(function(e){vis[nn(e.nombre)]=1;});var ya={};
- return VR.filtrar(CCB.cliCam,C.isoD(lunApp()),dd.dia).filter(function(x){var k=nn(x.de);if(x.op!=='quitar'||x.hecho||vis[k]||ya[k])return false;   /* 18 dic 2026 · lo sacado con hecho:1 no se vuelve a poner desde la app */ya[k]=1;return true;}).map(function(x){return x.de;});}
+ return VR.filtrar(CCB.cliCam,C.isoD(lunApp()),dd.dia).filter(function(x){var k=nn(x.de);if(x.op!=='quitar'||vis[k]||ya[k])return false;   /* 31 dic 2026 · también lo sacado con series hechas (vuelve sin tildar); en un día terminado puedeDia no abre esta hoja */ya[k]=1;return true;}).map(function(x){return x.de;});}
 /* sugerencias: SU rutina de la semana y su historial (sólo nombres y lo último que hizo), sin los del día; igual que «Agregar ejercicio» */
 function catalogo(dd){var c=window.PANEL&&PANEL.crudo;c=c&&(c.__pasCrudo||c);var vis={},out=[];ejsDe(dd).forEach(function(e){vis[nn(e.nombre)]=1;});
  var sumar=function(e,txt){if(!e||!e.nombre)return;var nm=limpiarNom(e.nombre),k=nn(nm);if(k.length<2||vis[k]||/\+/.test(nm)||C.esCardio(nm))return;vis[k]=1;
@@ -13671,7 +13672,7 @@ window.SED_TEST={sacarFalta:sacarFalta,armar:armar,entrar:entrar,paquetes:functi
 render();
 (function(){var sp=document.getElementById('splash');if(!sp)return;var ya=false,salir=function(){if(ya)return;ya=true;sp.classList.add('out');window.__forzar=true;render();};sp.addEventListener('click',salir);if(navigator.webdriver&&!window.__PLREAL)setTimeout(salir,1700);else plCuando(salir);})();
 </script>
-<script>var NVA_SOLO=1,NVA_VER="4766c6ee51";</script><script>/* Va al final del motor: pone la pantalla nueva encima, le avisa cuando cambian los datos y le pasa los carteles.
+<script>var NVA_SOLO=1,NVA_VER="54186103ea";</script><script>/* Va al final del motor: pone la pantalla nueva encima, le avisa cuando cambian los datos y le pasa los carteles.
    NVA_SOLO: sólo para el cliente de prueba. A los demás no se les baja ni se les cambia nada (nueva.js se pide recién ahí).
    Si la pantalla nueva no arranca, queda la de siempre. */
 (function(){
