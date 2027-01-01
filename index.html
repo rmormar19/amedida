@@ -8654,8 +8654,9 @@ LAMDE.unshift(
  [/step ?up|subidas? al (caj[oó]n|banco|step)/i,'stepup'],
  [/^(?!.*(smith|b[uú]lgara)).*(zancada|estocada|lunge)/i,'zancadas'],
  /* 4 dic 2026 · Ricky: «Aperturas en banco sentado» es en polea, sentado entre las dos poleas (no con mancuernas).
-    Hasta tener su lámina (pedido: aperturasent) va la de aperturas en polea. */
- [/^(?=.*(apertura|\bcruces?\b))(?=.*sentad)/i,''],   /* 31 dic 2026 · Ricky la sacó: mostraba la de pie. Cuando esté aperturasent, va acá */
+    31 dic 2026 · ya tiene la suya (aperturasent, varón). En máquina, con mancuernas o posteriores no es este ejercicio: siguen sin lámina. */
+ [/^(?!.*(m[aá]quina|mancuerna|posterior|invertid|pec ?deck))(?=.*(apertura|\bcruces?\b))(?=.*sentad)/i,'aperturasent'],
+ [/^(?=.*(apertura|\bcruces?\b))(?=.*sentad)/i,''],
  [/^(?!.*(polea|m[aá]quina|cruce|pec ?deck|posterior|invertid|cadera)).*apertura/i,'aperturas'],
  [/extensi[oó]n de rodilla|sill[oó]n de extensi/i,'extension'],
  [/press de hombros?/i,'pressmilitar'],
@@ -8670,7 +8671,7 @@ LAMDE.unshift(
 if(typeof LAMDE==='undefined'||typeof ANIM==='undefined')return;
 var SM=['deadbug','pallof','gemparada','cajon','francesdos','remouni','pisodos','pisouno','pechotrx','jalmanijas','remomanijas','remoparada','remobanco','remosilla','remouno','remotrx','hombrodos','hombrouno','vueloslatm','vuelouno','curluno','francesm','tritrx',
  'sentdos','sumomanc','sentpelota','senttrx','bultrx','cruztrx','caminando','estcam','estatrasm','estatras','rumanc','hipmanc','puente','puentelibre','puenteuna','aducpolea','abdlado','curltrx','fempelota','gemdos','gemmanc','gemuna','crunchinv','toquestalon'];
-['gen_eta','pressmilbarra','trapmanc','tricuni','abdpelota','elevbanco','apincl','pressgym','pressincmaq','jalonuna','remocuerda','vuelopostpecho','triccuerda1','gemgym','tracuerda'].concat(SM).forEach(function(k){if(ANIM.indexOf(k)<0)ANIM.push(k);});
+['gen_eta','pressmilbarra','trapmanc','tricuni','abdpelota','elevbanco','apincl','pressgym','pressincmaq','jalonuna','remocuerda','vuelopostpecho','triccuerda1','gemgym','tracuerda','aperturasent'].concat(SM).forEach(function(k){if(ANIM.indexOf(k)<0)ANIM.push(k);});
 if(typeof FEM_OK!=='undefined')SM.forEach(function(k){FEM_OK['laminas/'+k]=1;FEM_OK['laminas_mp4/'+k]=1;});
 if(typeof HOMBRE_HAY!=='undefined')['gen_eta','aductores','prensahor','curl','pressinclinado','pullover','vuelosmanc','curlmartillo','tricpolea','curlinclinado','curlpolea'].forEach(function(k){HOMBRE_HAY['laminas/'+k]=1;HOMBRE_HAY['laminas_mp4/'+k]=1;});
 /* clientas: si la lámina es de varón, una del mismo movimiento con mujer */
@@ -8755,6 +8756,7 @@ LAMDE.unshift(
  [/^(?!.*(polea|femoral|martillo|concentrad|predicador|scott|inclinad|barra|trx))(?=.*curl)(?=.*(una mano|un brazo|unilateral))/i,'curluno']);
 /* cómo se hace: los textos que ya usan las rutinas en PDF */
 if(typeof FICHAS!=='undefined')(function(F){for(var k in F)if(!FICHAS[k])FICHAS[k]={m:F[k][0],p:F[k][1],x:F[k][2]};})({
+ aperturasent:[['Pectoral','Deltoides anterior'],['Sentado en el banco, entre las dos poleas, con la espalda apoyada y las poleas a la altura de los hombros.','Con los codos un poco flexionados, juntá las manos delante del pecho, en arco.','Volvé abriendo despacio hasta sentir el estiramiento, sin pasar la línea de los hombros.'],['Doblar y estirar los codos: se convierte en un press.','Despegar la espalda del banco para ayudarse.']],
  trapmanc:[['Trapecio'],['De pie, una mancuerna a cada costado y los brazos estirados.','Subí los hombros derecho hacia las orejas y hacé una pausa de un segundo.','Bajá lento.'],['Girar los hombros en círculo.','Doblar los codos o impulsarse con las piernas.']],
  tricuni:[['Tríceps'],['Polea arriba y codo pegado al costado del cuerpo.','Estirá el brazo hacia abajo con la muñeca derecha. Sólo se mueve el antebrazo.','Volvé lento. Primero un lado, después el otro.'],['Separar el codo del cuerpo.','Ayudarse con el hombro.']],
  triccuerda1:[['Tríceps'],['Polea arriba. Agarrá una sola punta de la cuerda, con el pulgar hacia arriba.','Con el codo pegado al cuerpo, estirá el brazo hacia abajo.','Volvé lento. Primero un lado, después el otro.'],['Separar el codo del cuerpo.','Inclinar el tronco para ayudarse.']],
@@ -13827,7 +13829,7 @@ window.SED_TEST={sacarFalta:sacarFalta,armar:armar,entrar:entrar,paquetes:functi
 render();
 (function(){var sp=document.getElementById('splash');if(!sp)return;var ya=false,salir=function(){if(ya)return;ya=true;sp.classList.add('out');window.__forzar=true;render();};sp.addEventListener('click',salir);if(navigator.webdriver&&!window.__PLREAL)setTimeout(salir,1700);else plCuando(salir);})();
 </script>
-<script>var NVA_SOLO=1,NVA_VER="14ee71e5ab";</script><script>/* Va al final del motor: pone la pantalla nueva encima, le avisa cuando cambian los datos y le pasa los carteles.
+<script>var NVA_SOLO=1,NVA_VER="f10f29a5ea";</script><script>/* Va al final del motor: pone la pantalla nueva encima, le avisa cuando cambian los datos y le pasa los carteles.
    NVA_SOLO: sólo para el cliente de prueba. A los demás no se les baja ni se les cambia nada (nueva.js se pide recién ahí).
    Si la pantalla nueva no arranca, queda la de siempre. */
 (function(){
