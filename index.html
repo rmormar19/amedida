@@ -8655,7 +8655,7 @@ LAMDE.unshift(
  [/^(?!.*(smith|b[uú]lgara)).*(zancada|estocada|lunge)/i,'zancadas'],
  /* 4 dic 2026 · Ricky: «Aperturas en banco sentado» es en polea, sentado entre las dos poleas (no con mancuernas).
     Hasta tener su lámina (pedido: aperturasent) va la de aperturas en polea. */
- [/apertura.*sentad/i,'cruce'],
+ [/^(?=.*(apertura|\bcruces?\b))(?=.*sentad)/i,''],   /* 31 dic 2026 · Ricky la sacó: mostraba la de pie. Cuando esté aperturasent, va acá */
  [/^(?!.*(polea|m[aá]quina|cruce|pec ?deck|posterior|invertid|cadera)).*apertura/i,'aperturas'],
  [/extensi[oó]n de rodilla|sill[oó]n de extensi/i,'extension'],
  [/press de hombros?/i,'pressmilitar'],
@@ -8681,6 +8681,9 @@ lamDe=(function(l0){return function(n){var k=l0(n);if(typeof MUJER==='undefined'
  /* a una clienta no se le muestra una parecida si el nombre dice otra cosa: gemelos sentado, plancha lateral, remo con agarre abierto */
  if(k==='gemparada'&&/sentad/i.test(n))return 'gen_pan';if(k==='plancha'&&/lateral/i.test(n))return '';if(k==='remocuerda'&&/prono|supino|abiert/i.test(n))return 'remopolea';return k;};})(lamDe);}
 LAMDE.unshift(
+ /* 31 dic 2026 · Ricky: sin lámina hasta tener la suya (salían el press declinado y el gemelo de pie). Cuando estén: abdbanco y gemelossent */
+ [/^(?=.*(abdominal|\babs\b|crunch|sit.?up|encogimiento))(?=.*declinad)/i,''],
+ [/^(?!.*prensa)(?=.*(gemelo|pantorrilla|s[oó]leo))(?=.*sentad)/i,''],
  /* TRX */
  [/^(?=.*\btrx\b)(?=.*b[uú]lgara)/i,'bultrx'],
  [/^(?=.*\btrx\b)(?=.*cruzad)/i,'cruztrx'],
