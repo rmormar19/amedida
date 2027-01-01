@@ -8657,8 +8657,8 @@ LAMDE.unshift(
     31 dic 2026 · ya tiene la suya (aperturasent, varón). En máquina, con mancuernas o posteriores no es este ejercicio: siguen sin lámina. */
  [/^(?!.*(m[aá]quina|mancuerna|posterior|invertid|pec ?deck))(?=.*(apertura|\bcruces?\b))(?=.*sentad)/i,'aperturasent'],
  [/^(?=.*(apertura|\bcruces?\b))(?=.*sentad)/i,''],
- /* 31 dic 2026 · Ricky: oblicuos en el piso con los pies arriba del banco (oblicuos, varón). Sólo ese: los demás oblicuos siguen sin lámina. */
- [/^(?!.*(elevaci|declinad|inclinad|polea|colgad|m[aá]quina|lateral))(?=.*oblicu)(?=.*\b(pies|piernas|pantorrillas)\b)(?=.*(arriba|banco|elevad|apoyad))/i,''],
+ /* 31 dic 2026 · Ricky: de costado, antebrazo en el piso y pies arriba del banco, subiendo y bajando la cadera (oblicuos, varón). Sólo ese: los demás oblicuos siguen sin lámina. */
+ [/^(?!.*(elevaci|declinad|inclinad|polea|colgad|m[aá]quina|lateral))(?=.*oblicu)(?=.*\b(pies|piernas|pantorrillas)\b)(?=.*(arriba|banco|elevad|apoyad))/i,'oblicuos'],
  [/^(?!.*(polea|m[aá]quina|cruce|pec ?deck|posterior|invertid|cadera)).*apertura/i,'aperturas'],
  [/extensi[oó]n de rodilla|sill[oó]n de extensi/i,'extension'],
  [/press de hombros?/i,'pressmilitar'],
@@ -8758,7 +8758,7 @@ LAMDE.unshift(
  [/^(?!.*(polea|femoral|martillo|concentrad|predicador|scott|inclinad|barra|trx))(?=.*curl)(?=.*(una mano|un brazo|unilateral))/i,'curluno']);
 /* cómo se hace: los textos que ya usan las rutinas en PDF */
 if(typeof FICHAS!=='undefined')(function(F){for(var k in F)if(!FICHAS[k])FICHAS[k]={m:F[k][0],p:F[k][1],x:F[k][2]};})({
- oblicuos:[['Oblicuos','Recto abdominal'],['Acostado en el piso, con los pies arriba del banco y las rodillas a 90°. Sostené el disco contra el pecho.','Despegá los hombros y girá el tronco, llevando un hombro hacia la rodilla del lado contrario.','Bajá despacio hasta apoyar la espalda y hacé todas las repeticiones de un lado antes de cambiar.'],['Girar sólo los brazos y no el tronco.','Tirar del cuello o subir con impulso.']],
+ oblicuos:[['Oblicuos','Glúteo medio'],['De costado, con un antebrazo en el piso, el codo justo debajo del hombro y los dos pies arriba del banco.','Subí la cadera hasta que el cuerpo quede en línea recta de los pies a la cabeza.','Bajá despacio hasta casi tocar el piso y volvé a subir. Hacé todas las repeticiones de un lado y después del otro.'],['Girar la cadera hacia adelante o hacia atrás.','Hundir el hombro de apoyo o dejar caer la cabeza.']],
  aperturasent:[['Pectoral','Deltoides anterior'],['Sentado en el banco, entre las dos poleas, con la espalda apoyada y las poleas a la altura de los hombros.','Con los codos un poco flexionados, juntá las manos delante del pecho, en arco.','Volvé abriendo despacio hasta sentir el estiramiento, sin pasar la línea de los hombros.'],['Doblar y estirar los codos: se convierte en un press.','Despegar la espalda del banco para ayudarse.']],
  trapmanc:[['Trapecio'],['De pie, una mancuerna a cada costado y los brazos estirados.','Subí los hombros derecho hacia las orejas y hacé una pausa de un segundo.','Bajá lento.'],['Girar los hombros en círculo.','Doblar los codos o impulsarse con las piernas.']],
  tricuni:[['Tríceps'],['Polea arriba y codo pegado al costado del cuerpo.','Estirá el brazo hacia abajo con la muñeca derecha. Sólo se mueve el antebrazo.','Volvé lento. Primero un lado, después el otro.'],['Separar el codo del cuerpo.','Ayudarse con el hombro.']],
