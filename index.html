@@ -8657,6 +8657,8 @@ LAMDE.unshift(
     31 dic 2026 · ya tiene la suya (aperturasent, varón). En máquina, con mancuernas o posteriores no es este ejercicio: siguen sin lámina. */
  [/^(?!.*(m[aá]quina|mancuerna|posterior|invertid|pec ?deck))(?=.*(apertura|\bcruces?\b))(?=.*sentad)/i,'aperturasent'],
  [/^(?=.*(apertura|\bcruces?\b))(?=.*sentad)/i,''],
+ /* 1 ene 2027 · Ricky: de pie, de espaldas a quien mira, poleas a la altura de los hombros y brazos en cruz (vuelopostpolea, varón). Con banco, sentado, a un brazo o con la polea alta o baja no es éste. */
+ [/^(?!.*(banco|pecho apoyado|sentad|acostad|inclinad|arrodillad|\balta|\bbaja|m[aá]quina|mancuerna|unilateral|un brazo|una mano))(?=.*(vuelos?|aperturas?|cruces?) (posterior|invertid))(?=.*(polea|\bcables?\b))/i,'vuelopostpolea'],
  /* 31 dic 2026 · Ricky: de costado, antebrazo en el piso y pies arriba del banco, subiendo y bajando la cadera (oblicuos, varón). Sólo ese: los demás oblicuos siguen sin lámina. */
  [/^(?!.*(elevaci|declinad|inclinad|polea|colgad|m[aá]quina|lateral))(?=.*oblicu)(?=.*\b(pies|piernas|pantorrillas)\b)(?=.*(arriba|banco|elevad|apoyad))/i,'oblicuos'],
  [/^(?!.*(polea|m[aá]quina|cruce|pec ?deck|posterior|invertid|cadera)).*apertura/i,'aperturas'],
@@ -8673,7 +8675,7 @@ LAMDE.unshift(
 if(typeof LAMDE==='undefined'||typeof ANIM==='undefined')return;
 var SM=['deadbug','pallof','gemparada','cajon','francesdos','remouni','pisodos','pisouno','pechotrx','jalmanijas','remomanijas','remoparada','remobanco','remosilla','remouno','remotrx','hombrodos','hombrouno','vueloslatm','vuelouno','curluno','francesm','tritrx',
  'sentdos','sumomanc','sentpelota','senttrx','bultrx','cruztrx','caminando','estcam','estatrasm','estatras','rumanc','hipmanc','puente','puentelibre','puenteuna','aducpolea','abdlado','curltrx','fempelota','gemdos','gemmanc','gemuna','crunchinv','toquestalon'];
-['gen_eta','pressmilbarra','trapmanc','tricuni','abdpelota','elevbanco','apincl','pressgym','pressincmaq','jalonuna','remocuerda','vuelopostpecho','triccuerda1','gemgym','tracuerda','aperturasent','oblicuos'].concat(SM).forEach(function(k){if(ANIM.indexOf(k)<0)ANIM.push(k);});
+['gen_eta','pressmilbarra','trapmanc','tricuni','abdpelota','elevbanco','apincl','pressgym','pressincmaq','jalonuna','remocuerda','vuelopostpecho','triccuerda1','gemgym','tracuerda','aperturasent','oblicuos','vuelopostpolea'].concat(SM).forEach(function(k){if(ANIM.indexOf(k)<0)ANIM.push(k);});
 if(typeof FEM_OK!=='undefined')SM.forEach(function(k){FEM_OK['laminas/'+k]=1;FEM_OK['laminas_mp4/'+k]=1;});
 if(typeof HOMBRE_HAY!=='undefined')['gen_eta','aductores','prensahor','curl','pressinclinado','pullover','vuelosmanc','curlmartillo','tricpolea','curlinclinado','curlpolea'].forEach(function(k){HOMBRE_HAY['laminas/'+k]=1;HOMBRE_HAY['laminas_mp4/'+k]=1;});
 /* clientas: si la lámina es de varón, una del mismo movimiento con mujer */
@@ -8758,6 +8760,7 @@ LAMDE.unshift(
  [/^(?!.*(polea|femoral|martillo|concentrad|predicador|scott|inclinad|barra|trx))(?=.*curl)(?=.*(una mano|un brazo|unilateral))/i,'curluno']);
 /* cómo se hace: los textos que ya usan las rutinas en PDF */
 if(typeof FICHAS!=='undefined')(function(F){for(var k in F)if(!FICHAS[k])FICHAS[k]={m:F[k][0],p:F[k][1],x:F[k][2]};})({
+ vuelopostpolea:[['Deltoides posterior','Romboides','Trapecio medio'],['De pie en el medio de las dos poleas, a la altura de los hombros. Agarrá cada cable con la mano contraria: quedan cruzados adelante.','Con los codos apenas flexionados, abrí los brazos hacia los costados hasta quedar en cruz, a la altura de los hombros.','Volvé despacio hasta juntar las manos adelante, sin soltar la tensión.'],['Encoger los hombros hacia las orejas.','Doblar los codos: se convierte en un remo.','Tirar el tronco hacia atrás para tomar impulso.']],
  oblicuos:[['Oblicuos','Glúteo medio'],['De costado, con un antebrazo en el piso, el codo justo debajo del hombro y los dos pies arriba del banco.','Subí la cadera hasta que el cuerpo quede en línea recta de los pies a la cabeza.','Bajá despacio hasta casi tocar el piso y volvé a subir. Hacé todas las repeticiones de un lado y después del otro.'],['Girar la cadera hacia adelante o hacia atrás.','Hundir el hombro de apoyo o dejar caer la cabeza.']],
  aperturasent:[['Pectoral','Deltoides anterior'],['Sentado en el banco, entre las dos poleas, con la espalda apoyada y las poleas a la altura de los hombros.','Con los codos un poco flexionados, juntá las manos delante del pecho, en arco.','Volvé abriendo despacio hasta sentir el estiramiento, sin pasar la línea de los hombros.'],['Doblar y estirar los codos: se convierte en un press.','Despegar la espalda del banco para ayudarse.']],
  trapmanc:[['Trapecio'],['De pie, una mancuerna a cada costado y los brazos estirados.','Subí los hombros derecho hacia las orejas y hacé una pausa de un segundo.','Bajá lento.'],['Girar los hombros en círculo.','Doblar los codos o impulsarse con las piernas.']],
@@ -13832,7 +13835,7 @@ window.SED_TEST={sacarFalta:sacarFalta,armar:armar,entrar:entrar,paquetes:functi
 render();
 (function(){var sp=document.getElementById('splash');if(!sp)return;var ya=false,salir=function(){if(ya)return;ya=true;sp.classList.add('out');window.__forzar=true;render();};sp.addEventListener('click',salir);if(navigator.webdriver&&!window.__PLREAL)setTimeout(salir,1700);else plCuando(salir);})();
 </script>
-<script>var NVA_SOLO=1,NVA_VER="65d1e76694";</script><script>/* Va al final del motor: pone la pantalla nueva encima, le avisa cuando cambian los datos y le pasa los carteles.
+<script>var NVA_SOLO=1,NVA_VER="a50343a8cf";</script><script>/* Va al final del motor: pone la pantalla nueva encima, le avisa cuando cambian los datos y le pasa los carteles.
    NVA_SOLO: sólo para el cliente de prueba. A los demás no se les baja ni se les cambia nada (nueva.js se pide recién ahí).
    Si la pantalla nueva no arranca, queda la de siempre. */
 (function(){
