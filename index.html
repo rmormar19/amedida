@@ -8662,6 +8662,158 @@ LAMDE.unshift(
  [/tr[ií]ceps.*(acostad|tumbad)/i,'frances'],
  [/^21\b|\b21 (en|con) barra/i,'curlw']);
 })();
+/* 31 dic 2026 (noche) · Ricky aprobó los videos («Sí, pasalos todos»), armados con las imágenes de inicio y final de sus modelos.
+   · Con las dos versiones: la base es el hombre y la mujer va en laminas/mujer/. Sólo mujer: la base es ella y va a FEM_OK.
+   · hombre/: ejercicios cuya base ya era una mujer; al hombre se le muestra el suyo (HOMBRE_HAY, modelo.js).
+   Fuentes y formato: herramientas/laminas_3112_todas/ */
+(function(){
+if(typeof LAMDE==='undefined'||typeof ANIM==='undefined')return;
+var SM=['deadbug','pallof','gemparada','cajon','francesdos','remouni','pisodos','pisouno','pechotrx','jalmanijas','remomanijas','remoparada','remobanco','remosilla','remouno','remotrx','hombrodos','hombrouno','vueloslatm','vuelouno','curluno','francesm','tritrx',
+ 'sentdos','sumomanc','sentpelota','senttrx','bultrx','cruztrx','caminando','estcam','estatrasm','estatras','rumanc','hipmanc','puente','puentelibre','puenteuna','aducpolea','abdlado','curltrx','fempelota','gemdos','gemmanc','gemuna','crunchinv','toquestalon'];
+['gen_eta','pressmilbarra','trapmanc','tricuni','abdpelota','elevbanco','apincl','pressgym','pressincmaq','jalonuna','remocuerda','vuelopostpecho','triccuerda1','gemgym','tracuerda'].concat(SM).forEach(function(k){if(ANIM.indexOf(k)<0)ANIM.push(k);});
+if(typeof FEM_OK!=='undefined')SM.forEach(function(k){FEM_OK['laminas/'+k]=1;FEM_OK['laminas_mp4/'+k]=1;});
+if(typeof HOMBRE_HAY!=='undefined')['gen_eta','aductores','prensahor','curl','pressinclinado','pullover','vuelosmanc','curlmartillo','tricpolea','curlinclinado','curlpolea'].forEach(function(k){HOMBRE_HAY['laminas/'+k]=1;HOMBRE_HAY['laminas_mp4/'+k]=1;});
+/* clientas: si la lámina es de varón, una del mismo movimiento con mujer */
+if(typeof ALT_FEM!=='undefined'){ALT_FEM.gen_pan='gemparada';ALT_FEM.gemelosprensa='gemgym';ALT_FEM.pressmaq='pressgym';ALT_FEM.remopolea='remocuerda';ALT_FEM.remomanc='remouni';ALT_FEM.triccuerda1='tricuni';}
+/* hombres: si la nueva es sólo de mujer y ya había una de varón del mismo ejercicio, sigue la de varón */
+if(typeof lamDe==='function'){var ALT_HOM={caminando:'zancadas',remobanco:'remomanc',vueloslatm:'vuelosmanc'};
+lamDe=(function(l0){return function(n){var k=l0(n);if(typeof MUJER==='undefined'||!MUJER)return ALT_HOM[k]||k;
+ /* a una clienta no se le muestra una parecida si el nombre dice otra cosa: gemelos sentado, plancha lateral, remo con agarre abierto */
+ if(k==='gemparada'&&/sentad/i.test(n))return 'gen_pan';if(k==='plancha'&&/lateral/i.test(n))return '';if(k==='remocuerda'&&/prono|supino|abiert/i.test(n))return 'remopolea';return k;};})(lamDe);}
+LAMDE.unshift(
+ /* TRX */
+ [/^(?=.*\btrx\b)(?=.*b[uú]lgara)/i,'bultrx'],
+ [/^(?=.*\btrx\b)(?=.*cruzad)/i,'cruztrx'],
+ [/^(?=.*\btrx\b)(?=.*sentadilla)/i,'senttrx'],
+ [/^(?=.*\btrx\b)(?=.*femoral)/i,'curltrx'],
+ [/^(?=.*\btrx\b)(?=.*tr[ií]ceps)/i,'tritrx'],
+ [/^(?=.*\btrx\b)(?=.*\bremo\b)/i,'remotrx'],
+ [/^(?=.*\btrx\b)(?=.*(pecho|flexion))/i,'pechotrx'],
+ /* pelota y abdomen */
+ [/^(?=.*pelota)(?=.*femoral)/i,'fempelota'],
+ [/^(?=.*pelota)(?=.*sentadilla)/i,'sentpelota'],
+ [/^(?=.*pelota)(?!.*(disco|peso|pilates))(?=.*(abdominal|crunch))/i,'abdpelota'],
+ [/bicho muerto|dead ?bug/i,'deadbug'],
+ [/pallof/i,'pallof'],
+ [/toques? (de|al|a los|en el) tal[oó]n/i,'toquestalon'],
+ [/(crunch|abdominal(es)?) invers/i,'crunchinv'],
+ [/elevaci[oó]n(es)? de piernas?.*banco/i,'elevbanco'],
+ /* glúteos y cadera */
+ [/^(?=.*hip thrust)(?=.*mancuerna)/i,'hipmanc'],
+ [/^(?!.*(barra|smith|m[aá]quina|banda))(?=.*puente)(?=.*(una pierna|unilateral))/i,'puenteuna'],
+ [/^(?!.*(barra|smith|m[aá]quina|banda))(?=.*puente)(?=.*mancuerna)/i,'puente'],
+ [/^(?!.*(barra|smith|m[aá]quina|banda)).*puente (de|para) gl[uú]teo/i,'puentelibre'],
+ [/^(?=.*(abductor|abducci[oó]n))(?=.*(acostad|de costado))/i,'abdlado'],
+ [/^(?=.*polea)(?=.*(\baductor|\baducci[oó]n))/i,'aducpolea'],
+ /* sentadillas, estocadas y peso muerto */
+ [/sentarse en (el |un )?caj[oó]n|^(?!.*(b[uú]lgara|salto|barra|smith)).*sentadillas? (al|en el|en) (caj[oó]n|banco)/i,'cajon'],
+ [/^(?=.*sentadilla)(?!.*(barra|smith|peso muerto)).*sumo/i,'sumomanc'],
+ [/^(?!.*(b[uú]lgara|goblet|frontal|una mancuerna|smith|barra)).*sentadillas? con (dos )?mancuernas/i,'sentdos'],
+ [/^(?=.*rumano)(?=.*mancuerna)/i,'rumanc'],
+ [/^(?!.*(smith|barra|b[uú]lgara))(?=.*(estocada|zancada)).*caminando/i,'caminando'],
+ [/^(?!.*(smith|barra|b[uú]lgara))(?=.*(estocada|zancada))(?=.*atr[aá]s)(?=.*apoyo)/i,'estatras'],
+ [/^(?!.*(smith|barra|b[uú]lgara))(?=.*(estocada|zancada))(?=.*(una|con) mancuerna\b)/i,'estatrasm'],
+ [/^(?!.*(smith|barra|b[uú]lgara))(?=.*(estocada|zancada))(?=.*sin peso)/i,'estcam'],
+ /* gemelos */
+ [/^(?=.*(gemelo|pantorrilla))(?=.*prensa)(?=.*(sentad|horizontal))/i,'gemgym'],
+ [/^(?!.*(prensa|m[aá]quina|sentad|smith|barra))(?=.*(gemelo|pantorrilla))(?=.*(una pierna|unilateral))/i,'gemuna'],
+ [/^(?!.*(prensa|m[aá]quina|sentad|smith|barra))(?=.*(gemelo|pantorrilla))(?=.*mancuernas)/i,'gemdos'],
+ [/^(?!.*(prensa|m[aá]quina|sentad|smith|barra))(?=.*(gemelo|pantorrilla))(?=.*mancuerna)/i,'gemmanc'],
+ [/^(?!.*(prensa|sentad|smith|barra))(?=.*(gemelo|pantorrilla))(?=.*(sin m[aá]quina|parad[ao]))/i,'gemparada'],
+ /* pecho */
+ [/^(?!.*(barra|militar|hombro))(?=.*press)(?=.*\bpiso\b)(?=.*(una mancuerna|una mano|un brazo|unilateral))/i,'pisouno'],
+ [/^(?!.*(barra|militar|hombro))(?=.*press)(?=.*\bpiso\b)/i,'pisodos'],
+ [/^(?!.*(smith|polea))(?=.*press)(?=.*inclinad)(?=.*m[aá]quina)/i,'pressincmaq'],
+ [/press plano en m[aá]quina/i,'pressgym'],
+ [/^(?!.*(polea|m[aá]quina|posterior|invertid|declinad))(?=.*apertura)(?=.*inclinad)/i,'apincl'],
+ /* espalda */
+ [/^(?!.*cuerda)(?=.*jal[oó]n)(?=.*(una mano|un brazo|unilateral))/i,'jalonuna'],
+ [/^(?=.*jal[oó]n)(?=.*manijas)/i,'jalmanijas'],
+ [/^(?=.*(pull ?over|tracci[oó]n|tracciones))(?=.*cuerda)/i,'tracuerda'],
+ [/^(?=.*\bremo\b)(?=.*cuerda)/i,'remocuerda'],
+ [/^(?=.*\bremo\b)(?=.*polea)(?=.*(de pie|parad[ao]))/i,'remoparada'],
+ [/^(?=.*\bremo\b)(?=.*manijas)/i,'remomanijas'],
+ [/^(?=.*\bremo\b)(?=.*\bsilla\b)/i,'remosilla'],
+ [/^(?=.*\bremo\b)(?=.*mancuerna)(?=.*sin apoyo)/i,'remouno'],
+ [/^(?=.*\bremo\b)(?=.*mancuerna)(?=.*apoyad[ao] en (el |un )?banco)/i,'remobanco'],
+ /* hombros y trapecio */
+ [/^(?!.*(m[aá]quina|medio|inferior|remo))(?=.*(trapecio|encogimiento))(?=.*mancuerna)/i,'trapmanc'],
+ [/^(?!.*(barra|sentad|m[aá]quina|smith|polea))(?=.*press (militar|de hombros?))(?=.*mancuerna)(?=.*(una mano|un brazo|unilateral|una mancuerna))/i,'hombrouno'],
+ [/^(?!.*(barra|sentad|m[aá]quina|smith|polea))(?=.*press (militar|de hombros?))(?=.*mancuerna)(?=.*(de pie|parad[ao]))|press de hombros? parad[ao]$/i,'hombrodos'],
+ [/^(?!.*(polea|m[aá]quina))(?=.*vuelos? lateral)(?=.*(una mano|un brazo|unilateral))/i,'vuelouno'],
+ [/^(?=.*vuelos? laterales?)(?=.*mancuerna)(?=.*livian)/i,'vueloslatm'],
+ [/^(?!.*(polea|m[aá]quina))(?=.*vuelos? posterior)(?=.*(banco|pecho apoyado))/i,'vuelopostpecho'],
+ /* brazos */
+ [/^(?!.*mancuerna)(?=.*tr[ií]ceps)(?=.*(polea|cuerda))(?=.*nuca)/i,'gen_eta'],
+ [/^(?!.*(mancuerna|patada|nuca|acostad))(?=.*tr[ií]ceps)(?=.*(una mano|un brazo|unilateral))(?=.*cuerda)/i,'triccuerda1'],
+ [/^(?!.*(mancuerna|patada|nuca|acostad))(?=.*tr[ií]ceps)(?=.*(una mano|un brazo|unilateral))/i,'tricuni'],
+ [/^(?!.*(sentad|parad|de pie|nuca|barra))(?=.*(franc[eé]s|tr[ií]ceps.*(acostad|tumbad)))(?=.*mancuernas)/i,'francesdos'],
+ [/^(?!.*(sentad|parad|de pie|nuca|barra))(?=.*(franc[eé]s|tr[ií]ceps.*(acostad|tumbad)))(?=.*mancuerna)/i,'francesm'],
+ [/^(?!.*(polea|femoral|martillo|concentrad|predicador|scott|inclinad|barra|trx))(?=.*curl)(?=.*(una mano|un brazo|unilateral))/i,'curluno']);
+/* cómo se hace: los textos que ya usan las rutinas en PDF */
+if(typeof FICHAS!=='undefined')(function(F){for(var k in F)if(!FICHAS[k])FICHAS[k]={m:F[k][0],p:F[k][1],x:F[k][2]};})({
+ trapmanc:[['Trapecio'],['De pie, una mancuerna a cada costado y los brazos estirados.','Subí los hombros derecho hacia las orejas y hacé una pausa de un segundo.','Bajá lento.'],['Girar los hombros en círculo.','Doblar los codos o impulsarse con las piernas.']],
+ tricuni:[['Tríceps'],['Polea arriba y codo pegado al costado del cuerpo.','Estirá el brazo hacia abajo con la muñeca derecha. Sólo se mueve el antebrazo.','Volvé lento. Primero un lado, después el otro.'],['Separar el codo del cuerpo.','Ayudarse con el hombro.']],
+ triccuerda1:[['Tríceps'],['Polea arriba. Agarrá una sola punta de la cuerda, con el pulgar hacia arriba.','Con el codo pegado al cuerpo, estirá el brazo hacia abajo.','Volvé lento. Primero un lado, después el otro.'],['Separar el codo del cuerpo.','Inclinar el tronco para ayudarse.']],
+ abdpelota:[['Recto abdominal'],['Zona lumbar apoyada en la pelota, pies firmes en el piso y manos cruzadas en el pecho.','Subí el tronco despacio, llevando las costillas hacia la cadera.','Bajá controlando.'],['Pegar el mentón al pecho.','Subir con impulso o bajar de golpe.']],
+ elevbanco:[['Recto abdominal','Flexores de cadera'],['Boca arriba, con las manos agarradas de los rodillos.','Llevá las rodillas al pecho despegando la cadera del banco.','Bajá lento, sin arquear la cintura.'],['Balancear las piernas para tomar impulso.','Bajar rápido y arquear la cintura.']],
+ apincl:[['Pectoral superior','Deltoides anterior'],['Respaldo inclinado y espalda apoyada; codos apenas doblados y fijos.','Abrí los brazos hasta sentir un estiramiento suave en el pecho.','Volvé a juntar las mancuernas arriba.'],['Bajar demasiado los brazos.','Doblar y estirar los codos: se convierte en un press.']],
+ pressgym:[['Pectoral','Tríceps'],['Espalda y cabeza apoyadas, manijas a la altura del medio del pecho.','Empujá hacia adelante sin trabar los codos.','Volvé lento.'],['Encoger los hombros.','Despegar la espalda del respaldo.']],
+ pressincmaq:[['Pectoral superior','Deltoides anterior','Tríceps'],['Regulá la máquina en la posición de inclinado. Espalda y cabeza apoyadas, manijas a la altura de la parte alta del pecho.','Empujá en diagonal hacia arriba, sin trabar los codos.','Volvé lento.'],['Encoger los hombros.','Despegar la espalda del respaldo.']],
+ jalonuna:[['Dorsal','Bíceps'],['En el banco, con la polea arriba y la otra mano apoyada en el muslo.','Primero bajá el hombro y después llevá el codo al costado del cuerpo.','Volvé lento. Primero un lado, después el otro.'],['Encoger el hombro.','Girar o inclinar el tronco.']],
+ jalmanijas:[['Dorsal','Bíceps'],['En el banco, con las poleas arriba, una manija en cada mano y las palmas enfrentadas.','Primero bajá los hombros y después llevá los codos al costado del cuerpo.','Volvé lento.'],['Encoger los hombros.','Tirarse hacia atrás para bajar el peso.']],
+ remocuerda:[['Dorsal','Romboides','Bíceps'],['En el banco, de frente a la polea a la altura del abdomen.','Llevá los codos hacia atrás juntando los omóplatos.','Volvé lento.'],['Balancear el tronco.','Encoger los hombros.']],
+ remomanijas:[['Dorsal','Romboides','Bíceps'],['En el banco, poleas a la altura del abdomen, una manija en cada mano y palmas enfrentadas.','Llevá los codos hacia atrás, con los hombros lejos de las orejas.','Volvé lento.'],['Encoger los hombros.','Balancear el tronco.']],
+ remoparada:[['Dorsal','Romboides','Bíceps'],['De pie, poleas a la altura del abdomen y una manija en cada mano. Rodillas apenas dobladas y espalda derecha.','Llevá los codos hacia atrás, con los hombros lejos de las orejas.','Volvé lento.'],['Balancear el tronco.','Doblar las muñecas.']],
+ remouni:[['Dorsal','Romboides','Bíceps'],['Una mano apoyada en el banco, tronco inclinado y espalda recta.','Llevá el codo hacia atrás, pegado al cuerpo.','Bajá lento. Primero un lado, después el otro.'],['Redondear la espalda.','Girar el tronco para subir el peso.']],
+ remobanco:[['Dorsal','Romboides','Bíceps'],['Una mano apoyada en el banco, tronco inclinado y espalda recta.','Llevá el codo hacia atrás, pegado al cuerpo.','Bajá lento. Primero un lado, después el otro.'],['Redondear la espalda.','Girar el tronco para subir el peso.']],
+ remosilla:[['Dorsal','Romboides','Bíceps'],['Una mano apoyada en una silla firme, con el respaldo contra la pared para que no se corra. Tronco inclinado y espalda recta.','Llevá el codo hacia atrás, pegado al cuerpo.','Bajá lento. Primero un lado, después el otro.'],['Redondear la espalda.','Girar el tronco para subir el peso.']],
+ remouno:[['Dorsal','Romboides','Bíceps'],['Un pie adelante, tronco inclinado y espalda recta.','Llevá el codo hacia atrás, pegado al cuerpo.','Bajá lento. Primero un lado, después el otro.'],['Redondear la espalda.','Girar el tronco para subir el peso.']],
+ remotrx:[['Dorsal','Romboides','Bíceps'],['De frente al anclaje, cuerpo recto e inclinado hacia atrás.','Llevá los codos hacia atrás hasta acercar el pecho a las manijas y volvé lento.','Cuanto más cerca del anclaje los pies, más difícil.'],['Dejar caer la cadera.','Encoger los hombros o tirar con impulso.']],
+ tracuerda:[['Dorsal'],['Polea arriba, con la cuerda. Tronco apenas inclinado y brazos casi estirados.','Llevá las manos hasta los muslos sin doblar los codos.','Volvé lento.'],['Doblar los codos: se convierte en un ejercicio de tríceps.','Balancear el tronco.']],
+ vuelopostpecho:[['Deltoides posterior','Romboides'],['Pecho apoyado en el banco inclinado y cuello relajado.','Abrí los brazos hacia los costados, con los codos apenas doblados.','Bajá lento.'],['Encoger los hombros.','Despegar el pecho del banco para tomar impulso.']],
+ vueloslatm:[['Deltoides lateral'],['De pie, una mancuerna liviana en cada mano y los codos apenas doblados.','Abrí los brazos hacia los costados hasta un poco por debajo de los hombros.','Bajá lento.'],['Encoger los hombros.','Subir con impulso.']],
+ vuelouno:[['Deltoides lateral'],['De pie, la mancuerna en una mano y la otra en la cintura.','Subí el brazo hacia el costado hasta la altura del hombro, con el codo apenas doblado.','Bajá lento. Primero un lado, después el otro.'],['Inclinar el tronco para ayudarse.','Encoger el hombro.']],
+ hombrodos:[['Deltoides anterior','Deltoides lateral','Tríceps'],['De pie, una mancuerna en cada mano a la altura de los hombros y el abdomen firme.','Empujá hacia arriba sin trabar los codos.','Bajá lento hasta la altura de los hombros.'],['Arquear la cintura.','Encoger los hombros.']],
+ hombrouno:[['Deltoides anterior','Deltoides lateral','Tríceps'],['De pie, la mancuerna a la altura del hombro, la otra mano en la cintura y el abdomen firme.','Empujá hacia arriba sin inclinar el tronco.','Bajá lento. Primero un lado, después el otro.'],['Inclinar el tronco hacia un lado.','Arquear la cintura.']],
+ pisodos:[['Pectoral','Tríceps'],['Boca arriba, rodillas dobladas y una mancuerna en cada mano.','Empujá hacia el techo.','Bajá lento hasta apoyar los codos en el piso.'],['Golpear los codos contra el piso.','Abrir los codos a la altura de los hombros.']],
+ pisouno:[['Pectoral','Tríceps'],['Boca arriba, rodillas dobladas y la mancuerna en una mano.','Empujá hacia el techo sin girar el tronco.','Bajá lento hasta apoyar el codo en el piso. Primero un lado, después el otro.'],['Golpear el codo contra el piso.','Girar el tronco hacia el lado del peso.']],
+ pechotrx:[['Pectoral','Tríceps'],['De espaldas al anclaje, cuerpo recto e inclinado hacia adelante.','Bajá el pecho entre las manijas y empujá hasta estirar los brazos.','Cuanto más atrás los pies, más difícil.'],['Dejar caer la cadera o arquear la cintura.','Abrir los codos a la altura de los hombros.']],
+ tritrx:[['Tríceps'],['De espaldas al anclaje, cuerpo recto e inclinado hacia adelante.','Doblá sólo los codos hasta acercar las manos a la frente y volvé a estirar.','Cuanto más derecho el cuerpo, más fácil.'],['Abrir los codos.','Dejar caer la cadera.']],
+ francesdos:[['Tríceps'],['Boca arriba en el banco, una mancuerna en cada mano y las palmas enfrentadas.','Con los codos quietos, bajá las mancuernas lento a los costados de la cabeza.','Estirá los brazos sin trabarlos.'],['Abrir los codos hacia los costados.','Mover los hombros en vez de los codos.']],
+ francesm:[['Tríceps'],['Boca arriba en el banco, con la mancuerna sobre el pecho y los brazos estirados.','Con los codos quietos, bajala lento hacia la cabeza.','Estirá los brazos sin trabarlos.'],['Abrir los codos hacia los costados.','Mover los hombros en vez de los codos.']],
+ curluno:[['Bíceps'],['De pie, la mancuerna en una mano y el codo pegado al cuerpo.','Subí la mancuerna sin adelantar el codo.','Bajá lento hasta estirar el brazo. Primero un lado, después el otro.'],['Balancear el cuerpo.','Adelantar el codo.']],
+ deadbug:[['Recto abdominal','Transverso'],['Boca arriba, con la cintura pegada al piso, los brazos al techo y las rodillas a 90°.','Estirá un brazo y la pierna contraria, lento, y volvé.','Si la cintura se despega, bajá menos la pierna.'],['Despegar la cintura del piso.','Mover brazo y pierna rápido o aguantar la respiración.']],
+ pallof:[['Oblicuos','Transverso'],['De costado a la torre, con la polea a la altura del pecho y poco peso.','Estirá los brazos hacia adelante sin dejar que el cable te gire, y aguantá 2 segundos.','Volvé las manos al pecho.'],['Dejar que el cable gire el tronco.','Encoger los hombros.']],
+ crunchinv:[['Recto abdominal'],['Boca arriba, con la cabeza y los hombros apoyados.','Llevá las rodillas hacia el pecho hasta despegar apenas la cola.','Bajá lento, sin que se arquee la cintura.'],['Balancear las piernas para tomar impulso.','Empujar fuerte con las manos.']],
+ toquestalon:[['Oblicuos'],['Boca arriba, rodillas dobladas y pies apoyados. Despegá apenas la parte alta de la espalda.','Inclinate hacia un lado hasta tocar el talón.','Alterná los lados, con el cuello flojo.'],['Pegar el mentón al pecho.','Hacerlo rápido y sin control.']],
+ cajon:[['Cuádriceps','Glúteo'],['De pie delante del cajón o el banco, con la mancuerna pegada al pecho.','Llevá la cadera hacia atrás y bajá en 3 segundos hasta rozarlo.','Subí empujando con todo el pie.'],['Dejarse caer y aflojarse abajo.','Juntar las rodillas al subir.']],
+ sentdos:[['Cuádriceps','Glúteo'],['Pies al ancho de los hombros y una mancuerna en cada mano, a los costados.','Llevá la cadera hacia atrás y bajá en 3 segundos.','Subí empujando con todo el pie.'],['Levantar los talones.','Juntar las rodillas al subir.']],
+ sumomanc:[['Glúteo','Aductores','Cuádriceps'],['Pies bien separados, puntas hacia afuera y la mancuerna pegada al pecho.','Bajá en 3 segundos, con las rodillas en la dirección de los pies.','Subí empujando con todo el pie.'],['Que las rodillas se vayan hacia adentro.','Inclinar el tronco hacia adelante.']],
+ sentpelota:[['Cuádriceps','Glúteo'],['La pelota en la zona baja de la espalda, contra una pared firme, y la mancuerna pegada al pecho.','Bajá dejando que la pelota ruede por la espalda.','Subí empujando con todo el pie.'],['Apoyar la pelota contra un vidrio.','Juntar las rodillas o levantar los talones al subir.']],
+ senttrx:[['Cuádriceps','Glúteo'],['De frente al anclaje, brazos estirados y correas tensas.','Llevá la cadera hacia atrás y bajá en 3 segundos.','Subí con las piernas: las manos sólo ayudan con el equilibrio.'],['Colgarse de los brazos para subir.','Levantar los talones.']],
+ bultrx:[['Cuádriceps','Glúteo'],['Un pie en la correa, a la altura de la rodilla, y la mancuerna pegada al pecho.','Bajá con el peso en la pierna de adelante.','Subí empujando con el talón. Hacela cerca de una pared, por si perdés el equilibrio.'],['Apoyar el peso en la pierna de atrás.','Que la rodilla de adelante se vaya hacia adentro.']],
+ cruztrx:[['Glúteo','Cuádriceps'],['De frente al anclaje, con las manijas a la altura del pecho.','Cruzá una pierna por detrás de la otra y bajá con el peso en la de adelante.','Subí empujando con el talón.'],['Colgarse de los brazos para subir.','Girar la cadera.']],
+ caminando:[['Cuádriceps','Glúteo'],['Una mancuerna en cada mano y el tronco derecho.','Dá un paso largo hacia adelante y bajá.','Subí para dar el paso siguiente con la otra pierna.'],['Dar pasos cortos.','Que la rodilla de adelante se vaya hacia adentro.']],
+ estcam:[['Cuádriceps','Glúteo'],['De pie, manos en la cintura y tronco derecho.','Dá un paso largo y bajá.','Volvé empujando con el talón de adelante.'],['Dar un paso corto.','Que la rodilla de adelante se vaya hacia adentro.']],
+ estatrasm:[['Glúteo','Cuádriceps'],['De pie, con la mancuerna pegada al pecho.','Dá un paso largo hacia atrás y bajá con el tronco derecho.','Volvé empujando con el talón de adelante.'],['Dar un paso corto.','Inclinar el tronco hacia adelante.']],
+ estatras:[['Glúteo','Cuádriceps'],['Una mano apoyada, sin apretar, y el tronco derecho.','Dá un paso largo hacia atrás y bajá.','Volvé empujando con el talón de adelante.'],['Colgarse de la mano para subir.','Dar un paso corto.']],
+ rumanc:[['Isquiotibiales','Glúteo'],['De pie, una mancuerna en cada mano delante de los muslos y las rodillas apenas dobladas.','Llevá la cadera hacia atrás y bajá las mancuernas cerca de las piernas, con la espalda recta.','Subí empujando la cadera hacia adelante.'],['Redondear la espalda.','Doblar las rodillas como en una sentadilla.']],
+ hipmanc:[['Glúteo','Isquiotibiales'],['Parte alta de la espalda en el banco y la mancuerna sobre la cadera.','Subí apretando los glúteos y hacé una pausa de 2 segundos.','Bajá lento.'],['Arquear la cintura arriba.','Empujar con las puntas de los pies.']],
+ puente:[['Glúteo','Isquiotibiales'],['Boca arriba, pies apoyados y la mancuerna sobre la cadera.','Subí la cadera apretando los glúteos y hacé una pausa de 2 segundos.','Bajá lento.'],['Arquear la cintura arriba.','Empujar con las puntas de los pies.']],
+ puentelibre:[['Glúteo','Isquiotibiales'],['Boca arriba, pies apoyados y brazos flojos a los costados.','Subí la cadera apretando los glúteos y hacé una pausa de 2 segundos.','Bajá lento.'],['Arquear la cintura arriba.','Empujar con las puntas de los pies.']],
+ puenteuna:[['Glúteo','Isquiotibiales'],['Boca arriba, un pie apoyado y la otra pierna estirada.','Subí la cadera sin que se caiga de un lado y hacé una pausa de un segundo.','Bajá lento. Primero un lado, después el otro.'],['Dejar caer un lado de la cadera.','Arquear la cintura arriba.']],
+ aducpolea:[['Aductores'],['Polea abajo, con la correa en el pie más cercano a la torre.','Cruzá esa pierna por delante de la otra.','Volvé lento. La mano sólo se apoya.'],['Inclinar el tronco para ayudarse.','Mover la pierna con impulso.']],
+ abdlado:[['Glúteo medio'],['De costado, con el cuerpo en línea y la mano de adelante apoyada.','Subí la pierna de arriba con la punta del pie hacia adelante y hacé una pausa de un segundo.','Bajá lento.'],['Girar la cadera hacia atrás.','Subir la pierna con impulso.']],
+ curltrx:[['Isquiotibiales','Glúteo'],['Boca arriba, talones en las correas y cadera arriba.','Traé los talones hacia la cola.','Volvé lento, sin que baje la cadera.'],['Dejar caer la cadera.','Volver rápido.']],
+ fempelota:[['Isquiotibiales','Glúteo'],['Boca arriba, talones sobre la pelota y cadera arriba.','Traé la pelota hacia la cola doblando las rodillas.','Volvé lento, sin que baje la cadera.'],['Dejar caer la cadera.','Volver rápido.']],
+ gemgym:[['Gemelos','Sóleo'],['Sólo la punta de los pies en el borde de abajo de la plataforma, con las rodillas casi estiradas.','Empujá con la punta y hacé una pausa de un segundo.','Volvé lento.'],['Doblar las rodillas para ayudarse.','Rebotar abajo.']],
+ gemparada:[['Gemelos','Sóleo'],['De pie, con una mano apoyada para el equilibrio.','Subí en puntas de pie y hacé una pausa de un segundo.','Bajá lento.'],['Rebotar abajo.','Volcar los pies hacia afuera.']],
+ gemdos:[['Gemelos','Sóleo'],['De pie, una mancuerna en cada mano.','Subí en puntas de pie y hacé una pausa de un segundo.','Bajá lento.'],['Rebotar abajo.','Doblar las rodillas.']],
+ gemmanc:[['Gemelos','Sóleo'],['Una mano apoyada en la pared y la mancuerna en la otra.','Subí en puntas de pie y hacé una pausa de un segundo.','Bajá lento.'],['Rebotar abajo.','Doblar las rodillas.']],
+ gemuna:[['Gemelos','Sóleo'],['Sobre una pierna, con una mano apoyada, sin apretar.','Subí en punta de pie y hacé una pausa de un segundo.','Bajá lento. Primero un lado, después el otro.'],['Colgarse de la mano.','Doblar la rodilla para ayudarse.']]
+});
+})();
 
 /* 13 nov 2026 · Unidades y tipos de serie nuevos (pedido de Ricky: «agregar las placas o libras a las apps de mi panel y la
    app del cliente así como sus conversiones» y «añadir los tipos de series (drop set, rest pause, etc.)»).
@@ -13672,7 +13824,7 @@ window.SED_TEST={sacarFalta:sacarFalta,armar:armar,entrar:entrar,paquetes:functi
 render();
 (function(){var sp=document.getElementById('splash');if(!sp)return;var ya=false,salir=function(){if(ya)return;ya=true;sp.classList.add('out');window.__forzar=true;render();};sp.addEventListener('click',salir);if(navigator.webdriver&&!window.__PLREAL)setTimeout(salir,1700);else plCuando(salir);})();
 </script>
-<script>var NVA_SOLO=1,NVA_VER="54186103ea";</script><script>/* Va al final del motor: pone la pantalla nueva encima, le avisa cuando cambian los datos y le pasa los carteles.
+<script>var NVA_SOLO=1,NVA_VER="858d11c7af";</script><script>/* Va al final del motor: pone la pantalla nueva encima, le avisa cuando cambian los datos y le pasa los carteles.
    NVA_SOLO: sólo para el cliente de prueba. A los demás no se les baja ni se les cambia nada (nueva.js se pide recién ahí).
    Si la pantalla nueva no arranca, queda la de siempre. */
 (function(){
